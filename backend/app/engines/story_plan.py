@@ -298,6 +298,19 @@ def compose_visual_prompt(
     return ". ".join(parts) + "."
 
 
+def _without_names(text: str, cast: list[CastMember]) -> str:
+    """The action with the cast's names said as "the woman", "the man": a
+    name in a picture prompt is a stranger at best and lettering at worst,
+    and the writer used them anyway ("Ali walks out of the bakery")."""
+    for member in cast:
+        who = f"the {member.gender or 'person'}"
+        # As written, capitalised: "Can" is a name, "can" is a verb.
+        name = "|".join(re.escape(n) for n in {member.name, member.name.upper()})
+        text = re.sub(rf"\b(?:{name})(?:'s|’s)", f"{who}'s", text)
+        text = re.sub(rf"\b(?:{name})\b", who, text)
+    return text
+
+
 def _age(member: CastMember) -> str:
     return f"{member.age} years old, " if member.age else ""
 
@@ -370,8 +383,8 @@ def to_script(
         else:
             label = None
         prompt = compose_visual_prompt(
-            action, str(raw.get("shot") or "medium"), people, place, style,
-            _short(raw.get("state_change"), 200),
+            _without_names(action, cast), str(raw.get("shot") or "medium"), people, place, style,
+            _without_names(_short(raw.get("state_change"), 200) or "", cast) or None,
         )
         if not people:
             prompt = f"{prompt.rstrip('.')}, no people in the picture."
@@ -385,8 +398,13 @@ def to_script(
             cast=[m.name for m in people],
             location=place.id if place else None,
         ))
-    if len(scenes) < 3:
-        raise ScriptGenerationError(f"The planned story came back with {len(scenes)} usable shots")
+    # Far short of the length asked for is a summary, not a story told
+    # shot by shot: written again (generate_script retries).
+    low = BEATS_BY_LENGTH[video_length][0]
+    if len(scenes) < max(3, low - 2):
+        raise ScriptGenerationError(
+            f"The planned story came back with {len(scenes)} usable shots, wanted {low}"
+        )
 
     hook = scenes[0].audio.voiceover_line
     cta = _short(beats.get("call_to_action"), 200)

@@ -80,7 +80,7 @@ def _beats(n: int = 4, **over) -> dict:
 
 
 def test_a_plan_becomes_scenes_drawn_from_fixed_people_and_places():
-    beats = _beats(3)
+    beats = _beats(10)
     beats["beats"][1] = _beat(characters_on_screen=["elif", "can"], shot="close",
                               state_change="the bread is burnt", overlay_label="o gece")
     beats["beats"][2] = _beat(characters_on_screen=[], location_id=None, tone=["shocked", "x"])
@@ -89,7 +89,7 @@ def test_a_plan_becomes_scenes_drawn_from_fixed_people_and_places():
     # Only the people a shot shows are cast, by name.
     assert [m.name for m in script.cast] == ["Elif", "Can"]
     assert [loc.id for loc in script.locations] == ["bakery"]
-    first, second, third = script.scenes
+    first, second, third = script.scenes[:3]
     assert first.cast == ["Elif"] and first.location == "bakery" and first.speaker == "narrator"
     assert first.audio.tone == "softly"
     # The picture is the event and the fixed looks, never the spoken line.
@@ -116,9 +116,18 @@ def test_too_many_beats_keep_the_ending_and_labels_are_rationed():
     assert sum(1 for s in script.scenes if s.graphic) == 4
 
 
-def test_a_plan_with_too_few_beats_is_retried():
+def test_a_plan_far_short_of_its_length_is_retried():
     with pytest.raises(script_engine.ScriptGenerationError):
-        story_plan.to_script("x", PLAN, _beats(2), VideoLength.SHORT, "free")
+        story_plan.to_script("x", PLAN, _beats(6), VideoLength.SHORT, "free")
+
+
+def test_names_never_reach_the_picture():
+    beats = _beats(10, action="Elif hands Can's bag to CAN so he can go",
+                   state_change="Elif's apron is torn")
+    prompt = story_plan.to_script("x", PLAN, beats, VideoLength.SHORT, "free").scenes[0].visual.prompt
+    assert "Elif" not in prompt and "Can" not in prompt and "CAN" not in prompt
+    assert "the woman hands the boy's bag to the boy so he can go" in prompt
+    assert "the woman's apron is torn" in prompt
 
 
 def test_compose_has_no_people_words_without_people():
@@ -134,7 +143,7 @@ async def test_a_structured_free_topic_is_planned_and_narrated(monkeypatch):
 
     async def fake_call_json(config, system, prompt, schema):
         calls.append(schema["name"])
-        return PLAN if schema["name"] == "story_plan" else _beats(5)
+        return PLAN if schema["name"] == "story_plan" else _beats(11)
 
     async def pool(language):
         return {"woman": ["v-woman"], "man": ["v-man"]}
@@ -149,7 +158,7 @@ async def test_a_structured_free_topic_is_planned_and_narrated(monkeypatch):
         language="tr", script_format="free", structured=True,
     )
     assert calls == ["story_plan", "story_beats"]
-    assert len(script.scenes) == 5 and script.narrator_voice_id == "elevenlabs:v-woman"
+    assert len(script.scenes) == 11 and script.narrator_voice_id == "elevenlabs:v-woman"
 
 
 async def test_stock_footage_keeps_the_one_call_writer(monkeypatch):
