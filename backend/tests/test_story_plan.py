@@ -226,10 +226,14 @@ async def test_the_api_keeps_the_flag_only_where_it_means_something(monkeypatch)
 
     from app.api.routes import projects as projects_route
     from app.core import config as core_config
+    from app.engines import visual_engine
     from app.services import project_store
 
     settings = core_config.get_settings()
     monkeypatch.setattr(settings, "llm_provider", "ollama")
+    # Every mode on offer, whatever keys this machine's .env has: CI has no
+    # stock-footage key and refused the stock request outright.
+    monkeypatch.setattr(visual_engine, "unavailable_reason", lambda mode, settings: None)
     monkeypatch.setattr(settings, "replicate_api_token", "r8_test")
     project_store.configure(None)
     app = FastAPI()
