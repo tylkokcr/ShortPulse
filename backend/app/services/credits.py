@@ -190,6 +190,8 @@ def cost_for(config: ProjectConfig) -> int:
         if config.puppet:
             return _PUPPET_COST[length]
         return _STORY_COST[mode][length]
+    if config.structured_story and mode in _PLANNED_COST:
+        return _PLANNED_COST[mode][length]
     return _MODE_COST[mode] * _LENGTH_MULTIPLIER[length]
 
 
@@ -207,6 +209,17 @@ def cost_for(config: ProjectConfig) -> int:
 # the room, ~$0.04 each and about a third of an episode, plus a night
 # version of a room once. ~$1.7 an episode with its voices, at 30.
 _PUPPET_COST = {VideoLength.SHORT: 18, VideoLength.MEDIUM: 30, VideoLength.LONG: 42}
+
+# A free or "what if?" topic planned as a story (engines/story_plan): 10-13
+# shots at SHORT, each a Seedream picture from its sheets and plate,
+# checked and redrawn up to three times ($0.04-0.12), plus the sheets and
+# plates once (~$0.15) and an acted ElevenLabs narrator — ~$0.7-1.8 a
+# short video in stills, at 14. Animated adds a Seedance Lite clip a shot
+# (~$0.07): ~$1.6-2.7, at 40, the price an animated short already was.
+_PLANNED_COST = {
+    VisualMode.FAST_HYBRID: {VideoLength.SHORT: 14, VideoLength.MEDIUM: 22, VideoLength.LONG: 28},
+    VisualMode.AI_VIDEO: {VideoLength.SHORT: 40, VideoLength.MEDIUM: 60, VideoLength.LONG: 75},
+}
 
 _STORY_COST = {
     VisualMode.STOCK_MEDIA: {VideoLength.SHORT: 6, VideoLength.MEDIUM: 12, VideoLength.LONG: 18},

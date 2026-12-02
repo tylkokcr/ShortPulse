@@ -205,6 +205,8 @@ async def regenerate_scene(
     scratch.mkdir(parents=True)
 
     previous_duration_ms = scene.audio.duration_ms
+    # A story's shot, or a planned topic's, is redrawn from its references.
+    from_refs = str(config.script_format) == "story" or config.structured_story
     try:
         await visual_engine.generate_scene_visual(
             scene,
@@ -219,16 +221,8 @@ async def regenerate_scene(
             reference=paths / "series" / "character.png",
             references=[cast_sheet_path(paths, name) for name in scene.cast],
             place=location_plate_path(paths, scene.location) if scene.location else None,
-            shot_model=(
-                settings.replicate_story_image_model
-                if str(project.config.script_format) == "story"
-                else None
-            ),
-            video_model=(
-                settings.replicate_story_video_model
-                if str(project.config.script_format) == "story"
-                else None
-            ),
+            shot_model=settings.replicate_story_image_model if from_refs else None,
+            video_model=settings.replicate_story_video_model if from_refs else None,
         )
 
         # Pinned to the length it already had, so the timeline cannot move.

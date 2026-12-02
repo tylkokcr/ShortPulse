@@ -55,6 +55,9 @@ interface ProjectDraft {
   zoomPunch: boolean;
   /** Info graphics and sound effects; only sent for "what if?". */
   infoGraphics: boolean;
+  /** Plan the topic as a story first: fixed people and places, one event a
+   *  shot, an acted narrator (backend engines/story_plan). */
+  structuredStory: boolean;
   outroEnabled: boolean;
   outroText: string;
   aiVideoAcknowledged: boolean;
@@ -115,6 +118,7 @@ export const useShortPulseStore = create<ShortPulseState>((set, get) => ({
     censorProfanity: false,
     zoomPunch: true,
     infoGraphics: true,
+    structuredStory: false,
     outroEnabled: false,
     outroText: "",
     aiVideoAcknowledged: false,
@@ -151,6 +155,8 @@ export const useShortPulseStore = create<ShortPulseState>((set, get) => ({
       censor_profanity: draft.censorProfanity,
       zoom_punch: draft.zoomPunch,
       info_graphics: draft.scriptFormat === "free" ? null : draft.infoGraphics,
+      structured_story:
+        draft.structuredStory && !draft.rawScript.trim() && draft.visualMode !== "stock_media",
       music: {
         ...DEFAULT_MUSIC_CONFIG,
         enabled: draft.musicEnabled,

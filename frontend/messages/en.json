@@ -615,7 +615,13 @@
         "letter": "My name was in my mother's old letter",
         "basement": "The school basement is always locked"
       },
-      "seriesLink": "Making something in episodes? Series →"
+      "seriesLink": "Making something in episodes? Series →",
+      "storyMode": {
+        "label": "Story mode",
+        "badge": "new",
+        "hint": "Plans the topic as a story first: the same characters and places in every shot, one event per scene, a narrator who acts the lines. Takes a little longer and costs a few more credits.",
+        "unavailable": "Not available with a pasted script or stock footage."
+      }
     },
     "outro": {
       "toggle": "Add a branded outro card",

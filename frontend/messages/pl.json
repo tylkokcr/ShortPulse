@@ -615,7 +615,13 @@
         "letter": "W starym liście mamy było moje imię",
         "basement": "Piwnica szkoły jest zawsze zamknięta"
       },
-      "seriesLink": "Robisz coś w odcinkach? Seriale →"
+      "seriesLink": "Robisz coś w odcinkach? Seriale →",
+      "storyMode": {
+        "label": "Tryb opowieści",
+        "badge": "nowość",
+        "hint": "Najpierw planuje temat jako historię: te same postacie i miejsca w każdym ujęciu, jedno wydarzenie na scenę, narrator, który gra emocjami. Trwa nieco dłużej i kosztuje kilka kredytów więcej.",
+        "unavailable": "Niedostępne z wklejonym scenariuszem ani materiałami stockowymi."
+      }
     },
     "outro": {
       "toggle": "Dodaj planszę końcową z logo",

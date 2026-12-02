@@ -615,7 +615,13 @@
         "letter": "Annemin eski mektubunda benim adım yazıyordu",
         "basement": "Okulun bodrum katı hep kilitli"
       },
-      "seriesLink": "Bölüm bölüm bir dizi mi yapacaksın? Diziler →"
+      "seriesLink": "Bölüm bölüm bir dizi mi yapacaksın? Diziler →",
+      "storyMode": {
+        "label": "Hikâye modu",
+        "badge": "yeni",
+        "hint": "Konuyu önce hikâye olarak planlar: her karede aynı karakterler ve mekânlar, her sahnede tek bir olay, duyguyla okuyan bir anlatıcı. Biraz daha uzun sürer ve kredi biraz daha fazladır.",
+        "unavailable": "Kendi metnini yapıştırdığında ya da stok görüntü seçtiğinde kullanılamaz."
+      }
     },
     "outro": {
       "toggle": "Markalı kapanış kartı ekle",

@@ -88,6 +88,21 @@ def _pricing_table() -> dict[str, int]:
             for length in VideoLength
         }
     )
+    # A free or "what if?" topic planned as a story (engines/story_plan).
+    quotes.update(
+        {
+            f"planned:{mode.value}:{length.value}": credits.cost_for(
+                ProjectConfig(
+                    topic="quote",
+                    visual_mode=mode,
+                    video_length=length,
+                    structured_story=True,
+                )
+            )
+            for mode in VisualMode
+            for length in VideoLength
+        }
+    )
     quotes.update(
         {
             f"story:puppet:{length.value}": credits.cost_for(

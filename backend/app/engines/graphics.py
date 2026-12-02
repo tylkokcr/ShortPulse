@@ -62,7 +62,10 @@ def enabled(config) -> bool:
     "what if?" writes the data for them, a free topic does not."""
     if config.info_graphics is not None:
         return bool(config.info_graphics)
-    return str(config.script_format) in ("what_if", "outbreak", "story")
+    # A planned story's labels ("3 WEEKS EARLIER") are graphics too.
+    return bool(getattr(config, "structured_story", False)) or str(config.script_format) in (
+        "what_if", "outbreak", "story",
+    )
 
 
 def plan_for(project) -> Plan | None:
@@ -78,15 +81,23 @@ def plan_from(config, script) -> Plan | None:
     if not (script.counter or series or any(s.graphic for s in script.scenes)):
         return None
     language = str(getattr(config, "language", "en"))
-    if str(getattr(config, "script_format", "")) in ("outbreak", "story"):
+    structured = bool(getattr(config, "structured_story", False))
+    fmt = str(getattr(config, "script_format", ""))
+    tag: str | None
+    if fmt in ("outbreak", "story"):
         tag = _SERIES_TAG.get(language, _SERIES_TAG["en"]).format(n=script.episode)
-    else:
+    elif fmt == "what_if":
         tag = _TAG.get(language, _TAG["en"])
+    else:
+        # A free topic planned as a story may be a true one: no label.
+        tag = None
     return Plan(
         counter=script.counter,
         title=script.tally_title,
         tag=tag,
-        effects=str(getattr(config, "script_format", "")) != "story",
+        # No flash and whoosh on every cut of a story: a shot every three
+        # seconds made it a strobe under a quiet scene.
+        effects=fmt != "story" and not structured,
     )
 
 

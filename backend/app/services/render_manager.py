@@ -522,6 +522,9 @@ async def run_pipeline(project: Project, settings: Settings) -> None:
         total_scenes = len(script.scenes)
 
         story = str(config.script_format) == "story"
+        # Drawn as a story's shots are — from the sheets and plates, and
+        # checked — for a story series and for a topic planned as one.
+        drawn_from_refs = story or config.structured_story
         puppet_mode = story and config.puppet
         if story and config.review_cast and not config.cast_approved and script.cast:
             # Drawn now so there are faces to look at; the render picks
@@ -735,9 +738,13 @@ async def run_pipeline(project: Project, settings: Settings) -> None:
                         render_size=(render_width, render_height),
                         reference=reference,
                         references=[cast_sheets[n] for n in scene.cast if n in cast_sheets],
-                        video_model=settings.replicate_story_video_model if story else None,
+                        video_model=(
+                            settings.replicate_story_video_model if drawn_from_refs else None
+                        ),
                         place=place_for(scene),
-                        shot_model=settings.replicate_story_image_model if story else None,
+                        shot_model=(
+                            settings.replicate_story_image_model if drawn_from_refs else None
+                        ),
                     )
             # Reported on completion rather than on start: with several in
             # flight, "scene 3 of 5" as a starting announcement would jump

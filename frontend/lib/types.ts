@@ -297,6 +297,8 @@ export interface ProjectConfig {
   series_setting?: string | null;
   /** A story drawn as puppets: each person drawn once, faces never change. */
   puppet?: boolean;
+  /** A free or "what if?" topic planned as a story first. */
+  structured_story?: boolean;
   /** Stop once the cast is drawn, for the owner to approve it. */
   review_cast?: boolean;
   cast_approved?: boolean;

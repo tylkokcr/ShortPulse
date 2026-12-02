@@ -25,6 +25,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { priceKey } from "@/lib/pricing";
 
 /**
  * Starting a series: the premise and the few things a series needs that a
@@ -81,6 +82,8 @@ function NewSeries() {
   // A story is animated by default; a What if? is stills, as it always was.
   const [mode, setMode] = useState<Mode>(format === "story" ? "ai_video" : "fast_hybrid");
   const [length, setLength] = useState<Length>(format === "story" ? "medium" : "short");
+  // A What if? planned as a story first (backend engines/story_plan).
+  const [planned, setPlanned] = useState(false);
   const [styles, setStyles] = useState<ArtStyle[]>([]);
   const [credits, setCredits] = useState<CreditSummary | null>(null);
   const [busy, setBusy] = useState(false);
@@ -102,9 +105,10 @@ function NewSeries() {
   }
 
   const price = useMemo(() => {
-    const key = `${format === "story" ? "story:" : ""}${mode}:${length}`;
+    const key =
+      mode === "puppet" ? `story:puppet:${length}` : priceKey(format, mode, length, planned);
     return credits?.pricing?.[key];
-  }, [credits, format, mode, length]);
+  }, [credits, format, mode, length, planned]);
   const shape = EPISODE_SHAPE[format][length];
   const suggestions =
     format === "story" ? (["kitchen", "neighbour", "letter", "basement"] as const) : KIND_SUGGESTIONS[kind];
@@ -120,6 +124,7 @@ function NewSeries() {
         art_style: style,
         visual_mode: mode === "puppet" ? "fast_hybrid" : mode,
         puppet: format === "story" && mode === "puppet",
+        structured_story: format === "what_if" && planned,
         // Stops once the people are drawn, for a look before the episode is
         // made: the project page shows them (components/series/CastReview).
         review_cast: format === "story",
@@ -356,7 +361,10 @@ function NewSeries() {
                   : (["ai_video", "fast_hybrid"] as const)
                 ).map((m) => {
                   const Icon = m === "ai_video" ? Film : m === "puppet" ? UserRound : ImageIcon;
-                  const cost = credits?.pricing?.[`${format === "story" ? "story:" : ""}${m}:${length}`];
+                  const cost =
+                    credits?.pricing?.[
+                      m === "puppet" ? `story:puppet:${length}` : priceKey(format, m, length, planned)
+                    ];
                   return (
                     <button
                       key={m}
@@ -389,6 +397,31 @@ function NewSeries() {
                 })}
               </div>
             </div>
+
+            {format === "what_if" && (
+              <label
+                className={clsx(
+                  "flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors",
+                  planned ? "border-accent/60 bg-accent/[0.06]" : "border-border hover:border-border-strong"
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={planned}
+                  onChange={(e) => setPlanned(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-accent"
+                />
+                <span className="flex flex-col gap-1">
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-white/85">
+                    {tsc("storyMode.label")}
+                    <span className="rounded bg-accent/15 px-1.5 py-px font-mono text-[9px] uppercase tracking-wide text-accent">
+                      {tsc("storyMode.badge")}
+                    </span>
+                  </span>
+                  <span className="text-[11px] leading-relaxed text-white/45">{tsc("storyMode.hint")}</span>
+                </span>
+              </label>
+            )}
 
             {/* Length */}
             <div>

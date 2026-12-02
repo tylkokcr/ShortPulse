@@ -182,3 +182,62 @@ def test_the_narrator_reads_in_their_own_voice():
     assert voice_for_scene(scene, script, project_voice).voice_id == "elevenlabs:v-woman"
     script.narrator_voice_id = None
     assert voice_for_scene(scene, script, project_voice).voice_id == "minimax:Turkish_CalmWoman"
+
+
+def test_a_planned_topic_is_priced_by_its_own_table_and_stock_is_not():
+    from app.schemas.project import ProjectConfig, VisualMode
+    from app.services import credits
+
+    def price(mode: VisualMode, planned: bool) -> int:
+        return credits.cost_for(ProjectConfig(
+            topic="x", visual_mode=mode, video_length=VideoLength.SHORT, structured_story=planned,
+        ))
+
+    assert price(VisualMode.FAST_HYBRID, True) == 14 > price(VisualMode.FAST_HYBRID, False)
+    assert price(VisualMode.AI_VIDEO, True) == 40
+    assert price(VisualMode.STOCK_MEDIA, True) == price(VisualMode.STOCK_MEDIA, False)
+
+
+def test_a_planned_free_topic_shows_its_labels_without_a_corner_tag_or_flashes():
+    from app.engines import graphics
+    from app.schemas.project import ProjectConfig, SceneGraphic
+
+    config = ProjectConfig(topic="x", structured_story=True)
+    scene = Scene(index=0, duration_s=3, visual=SceneVisual(prompt="p"),
+                  audio=SceneAudio(voiceover_line="l"), graphic=SceneGraphic(chapter="O GECE"))
+    script = ScriptOutput(topic="x", hook="h", total_duration_s=3, scenes=[scene])
+    plan = graphics.plan_from(config, script)
+    assert plan is not None and plan.tag is None and plan.effects is False
+    assert graphics.plan_from(ProjectConfig(topic="x"), script) is None
+
+
+async def test_the_api_keeps_the_flag_only_where_it_means_something(monkeypatch):
+    import httpx
+    from fastapi import FastAPI
+
+    from app.api.routes import projects as projects_route
+    from app.core import config as core_config
+    from app.services import project_store
+
+    settings = core_config.get_settings()
+    monkeypatch.setattr(settings, "llm_provider", "ollama")
+    monkeypatch.setattr(settings, "replicate_api_token", "r8_test")
+    project_store.configure(None)
+    app = FastAPI()
+    app.include_router(projects_route.router)
+    app.state.db_pool = None
+
+    class _Queue:
+        async def submit(self, project):
+            pass
+
+    app.state.render_queue = _Queue()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        free = await c.post("/api/projects", json={"topic": "t", "structured_story": True})
+        stock = await c.post("/api/projects", json={
+            "topic": "t", "structured_story": True, "visual_mode": "stock_media"})
+        story = await c.post("/api/projects", json={
+            "topic": "t", "structured_story": True, "script_format": "story"})
+    assert free.json()["config"]["structured_story"] is True
+    assert stock.json()["config"]["structured_story"] is False
+    assert story.json()["config"]["structured_story"] is False

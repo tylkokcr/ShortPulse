@@ -7,6 +7,7 @@ import { useShortPulseStore } from "@/lib/store";
 import type { AspectRatio, VideoLength, VisualMode } from "@/lib/types";
 import { Card } from "@/components/ui/Card";
 import { StudioPreview } from "./StudioPreview";
+import { priceKey } from "@/lib/pricing";
 
 /**
  * Live quote for the render the form currently describes.
@@ -63,7 +64,14 @@ export function RenderSummary() {
   const scenes = SCENES[draft.videoLength];
   const perScene = SECONDS_PER_SCENE[draft.visualMode];
   const cost = credits?.enabled
-    ? credits.pricing[`${draft.scriptFormat === "story" ? "story:" : ""}${draft.visualMode}:${draft.videoLength}`]
+    ? credits.pricing[
+        priceKey(
+          draft.scriptFormat,
+          draft.visualMode,
+          draft.videoLength,
+          draft.structuredStory && !draft.rawScript.trim()
+        )
+      ]
     : undefined;
 
   const balance = credits?.balance ?? 0;
