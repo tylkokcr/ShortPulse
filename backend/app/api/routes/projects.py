@@ -90,6 +90,14 @@ async def create_project(
     # project would skip the review or the limit on it.
     config.cast_approved = False
     config.cast_redraws = 0
+    # Planning as a story is for a free or "what if?" topic drawn by a
+    # model; stock footage has no people to keep the same.
+    config.structured_story = bool(
+        config.structured_story
+        and config.script_format in (ScriptFormat.FREE, ScriptFormat.WHAT_IF)
+        and VisualMode(config.visual_mode) != VisualMode.STOCK_MEDIA
+        and not config.raw_script
+    )
     # Only a story's first episode is reviewed; a later one keeps its cast.
     config.review_cast = bool(
         config.review_cast and config.script_format == ScriptFormat.STORY and not config.continues_from
@@ -155,7 +163,11 @@ async def create_project(
     factual = config.script_format == ScriptFormat.WHAT_IF
     # A story told across episodes needs the stronger writer too, without
     # the cooler temperature facts get.
-    strong = factual or config.script_format in (ScriptFormat.OUTBREAK, ScriptFormat.STORY)
+    strong = (
+        factual
+        or config.structured_story
+        or config.script_format in (ScriptFormat.OUTBREAK, ScriptFormat.STORY)
+    )
     config.llm = LLMConfig(
         provider=LLMProvider(settings.llm_provider),
         model=(

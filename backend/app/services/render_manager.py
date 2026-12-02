@@ -445,6 +445,8 @@ async def _write_script(config: ProjectConfig, previous, timings: StageTimings):
             script_format=str(config.script_format),
             previous=previous.script if previous else None,
             brief=script_engine.series_brief(config.series_genre, config.series_setting),
+            structured=config.structured_story,
+            art_style=art_styles.by_id(config.art_style).name,
         )
     # What the whole render should keep out of frame, stamped onto
     # every scene the LLM just wrote. Per scene rather than read from
@@ -2170,6 +2172,18 @@ def voice_for_scene(
     they are speaking, else the narrator — the first of the cast, whose
     voice is the story's. Everything but the voice is the project's."""
     cast = getattr(script, "cast", None) or []
+    if getattr(script, "narrator", None) and scene.speaker in (None, "narrator"):
+        # A planned story's narrator is nobody in the cast: their own voice
+        # when one was picked, else the one the project asked for.
+        if script.narrator_voice_id:
+            from app.services.narration import provider_for
+
+            return voice.model_copy(update={
+                "voice_id": script.narrator_voice_id,
+                "provider": provider_for(script.narrator_voice_id),
+                "rate": "+0%",
+            })
+        return voice
     if not cast:
         return voice
     speaker = next((m for m in cast if m.name == scene.speaker), cast[0])

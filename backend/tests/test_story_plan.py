@@ -1,0 +1,184 @@
+"""A free or "what if?" topic planned as a story (engines/story_plan)."""
+
+from __future__ import annotations
+
+import pytest
+
+from app.engines import script_engine, story_plan
+from app.schemas.project import (
+    CastMember,
+    LLMConfig,
+    LLMProvider,
+    Location,
+    Scene,
+    SceneAudio,
+    SceneVisual,
+    ScriptOutput,
+    VideoLength,
+    VoiceConfig,
+)
+
+
+def _walk(node: dict):
+    yield node
+    for child in (node.get("properties") or {}).values():
+        yield from _walk(child)
+    if isinstance(node.get("items"), dict):
+        yield from _walk(node["items"])
+
+
+@pytest.mark.parametrize("schema", [story_plan.plan_schema(), story_plan.beats_schema()])
+def test_the_schemas_are_strict(schema):
+    """OpenAI's structured outputs refuse a strict schema with an optional
+    key or an open object; every object here lists all its keys."""
+    assert schema["strict"] is True
+    for node in _walk(schema["schema"]):
+        if node.get("type") == "object":
+            assert node["additionalProperties"] is False
+            assert sorted(node["required"]) == sorted(node["properties"])
+
+
+PLAN = {
+    "title": "t",
+    "story": {"setup": "a", "conflict": "b", "rising": "c", "turn": "d", "resolution": "e"},
+    "narrator": "woman",
+    "characters": [
+        {"id": "elif", "name": "Elif", "role": "baker", "gender": "woman", "age": 34,
+         "look": "short black bob, flour-dusted green apron"},
+        {"id": "can", "name": "Can", "role": "son", "gender": "boy", "age": 9,
+         "look": "curly brown hair, yellow raincoat"},
+        {"id": "ghost", "name": "Never Seen", "role": "x", "gender": "man", "age": 50, "look": "x"},
+    ],
+    "locations": [{"id": "Bakery", "look": "a small tiled bakery, wooden shelves"}],
+    "style": "warm amber light, muted teal shadows.",
+    "music_mood": "suspense",
+    "keep_out": "text, logos",
+}
+
+
+def _beat(**over) -> dict:
+    beat = {
+        "narration": "Elif fırını her sabah dörtte açardı.",
+        "tone": ["softly"],
+        "characters_on_screen": ["elif"],
+        "location_id": "bakery",
+        "shot": "wide",
+        "action": "the woman unlocks the bakery door in the dark",
+        "state_change": None,
+        "overlay_label": None,
+    }
+    beat.update(over)
+    return beat
+
+
+def _beats(n: int = 4, **over) -> dict:
+    return {
+        "beats": [_beat(**over) for _ in range(n)],
+        "call_to_action": None,
+        "post": {"title": "T", "description": "D", "hashtags": ["#fırın", "hikaye"]},
+    }
+
+
+def test_a_plan_becomes_scenes_drawn_from_fixed_people_and_places():
+    beats = _beats(3)
+    beats["beats"][1] = _beat(characters_on_screen=["elif", "can"], shot="close",
+                              state_change="the bread is burnt", overlay_label="o gece")
+    beats["beats"][2] = _beat(characters_on_screen=[], location_id=None, tone=["shocked", "x"])
+    script = story_plan.to_script("fırın", PLAN, beats, VideoLength.SHORT, "free")
+
+    # Only the people a shot shows are cast, by name.
+    assert [m.name for m in script.cast] == ["Elif", "Can"]
+    assert [loc.id for loc in script.locations] == ["bakery"]
+    first, second, third = script.scenes
+    assert first.cast == ["Elif"] and first.location == "bakery" and first.speaker == "narrator"
+    assert first.audio.tone == "softly"
+    # The picture is the event and the fixed looks, never the spoken line.
+    assert "unlocks the bakery door" in first.visual.prompt
+    assert "short black bob" in first.visual.prompt
+    assert "dörtte" not in first.visual.prompt
+    assert "nobody else in the picture" in first.visual.prompt
+    assert first.visual.negative_prompt == "text, logos"
+    assert second.cast == ["Elif", "Can"] and second.graphic and second.graphic.chapter == "O GECE"
+    assert "Close-up" in second.visual.prompt and "the bread is burnt" in second.visual.prompt
+    assert third.cast == [] and third.location is None
+    assert "no people in the picture" in third.visual.prompt
+    assert third.audio.tone == "shocked"
+    assert script.narrator == "woman" and script.music_mood == "suspense"
+    assert script.post and script.post.hashtags == ["fırın", "hikaye"]
+
+
+def test_too_many_beats_keep_the_ending_and_labels_are_rationed():
+    beats = _beats(20, overlay_label="SONRA")
+    beats["beats"][-1] = _beat(narration="Ve kapı bir daha açılmadı.")
+    script = story_plan.to_script("x", PLAN, beats, VideoLength.SHORT, "free")
+    assert len(script.scenes) == story_plan.BEATS_BY_LENGTH[VideoLength.SHORT][1]
+    assert script.scenes[-1].audio.voiceover_line == "Ve kapı bir daha açılmadı."
+    assert sum(1 for s in script.scenes if s.graphic) == 4
+
+
+def test_a_plan_with_too_few_beats_is_retried():
+    with pytest.raises(script_engine.ScriptGenerationError):
+        story_plan.to_script("x", PLAN, _beats(2), VideoLength.SHORT, "free")
+
+
+def test_compose_has_no_people_words_without_people():
+    prompt = story_plan.compose_visual_prompt(
+        "a cracked teacup on a windowsill", "close", [],
+        Location(id="k", look="a narrow kitchen"), "",
+    )
+    assert prompt == "Close-up shot: a cracked teacup on a windowsill. setting: a narrow kitchen."
+
+
+async def test_a_structured_free_topic_is_planned_and_narrated(monkeypatch):
+    calls = []
+
+    async def fake_call_json(config, system, prompt, schema):
+        calls.append(schema["name"])
+        return PLAN if schema["name"] == "story_plan" else _beats(5)
+
+    async def pool(language):
+        return {"woman": ["v-woman"], "man": ["v-man"]}
+
+    from app.services import elevenlabs_voices
+
+    monkeypatch.setattr(script_engine, "call_json", fake_call_json)
+    monkeypatch.setattr(elevenlabs_voices, "enabled", lambda: True)
+    monkeypatch.setattr(elevenlabs_voices, "voice_pool", pool)
+    script = await script_engine.generate_script(
+        "fırın", LLMConfig(provider=LLMProvider.OPENAI, model="m"),
+        language="tr", script_format="free", structured=True,
+    )
+    assert calls == ["story_plan", "story_beats"]
+    assert len(script.scenes) == 5 and script.narrator_voice_id == "elevenlabs:v-woman"
+
+
+async def test_stock_footage_keeps_the_one_call_writer(monkeypatch):
+    async def never(*args):
+        raise AssertionError("planned a stock video")
+
+    monkeypatch.setattr(script_engine, "_plan_story", never)
+
+    async def once(*args):
+        return "sentinel"
+
+    monkeypatch.setattr(script_engine, "_generate_script_once", once)
+    result = await script_engine.generate_script(
+        "x", LLMConfig(), visual_mode="stock_media", structured=True
+    )
+    assert result == "sentinel"
+
+
+def test_the_narrator_reads_in_their_own_voice():
+    from app.services.render_manager import voice_for_scene
+
+    scene = Scene(index=0, duration_s=3, visual=SceneVisual(prompt="p"),
+                  audio=SceneAudio(voiceover_line="l"), speaker="narrator", cast=["Elif"])
+    script = ScriptOutput(
+        topic="t", hook="h", total_duration_s=3, scenes=[scene],
+        cast=[CastMember(name="Elif", look="x", voice_id="minimax:other")],
+        narrator="woman", narrator_voice_id="elevenlabs:v-woman",
+    )
+    project_voice = VoiceConfig(voice_id="minimax:Turkish_CalmWoman")
+    assert voice_for_scene(scene, script, project_voice).voice_id == "elevenlabs:v-woman"
+    script.narrator_voice_id = None
+    assert voice_for_scene(scene, script, project_voice).voice_id == "minimax:Turkish_CalmWoman"

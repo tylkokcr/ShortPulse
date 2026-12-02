@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from typing import Any, cast
 
 import httpx
 from pydantic import ValidationError
@@ -551,13 +552,16 @@ def _extract_json(text: str) -> dict:
         raise ScriptGenerationError(f"Model did not return valid JSON: {exc}") from exc
 
 
-async def _call_ollama(config: LLMConfig, system_prompt: str, prompt: str) -> str:
+async def _call_ollama(
+    config: LLMConfig, system_prompt: str, prompt: str, schema: dict | None = None
+) -> str:
     payload = {
         "model": config.model,
         "system": system_prompt,
         "prompt": prompt,
         "stream": False,
-        "format": "json",
+        # Ollama takes a JSON schema as the format too.
+        "format": schema or "json",
         "options": {"temperature": config.temperature},
     }
     async with httpx.AsyncClient(base_url=config.base_url, timeout=120.0) as client:
@@ -646,7 +650,9 @@ async def resolve_fact_model(settings) -> str:
     return chosen
 
 
-async def _call_openai(config: LLMConfig, system_prompt: str, prompt: str) -> str:
+async def _call_openai(
+    config: LLMConfig, system_prompt: str, prompt: str, schema: dict | None = None
+) -> str:
     import asyncio
 
     from openai import (  # local import: optional dependency
@@ -682,7 +688,14 @@ async def _call_openai(config: LLMConfig, system_prompt: str, prompt: str) -> st
             )
             response = await client.chat.completions.create(
                 model=model,
-                response_format={"type": "json_object"},
+                # A named schema is answered in exactly that shape (structured
+                # outputs); without one, any JSON object.
+                response_format=cast(
+                    Any,
+                    {"type": "json_schema", "json_schema": schema}
+                    if schema
+                    else {"type": "json_object"},
+                ),
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": prompt},
@@ -721,8 +734,14 @@ async def generate_script(
     script_format: str = "free",
     previous: ScriptOutput | None = None,
     brief: str | None = None,
+    structured: bool = False,
+    art_style: str = "",
 ) -> ScriptOutput:
     """Run the LLM and convert its response into a validated ScriptOutput.
+
+    `structured`: a free or "what if?" topic planned as a story first
+    (engines/story_plan) — ignored for the other formats, a raw script and
+    stock footage, which keep the one-call writer.
 
     `brief` is a series' genre and setting, as one line for the writer.
 
@@ -738,6 +757,15 @@ async def generate_script(
     last_error: ScriptGenerationError | None = None
     for attempt in range(1, max_attempts + 1):
         try:
+            if (
+                structured
+                and not raw_script
+                and script_format in ("free", "what_if")
+                and visual_mode != "stock_media"
+            ):
+                return await _plan_story(
+                    topic, config, video_length, language, script_format, brief, art_style
+                )
             return await _generate_script_once(
                 topic, config, raw_script, video_length, language, visual_mode, script_format,
                 previous, brief,
@@ -834,6 +862,48 @@ async def _generate_script_once(
                     logger.warning("No ElevenLabs voice pool; falling back", exc_info=True)
             provider = "openai" if openai_enabled() else "elevenlabs"
         assign_cast_voices(script.cast, language, provider)
+    return script
+
+
+async def _plan_story(
+    topic: str,
+    config: LLMConfig,
+    video_length: VideoLength,
+    language: str,
+    script_format: str,
+    brief: str | None,
+    art_style: str,
+) -> ScriptOutput:
+    """A free or "what if?" topic planned as a story (engines/story_plan),
+    with a narrator who acts the lines."""
+    from app.engines import story_plan
+
+    lang = (language or "en").split("-")[0]
+    facts = await _collect_facts(topic, config) if script_format == "what_if" else []
+    plan, beats = await story_plan.plan_video(
+        topic,
+        config,
+        language_name=LANGUAGE_NAMES.get(lang, lang),
+        video_length=video_length,
+        script_format=script_format,
+        art_style=art_style or "the user's chosen style",
+        brief=brief,
+        facts=facts,
+    )
+    script = story_plan.to_script(topic, plan, beats, video_length, script_format)
+    from app.services import elevenlabs_voices
+
+    if script.narrator and elevenlabs_voices.enabled():
+        # The tone tags on every line are acted by ElevenLabs v3; without
+        # it the project's own voice reads them, untagged.
+        try:
+            pool = await elevenlabs_voices.voice_pool(lang)
+            kind = script.narrator
+            choices = pool.get(kind) or pool.get(kind.removeprefix("older_")) or []
+            if choices:
+                script.narrator_voice_id = f"elevenlabs:{choices[0]}"
+        except Exception:
+            logger.warning("No ElevenLabs voice for the narrator; using the project's", exc_info=True)
     return script
 
 
@@ -1099,6 +1169,21 @@ async def _call_llm(config: LLMConfig, system_prompt: str, prompt: str) -> str:
     if config.provider == LLMProvider.OPENAI:
         return await _call_openai(config, system_prompt, prompt)
     raise ScriptGenerationError(f"Unsupported LLM provider: {config.provider}")
+
+
+async def call_json(config: LLMConfig, system_prompt: str, prompt: str, schema: dict) -> dict:
+    """JSON in the shape of `schema` ({"name", "strict", "schema"}): OpenAI
+    holds to it (structured outputs), Ollama is given it as its format."""
+    if config.provider == LLMProvider.OPENAI:
+        raw = await _call_openai(config, system_prompt, prompt, schema)
+    elif config.provider == LLMProvider.OLLAMA:
+        raw = await _call_ollama(config, system_prompt, prompt, schema["schema"])
+    else:
+        raise ScriptGenerationError(f"Unsupported LLM provider: {config.provider}")
+    parsed = _extract_json(raw)
+    if not isinstance(parsed, dict):
+        raise ScriptGenerationError("Model did not return a JSON object")
+    return parsed
 
 
 async def complete_json(config: LLMConfig, system_prompt: str, prompt: str) -> dict:

@@ -361,6 +361,12 @@ class ScriptOutput(BaseModel):
     locations: list[Location] = Field(default_factory=list, max_length=6)
     episode: int = Field(default=1, ge=1, le=99)
     recap: str | None = Field(default=None, max_length=1200)
+    # A planned story's teller (engines/story_plan): who they sound like
+    # ("woman", "older_man"…), and the voice picked for that. When set,
+    # the narrator's lines are read in this voice rather than the cast's
+    # first member's, as a series' are.
+    narrator: str | None = Field(default=None, max_length=16)
+    narrator_voice_id: str | None = Field(default=None, max_length=80)
     # The library category the soundtrack is drawn from when nobody picked
     # a track (see render_manager). None: the default track.
     music_mood: str | None = None
@@ -652,6 +658,10 @@ class ProjectConfig(BaseModel):
     # with — and can change a face or a voice — before the rest is made.
     # cast_approved and cast_redraws are the server's, never the client's.
     review_cast: bool = False
+    # A free or "what if?" video planned as a story first (engines/
+    # story_plan): fixed people and places drawn once, one event a shot,
+    # an acted narrator. Off: the one-call writer, as before.
+    structured_story: bool = False
     cast_approved: bool = False
     cast_redraws: int = 0
     # Set only on uploads, and only when the caller asked for a dub: the

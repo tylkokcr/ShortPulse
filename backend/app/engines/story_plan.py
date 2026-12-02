@@ -1,0 +1,414 @@
+"""A video planned as a story before a line of it is written.
+
+The free and "what if?" formats used to be written in one call: lines and
+picture prompts together, each scene on its own. What came back read as a
+list of facts about the topic over pictures of the topic — the same person
+a different person in every shot, a picture of "Rome" over a line about a
+baker opening his shop, no shot following from the last.
+
+Here the writer works in two passes, each answered in a fixed JSON shape
+(OpenAI structured outputs, so nothing has to be repaired afterwards):
+
+1. The plan: the story's arc (setup, conflict, rising, turn, resolution),
+   the people in it with a look that never changes, the places it happens
+   in, one look for the whole video, and who narrates.
+2. The beats: one shot each — one spoken sentence, who is on screen, where,
+   the one concrete thing that happens in the picture, and an optional
+   label over it ("3 WEEKS EARLIER").
+
+The narration is the beats' sentences in order; the picture prompt is
+assembled here from the beat's action and the plan's fixed descriptions
+(compose_visual_prompt), never from the spoken line. The result is the
+same ScriptOutput a story series makes, so it is drawn by the same
+machinery: one sheet per person and one plate per place, drawn once, every
+shot drawn from them (render_manager, visual_engine._story_shot_input).
+
+Behind ProjectConfig.structured_story; without it nothing here runs.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+
+from pydantic import ValidationError
+
+from app.schemas.project import (
+    CastMember,
+    LLMConfig,
+    Location,
+    Scene,
+    SceneAudio,
+    SceneGraphic,
+    SceneVisual,
+    ScriptOutput,
+    VideoLength,
+)
+
+logger = logging.getLogger(__name__)
+
+# More, shorter shots than the one-call formats: one sentence and one event
+# each, about three seconds.
+BEATS_BY_LENGTH: dict[VideoLength, tuple[int, int]] = {
+    VideoLength.SHORT: (10, 13),
+    VideoLength.MEDIUM: (15, 19),
+    VideoLength.LONG: (20, 24),
+}
+
+SHOTS = ("close", "medium", "wide")
+GENDERS = ("woman", "man", "girl", "boy")
+NARRATORS = ("woman", "man", "older_woman", "older_man")
+
+
+def _nullable(kind: str) -> dict:
+    return {"type": [kind, "null"]}
+
+
+def _strict(properties: dict) -> dict:
+    """An object in a strict schema: every key required, no others (a key
+    the model may leave empty is typed nullable instead)."""
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+
+
+def _tones() -> list[str]:
+    from app.engines.script_engine import TONES
+
+    return list(TONES)
+
+
+def _moods() -> list[str]:
+    from app.engines.script_engine import MUSIC_MOODS
+
+    return list(MUSIC_MOODS)
+
+
+def plan_schema() -> dict:
+    return {
+        "name": "story_plan",
+        "strict": True,
+        "schema": _strict({
+            "title": {"type": "string"},
+            "story": _strict({
+                "setup": {"type": "string"},
+                "conflict": {"type": "string"},
+                "rising": {"type": "string"},
+                "turn": {"type": "string"},
+                "resolution": {"type": "string"},
+            }),
+            "narrator": {"type": "string", "enum": list(NARRATORS)},
+            "characters": {
+                "type": "array",
+                "items": _strict({
+                    "id": {"type": "string"},
+                    "name": {"type": "string"},
+                    "role": {"type": "string"},
+                    "gender": {"type": "string", "enum": list(GENDERS)},
+                    "age": {"type": "integer"},
+                    "look": {"type": "string"},
+                }),
+            },
+            "locations": {
+                "type": "array",
+                "items": _strict({"id": {"type": "string"}, "look": {"type": "string"}}),
+            },
+            "style": {"type": "string"},
+            "music_mood": {"type": "string", "enum": _moods()},
+            "keep_out": {"type": "string"},
+        }),
+    }
+
+
+def beats_schema() -> dict:
+    return {
+        "name": "story_beats",
+        "strict": True,
+        "schema": _strict({
+            "beats": {
+                "type": "array",
+                "items": _strict({
+                    "narration": {"type": "string"},
+                    "tone": {"type": "array", "items": {"type": "string", "enum": _tones()}},
+                    "characters_on_screen": {"type": "array", "items": {"type": "string"}},
+                    "location_id": _nullable("string"),
+                    "shot": {"type": "string", "enum": list(SHOTS)},
+                    "action": {"type": "string"},
+                    "state_change": _nullable("string"),
+                    "overlay_label": _nullable("string"),
+                }),
+            },
+            "call_to_action": _nullable("string"),
+            "post": _strict({
+                "title": {"type": "string"},
+                "description": {"type": "string"},
+                "hashtags": {"type": "array", "items": {"type": "string"}},
+            }),
+        }),
+    }
+
+
+_FORMAT_BRIEF = {
+    "free": (
+        "Tell the topic as a story: one person we follow (or a few), something they want or "
+        "fear, and what happens to them. A topic that is about facts is still told through "
+        "someone living them."
+    ),
+    "what_if": (
+        "A 'what if?' told as a story: the change happens in the first line, then one person "
+        "we follow lives its consequences, each bigger and further in time than the last. Use "
+        "only the verified facts given; never invent numbers."
+    ),
+}
+
+PLAN_SYSTEM = """\
+You plan short vertical videos told as stories, like the faceless animated \
+story accounts on Instagram and TikTok: one person we follow, a few places \
+that stay the same, and every shot showing one thing happening.
+
+{brief}
+
+Write the plan only — no lines yet.
+- story: one sentence each for setup, conflict, rising, turn and resolution. \
+The turn is a surprise the viewer did not see coming; the resolution lands \
+it or leaves one question hanging.
+- characters: 1 to 3 people, the first the one we follow. id is a short \
+lowercase slug. name in {language}. look is in English and never changes: \
+age, build, skin tone, hair (colour, length, style), clothes with their \
+colours, one distinctive detail. Never a celebrity or a real person.
+- locations: 1 to 4 places, id a short lowercase slug, look in English: the \
+room or place, its main furniture or landmarks, colours and light.
+- style: one English sentence of palette and lighting kept for the whole \
+video (the drawing style itself is chosen separately: {art_style}).
+- narrator: who tells it; first person when the story is the main \
+character's own, and then the narrator matches them.
+- keep_out: things that must never be drawn, comma-separated, or "".
+- No gore, no harm to children, no sexual content, no real people.
+"""
+
+BEATS_SYSTEM = """\
+You turn a story plan into {low}-{high} shots of a vertical video, in order. \
+Each shot is one beat of the story and the narration is nothing but these \
+beats read one after another.
+
+For each shot:
+- narration: ONE sentence in {language}, spoken aloud, 4-14 words. Written \
+to be heard: plain words, short, rhythm, a pause (…) where a storyteller \
+would breathe. The first shot is the hook — the strangest or most \
+gripping moment, in medias res. Never repeat what the last shot said. \
+Never describe the picture; move the story on.
+- tone: 1-2 delivery tags for how this line is acted (the voice reads them). \
+Vary them with the story: a calm setup, tension rising, a shocked turn.
+- characters_on_screen: ids of the plan's characters visible in the \
+picture, at most 2. Empty when the shot is of a thing or a place.
+- location_id: one of the plan's location ids, or null for a shot elsewhere.
+- shot: close (a face or an object fills the frame), medium (waist up, \
+part of the room) or wide (the whole place). Vary them like an edit: wide \
+when arriving somewhere, close on reactions and objects that matter.
+- action: in English, the ONE concrete thing visible in this exact moment \
+— who does what with what, their expression, what the camera sees. Not the \
+topic, the event. Refer to people only as "the woman", "the man", "the \
+girl", "the boy" — never by name, never their looks (those are added \
+from the plan). No text, signs or captions in the picture.
+- state_change: in English, what is different from now on (the glass is \
+broken, it is night, the door is open), or null.
+- overlay_label: a short on-screen label in {language}, upper case, only \
+when time jumps or the place changes ("3 HAFTA ÖNCE", "O GECE"), at most 4 \
+shots in the video; else null.
+
+Then call_to_action (one short line in {language}, or null) and post: a \
+title, a description and 5-8 hashtags in {language} for publishing.
+"""
+
+
+async def plan_video(
+    topic: str,
+    config: LLMConfig,
+    *,
+    language_name: str,
+    video_length: VideoLength,
+    script_format: str,
+    art_style: str,
+    brief: str | None = None,
+    facts: list[str] | None = None,
+) -> tuple[dict, dict]:
+    """The plan and the beats, as the model returned them."""
+    from app.engines.script_engine import call_json
+
+    format_brief = _FORMAT_BRIEF.get(script_format, _FORMAT_BRIEF["free"])
+    request = f"Topic: {topic}"
+    if brief:
+        request += f"\n{brief}"
+    if facts:
+        request += "\n\nVerified facts — the only factual claims allowed:\n" + "\n".join(
+            f"- {f}" for f in facts
+        )
+    plan = await call_json(
+        config,
+        PLAN_SYSTEM.format(brief=format_brief, language=language_name, art_style=art_style),
+        request,
+        plan_schema(),
+    )
+    low, high = BEATS_BY_LENGTH[video_length]
+    beats = await call_json(
+        config,
+        BEATS_SYSTEM.format(low=low, high=high, language=language_name),
+        request + "\n\nThe plan:\n" + json.dumps(plan, ensure_ascii=False),
+        beats_schema(),
+    )
+    return plan, beats
+
+
+_SHOT_WORDS = {
+    "close": "Close-up shot",
+    "medium": "Medium shot",
+    "wide": "Wide establishing shot",
+}
+
+
+def compose_visual_prompt(
+    action: str,
+    shot: str,
+    people: list[CastMember],
+    place: Location | None,
+    style: str,
+    state: str | None = None,
+) -> str:
+    """The picture prompt: the shot size, the event, who is in it as they
+    always look, where, and the video's one palette. Never the narration:
+    a spoken line is about the story, and drawn it showed the topic."""
+    parts = [f"{_SHOT_WORDS.get(shot, 'Medium shot')}: {action.strip().rstrip('.')}"]
+    for member in people:
+        who = member.gender or "person"
+        parts.append(f"the {who} is {_age(member)}{member.look}")
+    if len(people) == 2:
+        parts.append("only these two people in the picture")
+    elif len(people) == 1:
+        parts.append("nobody else in the picture")
+    if place is not None:
+        parts.append(f"setting: {place.look}")
+    if state:
+        parts.append(f"now: {state.strip().rstrip('.')}")
+    if style:
+        parts.append(style.strip().rstrip("."))
+    return ". ".join(parts) + "."
+
+
+def _age(member: CastMember) -> str:
+    return f"{member.age} years old, " if member.age else ""
+
+
+def _id(raw: object) -> str | None:
+    text = re.sub(r"[^a-z0-9]+", "-", str(raw or "").casefold()).strip("-")[:24]
+    return text or None
+
+
+def to_script(
+    topic: str, plan: dict, beats: dict, video_length: VideoLength, script_format: str
+) -> ScriptOutput:
+    """The plan and beats as the ScriptOutput the renderer draws: the plan's
+    people as the cast (keyed by their name, as a series' are), its places,
+    one scene a beat."""
+    from app.engines.script_engine import (
+        ScriptGenerationError,
+        _music_mood,
+        _short,
+        _to_post_copy,
+        _tone,
+    )
+
+    cast: list[CastMember] = []
+    by_id: dict[str, CastMember] = {}
+    for raw in plan.get("characters") or []:
+        name, look, cid = _short(raw.get("name"), 32), _short(raw.get("look"), 300), _id(raw.get("id"))
+        if not (name and look and cid) or cid in by_id or len(cast) == 3:
+            continue
+        if any(m.name.casefold() == name.casefold() for m in cast):
+            continue
+        age = raw.get("age") if isinstance(raw.get("age"), int) and 1 <= raw["age"] <= 110 else None
+        try:
+            member = CastMember(
+                name=name, look=look, role=_short(raw.get("role"), 60) or "",
+                gender=str(raw.get("gender") or "").lower()[:12], age=age,
+            )
+        except ValidationError:
+            continue
+        cast.append(member)
+        by_id[cid] = member
+
+    places: dict[str, Location] = {}
+    for raw in plan.get("locations") or []:
+        lid, look = _id(raw.get("id")), _short(raw.get("look"), 300)
+        if lid and look and lid not in places and len(places) < 6:
+            places[lid] = Location(id=lid, look=look)
+
+    style = _short(plan.get("style"), 300) or ""
+    keep_out = _short(plan.get("keep_out"), 300) or None
+    high = BEATS_BY_LENGTH[video_length][1]
+    raw_beats = [b for b in beats.get("beats") or [] if isinstance(b, dict)]
+    if len(raw_beats) > high:
+        # The last beat is the ending: kept.
+        raw_beats = [*raw_beats[: high - 1], raw_beats[-1]]
+
+    scenes: list[Scene] = []
+    labels = 0
+    for raw in raw_beats:
+        line = _short(raw.get("narration"), 400)
+        action = _short(raw.get("action"), 600)
+        if not line or not action:
+            continue
+        ids = [i for i in (_id(x) for x in raw.get("characters_on_screen") or []) if i in by_id]
+        people = [by_id[i] for i in dict.fromkeys(ids)][:2]
+        place = places.get(_id(raw.get("location_id")) or "")
+        label = _short(raw.get("overlay_label"), 32)
+        if label and labels < 4:
+            labels += 1
+        else:
+            label = None
+        prompt = compose_visual_prompt(
+            action, str(raw.get("shot") or "medium"), people, place, style,
+            _short(raw.get("state_change"), 200),
+        )
+        if not people:
+            prompt = f"{prompt.rstrip('.')}, no people in the picture."
+        scenes.append(Scene(
+            index=len(scenes),
+            duration_s=3,
+            visual=SceneVisual(prompt=prompt, negative_prompt=keep_out),
+            audio=SceneAudio(voiceover_line=line, tone=_tone(raw.get("tone"))),
+            graphic=SceneGraphic(chapter=label.upper()) if label else None,
+            speaker="narrator",
+            cast=[m.name for m in people],
+            location=place.id if place else None,
+        ))
+    if len(scenes) < 3:
+        raise ScriptGenerationError(f"The planned story came back with {len(scenes)} usable shots")
+
+    hook = scenes[0].audio.voiceover_line
+    cta = _short(beats.get("call_to_action"), 200)
+    used = {s.location for s in scenes}
+    narrator = str(plan.get("narrator") or "")
+    try:
+        script = ScriptOutput(
+            topic=topic,
+            hook=hook,
+            scenes=scenes,
+            total_duration_s=sum(s.duration_s for s in scenes),
+            call_to_action=cta,
+            post=_to_post_copy({"post": beats.get("post")}, topic, hook, cta),
+            music_mood=_music_mood(plan.get("music_mood")),
+            # Only the people and places a shot shows are drawn.
+            cast=[m for m in cast if any(m.name in s.cast for s in scenes)],
+            locations=[loc for loc in places.values() if loc.id in used],
+            recap=" ".join(
+                str(v) for v in (plan.get("story") or {}).values() if isinstance(v, str)
+            )[:1200] or None,
+            narrator=narrator if narrator in NARRATORS else None,
+        )
+    except ValidationError as exc:
+        raise ScriptGenerationError(f"Malformed planned story: {exc}") from exc
+    return script
