@@ -50,7 +50,7 @@ stripe>=10
 # --- Monitoring (optional) ----------------------------------------------
 # Inert without SENTRY_DSN. Worth having on a deployment because the
 # pipeline catches its own failures, so nothing else would report them.
-sentry-sdk[fastapi]>=2
+sentry-sdk[fastapi]>=2,<3  # 3.0 dropped init(send_default_pii=...); the API would not start
 
 # --- Rendering --------------------------------------------------------
 ffmpeg-python>=0.2.0     # thin wrapper kept for future use; core pipeline shells out directly
