@@ -350,3 +350,56 @@ def test_a_planned_storys_label_passes_instead_of_staying():
 
     assert chapter_end(graphics.Plan(badge_labels=True)) == "0:00:03.50"
     assert chapter_end(graphics.Plan()) > "0:00:10"
+
+
+async def test_the_people_and_places_are_drawn_while_the_voices_are_recorded(tmp_path, monkeypatch):
+    """They were drawn after the voices, a minute before every story's
+    first shot. Now alongside them — and dropped when the voices fail."""
+    import asyncio
+
+    from app.core import config as core_config
+    from app.schemas.project import ProjectConfig, ScriptFormat
+    from app.services import project_store, render_manager
+
+    order: list[str] = []
+    script = story_plan.to_script("x", PLAN, _beats(10), VideoLength.SHORT, "free")
+
+    async def write_script(*args):
+        return script
+
+    async def sheets(*args):
+        order.append("sheets-start")
+        await asyncio.sleep(0.2)
+        order.append("sheets-end")
+        return {}
+
+    async def plates(*args):
+        order.append("plates-start")
+        return {}
+
+    async def voices(*args, **kwargs):
+        order.append("voice")
+        await asyncio.sleep(0.01)
+        raise RuntimeError("voice service down")
+
+    async def quiet(*args, **kwargs):
+        return None
+
+    project_store.configure(None)
+    monkeypatch.setattr(render_manager, "project_dir", lambda pid: tmp_path / pid)
+    monkeypatch.setattr(render_manager, "_write_script", write_script)
+    monkeypatch.setattr(render_manager, "_cast_sheets", sheets)
+    monkeypatch.setattr(render_manager, "_location_plates", plates)
+    monkeypatch.setattr(render_manager.audio_engine, "process_scene_audio", voices)
+    monkeypatch.setattr(render_manager, "_emit", quiet)
+    monkeypatch.setattr(render_manager, "_refund_failed_render", quiet)
+    project = await project_store.create_project(
+        ProjectConfig(topic="x", script_format=ScriptFormat.FREE, structured_story=True)
+    )
+
+    await render_manager.run_pipeline(project, core_config.get_settings())
+    await asyncio.sleep(0.3)
+
+    assert {"sheets-start", "plates-start", "voice"} <= set(order)
+    assert order.index("voice") < order.index("sheets-start") + 3  # not after the drawing
+    assert "sheets-end" not in order  # the voices failed: the drawing was dropped

@@ -193,6 +193,9 @@ def image_backend(settings) -> ImageBackend | None:
 # time and the rest of the wall clock is the model booting, which happens
 # once and is shared by everything behind it.
 _REMOTE_SCENE_CONCURRENCY = 2
+# A planned story's or a series' shots (render_manager): drawn from sheets
+# and checked, each spending most of its time waiting on the API.
+STORY_SHOT_CONCURRENCY = 4
 _REMOTE_VIDEO_CONCURRENCY = 6
 
 # How deep a stock search looks, which is also how many distinct clips a

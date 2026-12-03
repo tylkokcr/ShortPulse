@@ -551,45 +551,78 @@ async def run_pipeline(project: Project, settings: Settings) -> None:
             return
 
         # 2. Audio synthesis + transcription per scene --------------------------
-        with timings.stage("audio_and_transcription"):
-            # A few lines at a time: one after another, a 45-line story spent
-            # three and a half minutes here waiting on the voice API.
-            voice_limit = asyncio.Semaphore(4)
-            voiced = 0
+        async def _record_voices() -> None:
+            with timings.stage("audio_and_transcription"):
+                # A few lines at a time: one after another, a 45-line story spent
+                # three and a half minutes here waiting on the voice API.
+                voice_limit = asyncio.Semaphore(4)
+                voiced = 0
 
-            async def voice_scene(i: int, scene: Scene) -> None:
-                nonlocal voiced
-                async with voice_limit:
-                    await audio_engine.process_scene_audio(
-                        scene,
-                        voice_for_scene(scene, script, config.voice, config.language),
-                        paths / "audio",
-                        whisper_model_size=settings.whisper_model_size,
-                        whisper_device=settings.whisper_device,
-                        whisper_compute_type=settings.whisper_compute_type,
-                        language=config.language,
-                        # The lines either side, for engines that act a line
-                        # as part of the conversation.
-                        context=(
-                            script.scenes[i - 1].audio.voiceover_line if i > 0 else "",
-                            script.scenes[i + 1].audio.voiceover_line
-                            if i + 1 < len(script.scenes)
-                            else "",
-                        ),
+                async def voice_scene(i: int, scene: Scene) -> None:
+                    nonlocal voiced
+                    async with voice_limit:
+                        await audio_engine.process_scene_audio(
+                            scene,
+                            voice_for_scene(scene, script, config.voice, config.language),
+                            paths / "audio",
+                            whisper_model_size=settings.whisper_model_size,
+                            whisper_device=settings.whisper_device,
+                            whisper_compute_type=settings.whisper_compute_type,
+                            language=config.language,
+                            # The lines either side, for engines that act a line
+                            # as part of the conversation.
+                            context=(
+                                script.scenes[i - 1].audio.voiceover_line if i > 0 else "",
+                                script.scenes[i + 1].audio.voiceover_line
+                                if i + 1 < len(script.scenes)
+                                else "",
+                            ),
+                        )
+                    voiced += 1
+                    await _emit(
+                        project_id,
+                        stage=RenderStage.AUDIO_SYNTHESIS,
+                        progress_pct=10 + (voiced / total_scenes) * 20,
+                        message=f"Synthesizing voiceover for scene {voiced}/{total_scenes}...",
+                        phase="voice",
+                        phase_args={"n": voiced, "total": total_scenes},
+                        current_scene=voiced,
+                        total_scenes=total_scenes,
                     )
-                voiced += 1
-                await _emit(
-                    project_id,
-                    stage=RenderStage.AUDIO_SYNTHESIS,
-                    progress_pct=10 + (voiced / total_scenes) * 20,
-                    message=f"Synthesizing voiceover for scene {voiced}/{total_scenes}...",
-                    phase="voice",
-                    phase_args={"n": voiced, "total": total_scenes},
-                    current_scene=voiced,
-                    total_scenes=total_scenes,
+
+                await asyncio.gather(*(voice_scene(i, s) for i, s in enumerate(script.scenes)))
+
+        async def draw_references():
+            """Everything the shots are drawn from: a series character's
+            sheet, the cast's sheets (or puppets) and the places' plates,
+            then their night versions. None of it needs the voices, so it
+            is drawn while they are recorded — it was the minute before the
+            first shot of every story — and the sheets and the plates side
+            by side. A person who cannot be drawn still stops the render
+            (with a refund) when this is awaited."""
+            character_sheet: Path | None = None
+            if script.character and any(s.hero for s in script.scenes):
+                character_sheet = await _character_sheet(
+                    script.character.look, paths, previous, config, settings
                 )
 
-            await asyncio.gather(*(voice_scene(i, s) for i, s in enumerate(script.scenes)))
+            async def people():
+                if puppet_mode:
+                    return {}, await _puppet_cast(script, paths, previous, config, settings)
+                return await _cast_sheets(script, paths, previous, config, settings), {}
+
+            (sheets, puppet_people), place_plates = await asyncio.gather(
+                people(), _location_plates(script, paths, previous, config, settings)
+            )
+            nights = await _night_plates(script, place_plates, previous, settings)
+            return character_sheet, sheets, place_plates, nights, puppet_people
+
+        references = asyncio.ensure_future(draw_references())
+        try:
+            await _record_voices()
+        except BaseException:
+            references.cancel()
+            raise
 
         # 3. Visual generation per scene -----------------------------------------
         if config.visual_mode == VisualMode.AI_VIDEO and not visual_engine.is_model_fully_cached(
@@ -612,28 +645,19 @@ async def run_pipeline(project: Project, settings: Settings) -> None:
         visual_concurrency = visual_engine.scene_concurrency(
             VisualMode(config.visual_mode), settings
         )
+        if drawn_from_refs:
+            # A story's shot is a Seedream drawing and a check, half a
+            # minute of waiting on the API each: two at a time was more than
+            # half of an eight-minute render. Four, still well inside the
+            # rate limit, and a 429 is waited out and retried (_replicate_call).
+            visual_concurrency = max(visual_concurrency, visual_engine.STORY_SHOT_CONCURRENCY)
         limit = asyncio.Semaphore(visual_concurrency)
         completed = 0
 
-        # A series character is drawn once, before any scene: every scene
-        # they are in is drawn from this sheet. A continuing episode reuses
-        # the last one's, so the face carries over.
-        reference: Path | None = None
-        if script.character and any(s.hero for s in script.scenes):
-            reference = await _character_sheet(
-                script.character.look, paths, previous, config, settings
-            )
-        # A story's cast: one sheet for each person who is ever in frame,
-        # and its places, one plate each.
-        cast_sheets = (
-            {} if puppet_mode else await _cast_sheets(script, paths, previous, config, settings)
-        )
-        plates = await _location_plates(script, paths, previous, config, settings)
+        # The people and places every shot is drawn from, started before
+        # the voices (see draw_references above) and ready by now.
+        reference, cast_sheets, plates, night_plates, puppet_cast = await references
         at_night = visual_engine.night_scenes(script.scenes)
-        night_plates = await _night_plates(script, plates, previous, settings)
-        puppet_cast = (
-            await _puppet_cast(script, paths, previous, config, settings) if puppet_mode else {}
-        )
         # Shot sizes for the puppet shots, planned over the whole episode:
         # a size depends on the shots around it.
         framings = dict(
