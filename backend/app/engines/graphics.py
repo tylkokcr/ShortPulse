@@ -55,6 +55,9 @@ class Plan:
     # The punch, flash and whoosh on every cut. Not on a story: at 45 shots
     # an episode it was a flash every three seconds under a quiet drama.
     effects: bool = True
+    # The counter moves the whole way through, as a story's clock or tally
+    # does, rather than in one burst after the first scene.
+    gradual: bool = False
 
 
 def enabled(config) -> bool:
@@ -98,6 +101,7 @@ def plan_from(config, script) -> Plan | None:
         # No flash and whoosh on every cut of a story: a shot every three
         # seconds made it a strobe under a quiet scene.
         effects=fmt != "story" and not structured,
+        gradual=structured,
     )
 
 
@@ -179,6 +183,12 @@ def styles(text_font: str, highlight: str) -> list[str]:
         "-1,0,0,0,100,100,1,0,1,3,0,8,60,60,0,1",
         f"Style: GfxTag,{text_font},26,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,"
         "-1,0,0,0,100,100,4,0,1,2,0,8,60,60,0,1",
+        # A planned story's cards: shapes drawn with \\p1, text placed on
+        # them (top-left anchored, no box or outline of their own).
+        f"Style: GfxShape,{text_font},20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,"
+        "0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
+        f"Style: GfxCard,{text_font},40,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,"
+        "-1,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
     ]
 
 
@@ -264,6 +274,9 @@ def events(
             last = max(i for i, s in enumerate(scenes) if s.map and s.map.action == "spread")
             run_ms = max(scene_start_ms(scenes, last + 1) - first, 1500)
             steps = max(24, min(run_ms // 250, 160))
+        elif plan.gradual and vanish is None:
+            run_ms = max(total - first - 600, 1500)
+            steps = max(24, min(run_ms // 250, 160))
         num_y = y + round(58 * sy)
         segments = [(0, first, c.start, False)]
         for k in range(1, steps):
@@ -310,6 +323,174 @@ def events(
                 f"{{\\pos({round(540 * sx)},{round(1010 * sy)})\\frz-6"
                 f"\\fscx170\\fscy170\\t(0,160,\\fscx100\\fscy100)\\fad(60,220)}}{stamp}"
             )
+    # Under the headline, and under the counter and its title when there
+    # is one (y has moved past them by now).
+    top = max(y, round((300 if chapters else 170) * sy))
+    out += story_cards(scenes, highlight, language, play_res, top=top)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# A planned story's cards (engines/story_plan): who someone is, a phone held
+# up to the viewer, the choice at the end. The reference stories carry half
+# their plot in these, and drawn as text by an image model they come out as
+# gibberish — so they are drawn here, as shapes and type.
+# ---------------------------------------------------------------------------
+
+_CARD_BG = "&H1A1A1A&"
+_COMMENT = {
+    "tr": "YORUMLARA YAZ", "en": "TELL US IN THE COMMENTS", "pl": "NAPISZ W KOMENTARZU",
+    "de": "SCHREIB ES IN DIE KOMMENTARE",
+}
+
+
+def _rrect(w: int, h: int, r: int) -> str:
+    """A rounded rectangle as an ASS drawing, top-left at the origin."""
+    r = max(0, min(r, w // 2, h // 2))
+    return (
+        f"m {r} 0 l {w - r} 0 b {w} 0 {w} 0 {w} {r} l {w} {h - r} b {w} {h} {w} {h} {w - r} {h} "
+        f"l {r} {h} b 0 {h} 0 {h} 0 {h - r} l 0 {r} b 0 0 0 0 {r} 0"
+    )
+
+
+def _wrap(text: str, width: int, lines: int = 2) -> list[str]:
+    """Words into at most `lines` lines of about `width` characters; the
+    last one cut with an ellipsis when the text runs over."""
+    out: list[str] = []
+    for word in _clean(text).split():
+        if out and len(out[-1]) + 1 + len(word) <= width:
+            out[-1] += " " + word
+        else:
+            out.append(word[:width])
+    if len(out) > lines:
+        out = out[:lines]
+        out[-1] = out[-1][: width - 1].rstrip() + "…"
+    return out or [""]
+
+
+def _place(x: int, y: int, extra: str) -> str:
+    """Top-left anchored at (x, y), unless `extra` moves or anchors it
+    itself: a tag line with two positions is undefined in ASS."""
+    anchor = "" if "\\an" in extra else "\\an7"
+    where = "" if ("\\pos" in extra or "\\move" in extra) else f"\\pos({x},{y})"
+    return anchor + where
+
+
+def _shape(start: int, end: int, x: int, y: int, drawing: str, colour: str, extra: str = "") -> str:
+    return (
+        f"Dialogue: 6,{_ts(start)},{_ts(end)},GfxShape,,0,0,0,,"
+        f"{{{_place(x, y, extra)}\\1c{colour}\\bord0\\shad0{extra}\\p1}}{drawing}{{\\p0}}"
+    )
+
+
+def _text(start: int, end: int, x: int, y: int, size: int, colour: str, text: str, extra: str = "") -> str:
+    return (
+        f"Dialogue: 7,{_ts(start)},{_ts(end)},GfxCard,,0,0,0,,"
+        f"{{{_place(x, y, extra)}\\fs{size}\\1c{colour}{extra}}}{text}"
+    )
+
+
+def story_cards(
+    scenes: list[Scene], highlight: str, language: str, play_res: tuple[int, int], top: int
+) -> list[str]:
+    from app.engines.subtitle_engine import scene_start_ms
+
+    sx, sy = play_res[0] / 1080, play_res[1] / 1920
+    total = scene_start_ms(scenes, len(scenes))
+    out: list[str] = []
+
+    def px(v: float) -> int:
+        return round(v * sx)
+
+    def py(v: float) -> int:
+        return round(v * sy)
+
+    for index, scene in enumerate(scenes):
+        g = scene.graphic
+        if not g:
+            continue
+        start = scene_start_ms(scenes, index)
+        end = scene_start_ms(scenes, index + 1)
+
+        if g.name_card:
+            # Top left, under any headline, sliding in; held a little past a
+            # short shot so it can be read.
+            card = g.name_card
+            facts = [_clean(f)[:26] for f in card.facts if _clean(f)][:3]
+            a, b = start + 120, min(max(end, start + 2800), total)
+            w, h = px(470), py(86 + 50 * len(facts))
+            fade = "\\fad(160,200)"
+            slide = f"\\move({px(20)},{top},{px(60)},{top},0,220)"
+            out.append(_shape(a, b, 0, 0, _rrect(w, h, py(22)), _CARD_BG, f"{slide}\\alpha&H30&{fade}"))
+            out.append(_shape(a, b, 0, 0, _rrect(px(10), h - py(36), px(5)), highlight,
+                              f"\\move({px(42)},{top + py(18)},{px(82)},{top + py(18)},0,220){fade}"))
+            ty = top + py(16)
+            out.append(_text(a, b, 0, 0, py(52), highlight, _clean(card.name)[:24],
+                             f"\\move({px(68)},{ty},{px(108)},{ty},0,220){fade}"))
+            for k, fact in enumerate(facts):
+                fy = ty + py(70 + 50 * k)
+                out.append(_text(a + 120 * (k + 1), b, 0, 0, py(36), "&HFFFFFF&", f"• {fact}",
+                                 f"\\move({px(68)},{fy},{px(108)},{fy},0,220){fade}"))
+
+        if g.phone and g.phone.messages:
+            # A phone in the middle of the frame; each message arrives in
+            # turn, the way a chat does.
+            phone = g.phone
+            wrapped = [_wrap(m, 24) for m in phone.messages[:3]]
+            # As tall as its messages, not a fixed slab with half of it empty.
+            content = sum(py(26 + 46 * len(lines)) + py(24) for lines in wrapped)
+            pw, ph = px(620), max(py(420), py(190) + content + py(60))
+            x0, y0 = px(230), py(430)
+            a, b = start + 80, max(end, start + 2500)
+            fade = "\\fad(180,180)"
+            out.append(_shape(a, b, x0, y0, _rrect(pw, ph, px(56)), "&H0A0A0A&", fade))
+            out.append(_shape(a, b, x0 + px(18), y0 + py(18), _rrect(pw - px(36), ph - py(36), px(42)),
+                              "&H2B2B2B&", fade))
+            avatar = _rrect(px(64), px(64), px(32))
+            out.append(_shape(a, b, x0 + px(50), y0 + py(52), avatar, highlight, fade))
+            out.append(_text(a, b, x0 + px(132), y0 + py(58), py(40), "&HFFFFFF&",
+                             _clean(phone.sender)[:22], fade))
+            by = y0 + py(150)
+            step = max(500, min(900, (end - start - 400) // max(len(phone.messages), 1)))
+            for k, lines in enumerate(wrapped):
+                bh = py(26 + 46 * len(lines))
+                t = a + 250 + step * k
+                pop = "\\fad(120,180)\\fscx90\\fscy90\\t(0,140,\\fscx100\\fscy100)"
+                out.append(_shape(t, b, x0 + px(50), by, _rrect(px(520), bh, px(26)), "&HFFFFFF&", pop))
+                out.append(_text(t, b, x0 + px(76), by + py(12), py(38), "&H141414&",
+                                 "\\N".join(lines), pop))
+                by += bh + py(24)
+
+        if g.choice:
+            # The question, and two answers side by side; held to the end.
+            choice = g.choice
+            a, b = start + 150, total
+            # The frame dims behind it: an end card, as the reference
+            # stories close, and the picture underneath stops competing.
+            full = f"m 0 0 l {px(1080)} 0 {px(1080)} {py(1920)} 0 {py(1920)}"
+            out.append(_shape(a, b, 0, 0, full, "&H000000&", "\\alpha&H70&\\fad(300,0)"))
+            q = _wrap(_upper(choice.question, language), 18)
+            qy = py(470)
+            out.append(_text(a, b, 0, 0, py(76), highlight, "\\N".join(q),
+                             f"\\an8\\pos({px(540)},{qy})\\bord6\\3c&H000000&\\fad(200,0)"
+                             "\\fscx120\\fscy120\\t(0,240,\\fscx100\\fscy100)"))
+            oy = qy + py(110 + 90 * len(q))
+            for k, (letter, option) in enumerate(zip("AB", choice.options, strict=False)):
+                ox = px(80 + 480 * k)
+                t = a + 350 + 250 * k
+                pop = "\\fad(150,0)\\fscx85\\fscy85\\t(0,180,\\fscx100\\fscy100)"
+                out.append(_shape(t, b, ox, oy, _rrect(px(440), py(250), px(30)), _CARD_BG,
+                                  f"\\alpha&H20&{pop}"))
+                out.append(_shape(t, b, ox + px(180), oy + py(22), _rrect(px(80), px(80), px(40)),
+                                  highlight, pop))
+                out.append(_text(t, b, 0, 0, py(54), "&H141414&", letter,
+                                 f"\\an8\\pos({ox + px(220)},{oy + py(30)}){pop}"))
+                text = "\\N".join(_wrap(_upper(option, language), 14))
+                out.append(_text(t, b, 0, 0, py(40), "&HFFFFFF&", text,
+                                 f"\\an8\\pos({ox + px(220)},{oy + py(132)}){pop}"))
+            hint = _COMMENT.get(language.split("-")[0], _COMMENT["en"])
+            out.append(_text(a + 900, b, 0, 0, py(34), "&HFFFFFF&", f"{hint} {{\\fn{ICON_FONT}}}👇",
+                             f"\\an8\\pos({px(540)},{oy + py(290)})\\fad(300,0)"))
     return out
 
 
@@ -340,13 +521,19 @@ async def _render_sound(spec: str, path: Path, ffmpeg: str) -> Path:
     return path
 
 
+def has_sfx(g: SceneGraphic) -> bool:
+    """Whether a scene's graphics come with a sound of their own. A planned
+    story's cards do even where the cut-by-cut effects are off."""
+    return bool(g.tally or g.stamp or g.name_card or g.phone or g.choice)
+
+
 async def mix_scene_sfx(scene: Scene, work_dir: Path, ffmpeg: str = "ffmpeg") -> Path | None:
     """The scene's voice with its effects laid over the start: a tick for a
     new list row, a whoosh for a stamp. None when the scene has neither, or
     the mix fails — the plain voice is always a fine fallback."""
     g = scene.graphic
     voice = scene.audio.audio_path
-    if not g or not voice or not (g.tally or g.stamp):
+    if not g or not voice or not has_sfx(g):
         return None
     try:
         layers: list[tuple[Path, int]] = []
@@ -354,6 +541,14 @@ async def mix_scene_sfx(scene: Scene, work_dir: Path, ffmpeg: str = "ffmpeg") ->
             layers.append((await _render_sound(_POP, work_dir / "sfx_pop.wav", ffmpeg), 40))
         if g.stamp:
             layers.append((await _render_sound(_WHOOSH, work_dir / "sfx_whoosh.wav", ffmpeg), 120))
+        if g.name_card or g.choice:
+            layers.append((await _render_sound(_WHOOSH, work_dir / "sfx_whoosh.wav", ffmpeg), 120))
+        if g.phone:
+            # A tick as each message lands (story_cards spaces them).
+            pop = await _render_sound(_POP, work_dir / "sfx_pop.wav", ffmpeg)
+            ms = max(0, (scene.audio.duration_ms or 3000) - 400)
+            step = max(500, min(900, ms // max(len(g.phone.messages), 1)))
+            layers += [(pop, 330 + step * k) for k in range(len(g.phone.messages[:3]))]
         out = work_dir / f"scene_{scene.index:02d}_sfx.wav"
         inputs = ["-i", str(voice)]
         chain = ""

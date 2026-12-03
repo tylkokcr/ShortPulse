@@ -220,6 +220,27 @@ class MapSpec(BaseModel):
     places: list[MapPlace] = Field(default_factory=list, max_length=4)
 
 
+class NameCard(BaseModel):
+    """Who just came on screen: "Selim · 17 yaşında · Kibirli"."""
+
+    name: str = Field(max_length=32)
+    facts: list[str] = Field(default_factory=list, max_length=3)
+
+
+class PhoneScreen(BaseModel):
+    """A phone held up to the viewer: who it is from and their messages."""
+
+    sender: str = Field(max_length=32)
+    messages: list[str] = Field(default_factory=list, max_length=3)
+
+
+class Choice(BaseModel):
+    """The ending that asks the viewer to pick, in the comments."""
+
+    question: str = Field(max_length=60)
+    options: list[str] = Field(min_length=2, max_length=2)
+
+
 class SceneGraphic(BaseModel):
     """What a scene adds to the info graphics (engines/graphics.py): a row
     for the running list with an icon from graphics.ICONS, and an optional
@@ -230,6 +251,13 @@ class SceneGraphic(BaseModel):
     stamp: str | None = Field(default=None, max_length=24)
     # A headline over the beat this scene opens ("THE PROBLEM").
     chapter: str | None = Field(default=None, max_length=32)
+    # A planned story's (engines/story_plan): the card that introduces a
+    # person the first time they are seen, a phone held up with messages on
+    # it, and the choice the last shot puts to the viewer. Drawn by code,
+    # never asked of the image model, which cannot spell.
+    name_card: NameCard | None = None
+    phone: PhoneScreen | None = None
+    choice: Choice | None = None
 
 
 class CardRow(BaseModel):

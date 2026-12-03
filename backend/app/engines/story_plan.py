@@ -36,8 +36,12 @@ from pydantic import ValidationError
 
 from app.schemas.project import (
     CastMember,
+    Choice,
+    GraphicCounter,
     LLMConfig,
     Location,
+    NameCard,
+    PhoneScreen,
     Scene,
     SceneAudio,
     SceneGraphic,
@@ -59,6 +63,9 @@ BEATS_BY_LENGTH: dict[VideoLength, tuple[int, int]] = {
 SHOTS = ("close", "medium", "wide")
 GENDERS = ("woman", "man", "girl", "boy")
 NARRATORS = ("woman", "man", "older_woman", "older_man")
+# Who tells it: "I" (the main character), "you" (the viewer is the main
+# character — "Havalimanından kalkan son taksidesin"), or a storyteller.
+POVS = ("first", "second", "third")
 
 
 def _nullable(kind: str) -> dict:
@@ -102,6 +109,7 @@ def plan_schema() -> dict:
                 "resolution": {"type": "string"},
             }),
             "narrator": {"type": "string", "enum": list(NARRATORS)},
+            "pov": {"type": "string", "enum": list(POVS)},
             "characters": {
                 "type": "array",
                 "items": _strict({
@@ -111,7 +119,19 @@ def plan_schema() -> dict:
                     "gender": {"type": "string", "enum": list(GENDERS)},
                     "age": {"type": "integer"},
                     "look": {"type": "string"},
+                    "traits": {"type": "array", "items": {"type": "string"}},
+                    "introduce": {"type": "boolean"},
                 }),
+            },
+            "counter": {
+                "anyOf": [
+                    _strict({
+                        "label": {"type": "string"},
+                        "start": {"type": "integer"},
+                        "end": {"type": "integer"},
+                    }),
+                    {"type": "null"},
+                ],
             },
             "locations": {
                 "type": "array",
@@ -140,7 +160,26 @@ def beats_schema() -> dict:
                     "action": {"type": "string"},
                     "state_change": _nullable("string"),
                     "overlay_label": _nullable("string"),
+                    "phone": {
+                        "anyOf": [
+                            _strict({
+                                "sender": {"type": "string"},
+                                "messages": {"type": "array", "items": {"type": "string"}},
+                            }),
+                            {"type": "null"},
+                        ],
+                    },
                 }),
+            },
+            "choice": {
+                "anyOf": [
+                    _strict({
+                        "question": {"type": "string"},
+                        "a": {"type": "string"},
+                        "b": {"type": "string"},
+                    }),
+                    {"type": "null"},
+                ],
             },
             "call_to_action": _nullable("string"),
             "post": _strict({
@@ -184,8 +223,22 @@ colours, one distinctive detail. Never a celebrity or a real person.
 room or place, its main furniture or landmarks, colours and light.
 - style: one English sentence of palette and lighting kept for the whole \
 video (the drawing style itself is chosen separately: {art_style}).
-- narrator: who tells it; first person when the story is the main \
-character's own, and then the narrator matches them.
+- pov: how it is told. "second" puts the viewer in it ("You are on the \
+last taxi out of the airport…") — the strongest for a dare, a choice, a \
+what-if or anything that happens TO someone; "first" for a confession or \
+a secret ("My husband goes down to the kitchen at 3 a.m."); "third" for a \
+story about someone else.
+- narrator: the voice that tells it; with pov "first" it matches the main \
+character.
+- characters: also traits — two short traits in {language}, shown on the \
+card that introduces them ("Kibirli", "Saygısız"); and introduce — true \
+for the people worth a name card the first time they appear (the main \
+characters), false for the viewer themselves in a "second" pov story and \
+for walk-ons.
+- counter: a number that changes over the story when it drives the \
+tension — minutes left, days, money, people — shown in a corner the whole \
+time and counting from start to end ("KALAN SÜRE (DK)", 35 → 0). null \
+when nothing is counted; never invent one for decoration.
 - keep_out: things that must never be drawn, comma-separated, or "".
 - No gore, no harm to children, no sexual content, no real people.
 """
@@ -222,8 +275,20 @@ on the shot where time jumps ("3 HAFTA ÖNCE", "O GECE", "ERTESİ SABAH", \
 a label stays on screen until the next one, and "ON DECK" stayed over the \
 cabin scenes that followed. The picture already shows where we are.
 
-Then call_to_action (one short line in {language}, or null) and post: a \
-title, a description and 5-8 hashtags in {language} for publishing.
+- phone: when a message, a call or a notification is part of the story, \
+the phone held up to the viewer — sender as it shows on the screen \
+("Annem", "Bilinmeyen Numara") and 1-3 short messages (max 50 characters \
+each) in {language}; at most 2 shots in the video. Else null. The action \
+of that shot is then a hand holding the phone, its screen unreadable.
+
+Write in {pov} person throughout ("ben" / "sen" / "o", in {language}).
+
+Then choice: end on a decision the viewer would argue about, when the \
+story allows one — a question (max 40 characters, in {language}) and two \
+answers a and b (max 24 characters each), and the last shot's narration \
+asks it. Null for a story that ends on its own. Then call_to_action (one \
+short line in {language}, or null) and post: a title, a description and \
+5-8 hashtags in {language} for publishing.
 """
 
 
@@ -258,7 +323,10 @@ async def plan_video(
     low, high = BEATS_BY_LENGTH[video_length]
     beats = await call_json(
         config,
-        BEATS_SYSTEM.format(low=low, high=high, language=language_name),
+        BEATS_SYSTEM.format(
+            low=low, high=high, language=language_name,
+            pov=plan.get("pov") if plan.get("pov") in POVS else "third",
+        ),
         request + "\n\nThe plan:\n" + json.dumps(plan, ensure_ascii=False),
         beats_schema(),
     )
@@ -338,13 +406,55 @@ def is_time_label(label: str) -> bool:
     return bool(_TIME_WORDS.search(label))
 
 
+_AGE = {"tr": "{n} yaşında", "pl": "{n} lat", "de": "{n} Jahre", "en": "{n} years old"}
+
+
+def _age_phrase(age: int, language: str) -> str:
+    return _AGE.get((language or "en").split("-")[0], _AGE["en"]).format(n=age)
+
+
+def _phone(raw: object) -> PhoneScreen | None:
+    if not isinstance(raw, dict):
+        return None
+    sender = " ".join(str(raw.get("sender") or "").split())[:32]
+    messages = [
+        " ".join(str(m).split())[:60] for m in raw.get("messages") or [] if str(m or "").strip()
+    ][:3]
+    return PhoneScreen(sender=sender, messages=messages) if sender and messages else None
+
+
+def _choice(raw: object) -> Choice | None:
+    if not isinstance(raw, dict):
+        return None
+    question = " ".join(str(raw.get("question") or "").split())[:60]
+    options = [" ".join(str(raw.get(k) or "").split())[:32] for k in ("a", "b")]
+    return Choice(question=question, options=options) if question and all(options) else None
+
+
+def _counter(raw: object) -> GraphicCounter | None:
+    """A count over the story, when it has one that moves."""
+    if not isinstance(raw, dict):
+        return None
+    label = " ".join(str(raw.get("label") or "").split())[:40]
+    start, end = raw.get("start"), raw.get("end")
+    if not label or not isinstance(start, int) or not isinstance(end, int) or start == end:
+        return None
+    top = 10_000_000_000
+    return GraphicCounter(label=label, start=min(max(start, 0), top), end=min(max(end, 0), top))
+
+
 def _id(raw: object) -> str | None:
     text = re.sub(r"[^a-z0-9]+", "-", str(raw or "").casefold()).strip("-")[:24]
     return text or None
 
 
 def to_script(
-    topic: str, plan: dict, beats: dict, video_length: VideoLength, script_format: str
+    topic: str,
+    plan: dict,
+    beats: dict,
+    video_length: VideoLength,
+    script_format: str,
+    language: str = "en",
 ) -> ScriptOutput:
     """The plan and beats as the ScriptOutput the renderer draws: the plan's
     people as the cast (keyed by their name, as a series' are), its places,
@@ -359,6 +469,8 @@ def to_script(
 
     cast: list[CastMember] = []
     by_id: dict[str, CastMember] = {}
+    # Who gets a name card the first time they are seen, and what it says.
+    cards: dict[str, list[str]] = {}
     for raw in plan.get("characters") or []:
         name, look, cid = _short(raw.get("name"), 32), _short(raw.get("look"), 300), _id(raw.get("id"))
         if not (name and look and cid) or cid in by_id or len(cast) == 3:
@@ -375,6 +487,9 @@ def to_script(
             continue
         cast.append(member)
         by_id[cid] = member
+        if raw.get("introduce") is True:
+            traits = [t for t in (_short(x, 24) for x in raw.get("traits") or []) if t][:2]
+            cards[member.name] = [*([_age_phrase(age, language)] if age else []), *traits][:3]
 
     places: dict[str, Location] = {}
     for raw in plan.get("locations") or []:
@@ -392,6 +507,8 @@ def to_script(
 
     scenes: list[Scene] = []
     labels = 0
+    phones = 0
+    shown: set[str] = set()
     for raw in raw_beats:
         line = _short(raw.get("narration"), 400)
         action = _short(raw.get("action"), 600)
@@ -411,12 +528,19 @@ def to_script(
         )
         if not people:
             prompt = f"{prompt.rstrip('.')}, no people in the picture."
+        graphic = SceneGraphic(chapter=label.upper() if label else None)
+        introduced = next((m for m in people if m.name in cards and m.name not in shown), None)
+        if introduced is not None:
+            shown.add(introduced.name)
+            graphic.name_card = NameCard(name=introduced.name, facts=cards[introduced.name])
+        graphic.phone = _phone(raw.get("phone")) if phones < 2 else None
+        phones += graphic.phone is not None
         scenes.append(Scene(
             index=len(scenes),
             duration_s=3,
             visual=SceneVisual(prompt=prompt, negative_prompt=keep_out),
             audio=SceneAudio(voiceover_line=line, tone=_tone(raw.get("tone"))),
-            graphic=SceneGraphic(chapter=label.upper()) if label else None,
+            graphic=graphic if (graphic.chapter or graphic.name_card or graphic.phone) else None,
             speaker="narrator",
             cast=[m.name for m in people],
             location=place.id if place else None,
@@ -428,6 +552,11 @@ def to_script(
         raise ScriptGenerationError(
             f"The planned story came back with {len(scenes)} usable shots, wanted {low}"
         )
+
+    choice = _choice(beats.get("choice"))
+    if choice is not None:
+        last = scenes[-1]
+        last.graphic = (last.graphic or SceneGraphic()).model_copy(update={"choice": choice})
 
     hook = scenes[0].audio.voiceover_line
     cta = _short(beats.get("call_to_action"), 200)
@@ -442,6 +571,7 @@ def to_script(
             call_to_action=cta,
             post=_to_post_copy({"post": beats.get("post")}, topic, hook, cta),
             music_mood=_music_mood(plan.get("music_mood")),
+            counter=_counter(plan.get("counter")),
             # Only the people and places a shot shows are drawn.
             cast=[m for m in cast if any(m.name in s.cast for s in scenes)],
             locations=[loc for loc in places.values() if loc.id in used],

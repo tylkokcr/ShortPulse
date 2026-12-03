@@ -496,7 +496,10 @@ async def render_scene_clip(
     # stored scene: its audio path stays the plain voice, which is what a
     # re-roll or a re-transcription should read.
     clip_scene = scene
-    if sound_effects:
+    card_sounds = bool(
+        scene.graphic and (scene.graphic.name_card or scene.graphic.phone or scene.graphic.choice)
+    )
+    if sound_effects or card_sounds:
         from app.engines import graphics
 
         mixed = await graphics.mix_scene_sfx(scene, output_dir, ffmpeg_binary)

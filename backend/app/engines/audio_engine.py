@@ -167,13 +167,14 @@ async def _synthesize_elevenlabs(
     if settings.elevenlabs_api_key and name not in _ELEVENLABS_PRESETS:
         # An account voice (an id like "21m00Tcm4TlvDq8ikWAM", not one of
         # Replicate's preset names): straight to ElevenLabs.
-        await _synthesize_elevenlabs_direct(text, name, output_path, language, settings)
+        await _synthesize_elevenlabs_direct(
+            text, name, output_path, language, settings, _eleven_speed(voice.rate)
+        )
         return
     if not settings.replicate_api_token:
         raise RuntimeError("ElevenLabs narration needs REPLICATE_API_TOKEN")
     spoken = re.sub(r"\s*(?:…|\.{3})\s*", "… ", text).strip()
-    match = re.fullmatch(r"([+-]\d+)%", voice.rate or "")
-    speed = min(1.2, max(0.7, 1 + int(match.group(1)) / 100)) if match else 1.0
+    speed = _eleven_speed(voice.rate)
     prediction = await _replicate_predict(
         {
             "version": settings.elevenlabs_tts_model,
@@ -206,8 +207,14 @@ async def _synthesize_elevenlabs(
 ELEVENLABS_STABILITY = 0.5
 
 
+def _eleven_speed(rate: str | None) -> float:
+    """A VoiceConfig rate ("+8%") as ElevenLabs' speed, within its 0.7-1.2."""
+    match = re.fullmatch(r"([+-]\d+)%", rate or "")
+    return min(1.2, max(0.7, 1 + int(match.group(1)) / 100)) if match else 1.0
+
+
 async def _synthesize_elevenlabs_direct(
-    text: str, voice_id: str, output_path: Path, language: str, settings
+    text: str, voice_id: str, output_path: Path, language: str, settings, speed: float = 1.0
 ) -> None:
     """One line through the ElevenLabs API with an account voice, as MP3:
     v3, acted from the tags at the front of the line, at
@@ -221,7 +228,7 @@ async def _synthesize_elevenlabs_direct(
         "text": spoken,
         "model_id": "eleven_v3",
         "language_code": (language or "en").split("-")[0],
-        "voice_settings": {"stability": ELEVENLABS_STABILITY},
+        "voice_settings": {"stability": ELEVENLABS_STABILITY, "speed": speed},
     }
     async with httpx.AsyncClient(timeout=90) as client:
         for attempt in range(3):

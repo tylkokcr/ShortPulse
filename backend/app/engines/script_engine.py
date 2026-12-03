@@ -890,7 +890,7 @@ async def _plan_story(
         brief=brief,
         facts=facts,
     )
-    script = story_plan.to_script(topic, plan, beats, video_length, script_format)
+    script = story_plan.to_script(topic, plan, beats, video_length, script_format, lang)
     from app.services import elevenlabs_voices
 
     if script.narrator and elevenlabs_voices.enabled():

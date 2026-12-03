@@ -2188,7 +2188,9 @@ def voice_for_scene(
             return voice.model_copy(update={
                 "voice_id": script.narrator_voice_id,
                 "provider": provider_for(script.narrator_voice_id),
-                "rate": "+0%",
+                # The reference stories run at ~122 words a minute; the
+                # first planned one, at v3's own pace, at ~105.
+                "rate": "+10%",
             })
         return voice
     if not cast:

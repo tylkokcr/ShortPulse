@@ -25,6 +25,8 @@ def _walk(node: dict):
         yield from _walk(child)
     if isinstance(node.get("items"), dict):
         yield from _walk(node["items"])
+    for option in node.get("anyOf") or []:
+        yield from _walk(option)
 
 
 @pytest.mark.parametrize("schema", [story_plan.plan_schema(), story_plan.beats_schema()])
@@ -266,3 +268,66 @@ async def test_the_api_keeps_the_flag_only_where_it_means_something(monkeypatch)
 )
 def test_only_a_jump_in_time_is_labelled(label, kept):
     assert story_plan.is_time_label(label) is kept
+
+
+def test_a_main_character_is_introduced_once_with_a_card():
+    plan = {**PLAN, "characters": [
+        {**PLAN["characters"][0], "traits": ["Sabırlı", "Meraklı", "fazla"], "introduce": True},
+        {**PLAN["characters"][1], "traits": ["Sessiz"], "introduce": False},
+    ]}
+    beats = _beats(10)
+    beats["beats"][0] = _beat(characters_on_screen=[])
+    beats["beats"][2] = _beat(characters_on_screen=["can", "elif"])
+    script = story_plan.to_script("x", plan, beats, VideoLength.SHORT, "free", "tr")
+    cards = [(s.index, s.graphic.name_card) for s in script.scenes if s.graphic and s.graphic.name_card]
+    assert len(cards) == 1
+    index, card = cards[0]
+    assert index == 1 and card.name == "Elif"
+    assert card.facts == ["34 yaşında", "Sabırlı", "Meraklı"]
+
+
+def test_phones_are_rationed_and_the_choice_closes_the_video():
+    beats = _beats(10, phone={"sender": "Annem", "messages": ["Soluna dön canım", "  "]})
+    beats["choice"] = {"question": "Sen olsan ne yapardın?", "a": "Kapıyı aç", "b": "Bekle"}
+    script = story_plan.to_script("x", PLAN, beats, VideoLength.SHORT, "free", "tr")
+    phones = [s.graphic.phone for s in script.scenes if s.graphic and s.graphic.phone]
+    assert len(phones) == 2 and phones[0].messages == ["Soluna dön canım"]
+    last = script.scenes[-1].graphic
+    assert last and last.choice and last.choice.options == ["Kapıyı aç", "Bekle"]
+    assert not any(s.graphic and s.graphic.choice for s in script.scenes[:-1])
+
+
+def test_a_counter_is_kept_only_when_it_moves():
+    beats = _beats(10)
+    counted = story_plan.to_script(
+        "x", {**PLAN, "counter": {"label": "KALAN SÜRE", "start": 35, "end": 0}},
+        beats, VideoLength.SHORT, "free",
+    )
+    still = story_plan.to_script(
+        "x", {**PLAN, "counter": {"label": "X", "start": 5, "end": 5}}, beats, VideoLength.SHORT, "free"
+    )
+    assert counted.counter and (counted.counter.start, counted.counter.end) == (35, 0)
+    assert still.counter is None
+
+
+def test_the_cards_are_drawn_as_shapes_and_type():
+    from app.engines import graphics
+    from app.schemas.project import Choice, NameCard, PhoneScreen, SceneGraphic
+
+    def shot(i, g):
+        return Scene(index=i, duration_s=3, visual=SceneVisual(prompt="p"),
+                     audio=SceneAudio(voiceover_line="l", duration_ms=2500), graphic=g)
+
+    scenes = [
+        shot(0, SceneGraphic(name_card=NameCard(name="Elif", facts=["34 yaşında"]))),
+        shot(1, SceneGraphic(phone=PhoneScreen(
+            sender="Annem", messages=["Soluna dön canım, camın öbür yanındayım ben"]))),
+        shot(2, SceneGraphic(choice=Choice(question="Hangi kapı?", options=["A kapısı", "B kapısı"]))),
+    ]
+    lines = graphics.story_cards(scenes, "&H00D4FF&", "tr", (1080, 1920), top=300)
+    text = "\n".join(lines)
+    assert "Elif" in text and "• 34 yaşında" in text
+    assert "Annem" in text and "\\N" in text  # the long message is wrapped
+    assert "HANGİ KAPI?" in text and "YORUMLARA YAZ" in text
+    assert all("\\pos" not in line or "\\move" not in line for line in lines)
+    assert all(graphics.has_sfx(s.graphic) for s in scenes if s.graphic)
