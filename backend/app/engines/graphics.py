@@ -333,10 +333,7 @@ def events(
                 f"{{\\pos({round(540 * sx)},{round(1010 * sy)})\\frz-6"
                 f"\\fscx170\\fscy170\\t(0,160,\\fscx100\\fscy100)\\fad(60,220)}}{stamp}"
             )
-    # Under the headline, and under the counter and its title when there
-    # is one (y has moved past them by now).
-    top = max(y, round((300 if chapters else 170) * sy))
-    out += story_cards(scenes, highlight, language, play_res, top=top)
+    out += story_cards(scenes, highlight, language, play_res)
     return out
 
 
@@ -400,8 +397,16 @@ def _text(start: int, end: int, x: int, y: int, size: int, colour: str, text: st
     )
 
 
+# Where a name card's top edge sits, on the 1080x1920 grid: over the body,
+# above the captions wherever they are (bottom third: from ~1450; middle:
+# ~880-1040; top third: above 450). Top left, under the headline, it sat on
+# the head of the person it named — their face showed dark through it in
+# the first live render.
+NAME_CARD_Y = 1150
+
+
 def story_cards(
-    scenes: list[Scene], highlight: str, language: str, play_res: tuple[int, int], top: int
+    scenes: list[Scene], highlight: str, language: str, play_res: tuple[int, int]
 ) -> list[str]:
     from app.engines.subtitle_engine import scene_start_ms
 
@@ -423,9 +428,10 @@ def story_cards(
         end = scene_start_ms(scenes, index + 1)
 
         if g.name_card:
-            # Top left, under any headline, sliding in; held a little past a
-            # short shot so it can be read.
+            # Lower left, sliding in; held a little past a short shot so it
+            # can be read.
             card = g.name_card
+            top = py(NAME_CARD_Y)
             facts = [_clean(f)[:26] for f in card.facts if _clean(f)][:3]
             a, b = start + 120, min(max(end, start + 2800), total)
             w, h = px(470), py(86 + 50 * len(facts))

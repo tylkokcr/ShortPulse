@@ -324,7 +324,7 @@ def test_the_cards_are_drawn_as_shapes_and_type():
             sender="Annem", messages=["Soluna dön canım, camın öbür yanındayım ben"]))),
         shot(2, SceneGraphic(choice=Choice(question="Hangi kapı?", options=["A kapısı", "B kapısı"]))),
     ]
-    lines = graphics.story_cards(scenes, "&H00D4FF&", "tr", (1080, 1920), top=300)
+    lines = graphics.story_cards(scenes, "&H00D4FF&", "tr", (1080, 1920))
     text = "\n".join(lines)
     assert "Elif" in text and "• 34 yaşında" in text
     assert "Annem" in text and "\\N" in text  # the long message is wrapped
