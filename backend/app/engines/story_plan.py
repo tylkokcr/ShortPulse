@@ -216,9 +216,11 @@ girl", "the boy" — never by name, never their looks (those are added \
 from the plan). No text, signs or captions in the picture.
 - state_change: in English, what is different from now on (the glass is \
 broken, it is night, the door is open), or null.
-- overlay_label: a short on-screen label in {language}, upper case, only \
-when time jumps or the place changes ("3 HAFTA ÖNCE", "O GECE"), at most 4 \
-shots in the video; else null.
+- overlay_label: a short on-screen label in {language}, upper case, ONLY \
+on the shot where time jumps ("3 HAFTA ÖNCE", "O GECE", "ERTESİ SABAH", \
+"DAKİKALAR ÖNCE"), at most 4 in the video; else null. Never a place name: \
+a label stays on screen until the next one, and "ON DECK" stayed over the \
+cabin scenes that followed. The picture already shows where we are.
 
 Then call_to_action (one short line in {language}, or null) and post: a \
 title, a description and 5-8 hashtags in {language} for publishing.
@@ -315,6 +317,27 @@ def _age(member: CastMember) -> str:
     return f"{member.age} years old, " if member.age else ""
 
 
+# What a label that marks a jump in time says, in the languages the studio
+# speaks: a number ("3 HAFTA ÖNCE", "1912") or one of these words.
+_TIME_WORDS = re.compile(
+    r"\d|önce|sonra|gece|sabah|akşam|öğle|gün|hafta|yıl|saat|dakika|ertesi|şimdi|bugün|dün|"
+    r"ago|later|earlier|before|after|night|morning|evening|noon|day|week|month|year|hour|"
+    r"minute|now|today|yesterday|"
+    r"temu|później|wcześniej|noc|rano|wieczor|dzień|dni|tydzień|tygodni|miesi|rok|lat|godzin|"
+    r"minut|teraz|dziś|wczoraj|"
+    r"später|vorher|früher|nacht|morgen|abend|tag|woche|monat|jahr|stunde|minute|jetzt|heute|"
+    r"gestern",
+    re.IGNORECASE,
+)
+
+
+def is_time_label(label: str) -> bool:
+    """Whether a label marks a jump in time. A place ("GÜVERTEDE") is not
+    one: labels stay on screen until the next, and a place label stayed
+    over the cabin scenes after the deck."""
+    return bool(_TIME_WORDS.search(label))
+
+
 def _id(raw: object) -> str | None:
     text = re.sub(r"[^a-z0-9]+", "-", str(raw or "").casefold()).strip("-")[:24]
     return text or None
@@ -378,7 +401,7 @@ def to_script(
         people = [by_id[i] for i in dict.fromkeys(ids)][:2]
         place = places.get(_id(raw.get("location_id")) or "")
         label = _short(raw.get("overlay_label"), 32)
-        if label and labels < 4:
+        if label and labels < 4 and is_time_label(label):
             labels += 1
         else:
             label = None

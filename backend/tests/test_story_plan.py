@@ -108,7 +108,7 @@ def test_a_plan_becomes_scenes_drawn_from_fixed_people_and_places():
 
 
 def test_too_many_beats_keep_the_ending_and_labels_are_rationed():
-    beats = _beats(20, overlay_label="SONRA")
+    beats = _beats(20, overlay_label="BİR SAAT SONRA")
     beats["beats"][-1] = _beat(narration="Ve kapı bir daha açılmadı.")
     script = story_plan.to_script("x", PLAN, beats, VideoLength.SHORT, "free")
     assert len(script.scenes) == story_plan.BEATS_BY_LENGTH[VideoLength.SHORT][1]
@@ -254,3 +254,15 @@ async def test_the_api_keeps_the_flag_only_where_it_means_something(monkeypatch)
     assert free.json()["config"]["structured_story"] is True
     assert stock.json()["config"]["structured_story"] is False
     assert story.json()["config"]["structured_story"] is False
+
+
+@pytest.mark.parametrize(
+    "label, kept",
+    [
+        ("O GECE", True), ("3 HAFTA ÖNCE", True), ("DAKİKALAR ÖNCE", True), ("1912", True),
+        ("THREE DAYS LATER", True), ("TEJ NOCY", True), ("AM NÄCHSTEN MORGEN", True),
+        ("GÜVERTEDE", False), ("ON DECK", False), ("MUTFAK", False),
+    ],
+)
+def test_only_a_jump_in_time_is_labelled(label, kept):
+    assert story_plan.is_time_label(label) is kept
