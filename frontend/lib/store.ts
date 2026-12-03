@@ -118,7 +118,10 @@ export const useShortPulseStore = create<ShortPulseState>((set, get) => ({
     censorProfanity: false,
     zoomPunch: true,
     infoGraphics: true,
-    structuredStory: false,
+    // On by default since the A/B and four-language tests (2026-12-03): the
+    // same people throughout, cards, an acted narrator. Unticked, the
+    // one-call writer, as before.
+    structuredStory: true,
     outroEnabled: false,
     outroText: "",
     aiVideoAcknowledged: false,
