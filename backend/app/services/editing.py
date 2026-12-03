@@ -17,7 +17,7 @@ from pathlib import Path
 
 from app.core.config import Settings, project_dir
 from app.engines import graphics, render_engine, subtitle_engine
-from app.schemas.project import EditSpec, Layout, Project
+from app.schemas.project import EditSpec, Layout, Project, ProjectSource
 from app.services import profanity
 
 logger = logging.getLogger(__name__)
@@ -132,6 +132,8 @@ async def apply_edit(project: Project, edit: EditSpec, settings: Settings) -> Pa
         ffmpeg_binary=settings.ffmpeg_binary,
         secondary_video=secondary,
         bleeps=bleeps,
+        # A video this app made is re-burned at the level it was made at.
+        normalize_loudness=project.config.source == ProjectSource.GENERATED,
     )
 
     # The thumbnail is a frame of a video that just changed.

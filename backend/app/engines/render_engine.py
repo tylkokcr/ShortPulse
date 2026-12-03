@@ -545,6 +545,12 @@ async def concat_scene_clips(clip_paths: list[Path], output_dir: Path, ffmpeg_bi
     return output_path
 
 
+# -14 LUFS integrated with peaks under -1.5 dBTP: the level the short-video
+# platforms normalise to, so a video is neither turned down nor left quiet.
+LOUDNESS_TARGET = -14.0
+LOUDNESS_FILTER = f"loudnorm=I={LOUDNESS_TARGET}:TP=-1.5:LRA=11,aresample=48000"
+
+
 async def finalize_render(
     concatenated_video: Path,
     subtitle_ass_path: Path,
@@ -555,9 +561,14 @@ async def finalize_render(
     secondary_video: Path | None = None,
     voice_track: Path | None = None,
     bleeps: list[tuple[float, float]] | None = None,
+    normalize_loudness: bool = False,
 ) -> Path:
     """The single composite pass: lay out the frame, burn in the text, mix
     the audio, encode.
+
+    `normalize_loudness` brings a video this app made to LOUDNESS_TARGET,
+    where Reels, TikTok and Shorts sit. Off for someone's own upload: their
+    sound is theirs.
 
     Everything that changes what the finished file looks like happens here,
     in one ffmpeg invocation, which is what makes an edit cheap enough to
@@ -693,6 +704,18 @@ async def finalize_render(
         else:
             audio_map = ["-map", voice_stream if voice_track is not None else "0:a?"]
 
+    if normalize_loudness:
+        # The mix's last label, or the speech itself when there is no
+        # music, through loudnorm. Measured on the first story-mode video:
+        # -25 dB mean against -17 for the eight Instagram stories it was
+        # compared with, i.e. it played at well under half their volume.
+        if audio_map[1] == "[aout]":
+            audio_chain += f";[aout]{LOUDNESS_FILTER}[anorm]"
+        else:
+            source = audio_map[1].strip("[]").rstrip("?")
+            audio_chain += f";[{source}]{LOUDNESS_FILTER}[anorm]"
+        audio_map = ["-map", "[anorm]"]
+
     args = [
         "-i", str(concatenated_video),
         *inputs,
@@ -815,6 +838,7 @@ async def render_project(
         target,
         ffmpeg_binary,
         bleeps=bleeps,
+        normalize_loudness=True,
     )
 
 
