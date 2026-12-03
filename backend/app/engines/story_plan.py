@@ -231,14 +231,16 @@ story about someone else.
 - narrator: the voice that tells it; with pov "first" it matches the main \
 character.
 - characters: also traits — two short traits in {language}, shown on the \
-card that introduces them ("Kibirli", "Saygısız"); and introduce — true \
+card that introduces them (in English "Arrogant", "Reckless"); and introduce — true \
 for the people worth a name card the first time they appear (the main \
 characters), false for the viewer themselves in a "second" pov story and \
 for walk-ons.
 - counter: a number that changes over the story when it drives the \
 tension — minutes left, days, money, people — shown in a corner the whole \
-time and counting from start to end ("KALAN SÜRE (DK)", 35 → 0). null \
-when nothing is counted; never invent one for decoration.
+time and counting from start to end (label "MINUTES LEFT", 35 → 0). The \
+label is upper case, in {language} and at most 20 characters (it sits in \
+a corner). null when nothing is \
+counted; never invent one for decoration.
 - keep_out: things that must never be drawn, comma-separated, or "".
 - No gore, no harm to children, no sexual content, no real people.
 """
@@ -270,14 +272,15 @@ from the plan). No text, signs or captions in the picture.
 - state_change: in English, what is different from now on (the glass is \
 broken, it is night, the door is open), or null.
 - overlay_label: a short on-screen label in {language}, upper case, ONLY \
-on the shot where time jumps ("3 HAFTA ÖNCE", "O GECE", "ERTESİ SABAH", \
-"DAKİKALAR ÖNCE"), at most 4 in the video; else null. Never a place name: \
+on the shot where time jumps (in English these would be "3 WEEKS \
+EARLIER", "THAT NIGHT", "THE NEXT MORNING"; write them in {language}), at \
+most 4 in the video; else null. Never a place name: \
 a label stays on screen until the next one, and "ON DECK" stayed over the \
 cabin scenes that followed. The picture already shows where we are.
 
 - phone: when a message, a call or a notification is part of the story, \
 the phone held up to the viewer — sender as it shows on the screen \
-("Annem", "Bilinmeyen Numara") and 1-3 short messages (max 50 characters \
+("Mom", "Unknown number" — in {language}) and 1-3 short messages (max 50 characters \
 each) in {language}; at most 2 shots in the video. Else null. The action \
 of that shot is then a hand holding the phone, its screen unreadable.
 
@@ -435,7 +438,7 @@ def _counter(raw: object) -> GraphicCounter | None:
     """A count over the story, when it has one that moves."""
     if not isinstance(raw, dict):
         return None
-    label = " ".join(str(raw.get("label") or "").split())[:40]
+    label = " ".join(str(raw.get("label") or "").split())[:28]
     start, end = raw.get("start"), raw.get("end")
     if not label or not isinstance(start, int) or not isinstance(end, int) or start == end:
         return None

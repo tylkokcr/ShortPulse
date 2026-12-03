@@ -331,3 +331,22 @@ def test_the_cards_are_drawn_as_shapes_and_type():
     assert "HANGİ KAPI?" in text and "YORUMLARA YAZ" in text
     assert all("\\pos" not in line or "\\move" not in line for line in lines)
     assert all(graphics.has_sfx(s.graphic) for s in scenes if s.graphic)
+
+
+def test_a_planned_storys_label_passes_instead_of_staying():
+    from app.engines import graphics
+    from app.schemas.project import SceneGraphic
+
+    def shot(i, chapter=None):
+        return Scene(index=i, duration_s=3, visual=SceneVisual(prompt="p"),
+                     audio=SceneAudio(voiceover_line="l", duration_ms=2000),
+                     graphic=SceneGraphic(chapter=chapter) if chapter else None)
+
+    scenes = [shot(0, "DAKİKALAR ÖNCE"), *(shot(i) for i in range(1, 6))]
+
+    def chapter_end(plan) -> str:
+        line = next(x for x in graphics.events(scenes, plan, "&H00FFFF&", "tr", "F") if "GfxChapter" in x)
+        return line.split(",")[2]
+
+    assert chapter_end(graphics.Plan(badge_labels=True)) == "0:00:03.50"
+    assert chapter_end(graphics.Plan()) > "0:00:10"

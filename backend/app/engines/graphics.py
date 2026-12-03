@@ -58,6 +58,13 @@ class Plan:
     # The counter moves the whole way through, as a story's clock or tally
     # does, rather than in one burst after the first scene.
     gradual: bool = False
+    # Headlines shown as a passing badge (their shot, at least BADGE_MS)
+    # rather than held to the next one: "MINUTES EARLIER" stayed up to the
+    # end of a planned story that had long since come back to now.
+    badge_labels: bool = False
+
+
+BADGE_MS = 3500
 
 
 def enabled(config) -> bool:
@@ -102,6 +109,7 @@ def plan_from(config, script) -> Plan | None:
         # seconds made it a strobe under a quiet scene.
         effects=fmt != "story" and not structured,
         gradual=structured,
+        badge_labels=structured,
     )
 
 
@@ -232,6 +240,8 @@ def events(
             len(scenes),
         )
         end = scene_start_ms(scenes, nxt)
+        if plan.badge_labels:
+            end = min(end, max(scene_start_ms(scenes, index + 1), start + BADGE_MS))
         text = _upper(_clean(g.chapter)[:32], language)
         pos = f"\\pos({centre},{round(160 * sy)})"
         grow = "\\fscx118\\fscy118\\t(0,260,\\fscx100\\fscy100)\\fad(140,200)"
@@ -469,7 +479,7 @@ def story_cards(
             # stories close, and the picture underneath stops competing.
             full = f"m 0 0 l {px(1080)} 0 {px(1080)} {py(1920)} 0 {py(1920)}"
             out.append(_shape(a, b, 0, 0, full, "&H000000&", "\\alpha&H70&\\fad(300,0)"))
-            q = _wrap(_upper(choice.question, language), 18)
+            q = _wrap(_upper(choice.question, language), 18, lines=3)
             qy = py(470)
             out.append(_text(a, b, 0, 0, py(76), highlight, "\\N".join(q),
                              f"\\an8\\pos({px(540)},{qy})\\bord6\\3c&H000000&\\fad(200,0)"
