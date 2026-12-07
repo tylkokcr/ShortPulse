@@ -73,6 +73,10 @@ module = [
     "diffusers.*",
     "faster_whisper.*",
     "fontTools.*",
+    # Installed, but a release shipped without its py.typed marker and the
+    # checker refused the import (CI, 2026-12-07).
+    "piper",
+    "piper.*",
     "torch.*",
 ]
 ignore_missing_imports = true
