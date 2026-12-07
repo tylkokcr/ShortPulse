@@ -1,28 +1,19 @@
 "use client";
 
 import clsx from "clsx";
-import { useTranslations } from "next-intl";
-import { AppRail } from "@/components/layout/AppRail";
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { AccountBar } from "@/components/auth/AccountBar";
-import { GridBackdrop } from "@/components/ui/GridBackdrop";
+import { BottomTabs, TopBar } from "@/components/layout/AppNav";
 
 /**
  * The frame every signed-in screen sits in.
  *
- * One rail, one bar, one content width. Before this each page drew its
- * own: five screens with four different max-widths and a backdrop that
- * appeared on one of them, so moving between them shifted the column
- * sideways and changed the background. That reads as a set of pages
- * rather than an application, and it is the whole of the difference.
+ * Redesigned in December 2026: a top bar with the three places you work in
+ * (create, formats, your videos) and an account menu, instead of a rail of
+ * seven links with preferences pinned under it; on a phone the same places
+ * as tabs under the thumb. No drafting grid behind it and no section label
+ * above it — the page's own heading says where you are.
  *
- * Two layouts, not one responsive one. At `lg` and up the rail is
- * permanent and the content scrolls inside its own pane against a fixed
- * frame — the thing that makes an app feel like an app rather than a
- * document. Below it the rail is gone, SiteHeader and its MobileNav carry
- * the links exactly as they did, and the page scrolls normally: a phone
- * has neither the width for a rail nor any use for a pane that scrolls
- * inside a viewport the browser chrome is already resizing.
+ * The document scrolls, on every screen size: one scroll, the browser's,
+ * which is what a phone expects and what lets the top bar stay sticky.
  */
 export function AppShell({
   section,
@@ -66,54 +57,25 @@ export function AppShell({
    *  behind a panel. */
   footer?: React.ReactNode;
 }) {
-  const t = useTranslations("nav");
-
+  void section;
   return (
-    <div className="relative lg:flex lg:h-dvh lg:overflow-hidden">
-      {/* The same drafting surface the landing and the auth pages sit on,
-          quieter. It lived only on the pages a visitor sees once, which
-          left the two screens people actually work in — this one and the
-          library — on flat #0a0a0a. Fixed and behind everything, so the
-          rail's own background covers it on the left and the content area
-          gets the grid. */}
-      <GridBackdrop intensity="ambient" />
-
-      <AppRail />
-
-      {/* Below lg only. The rail replaces it above, and rendering both
-          would put the same four links on screen twice. */}
-      <div className="lg:hidden">
-        <SiteHeader right={<AccountBar />} showLibrary />
-      </div>
-
+    <div className="min-h-dvh pb-20 lg:pb-0">
+      <TopBar />
       <div
         className={clsx(
-          "flex min-w-0 flex-1 flex-col",
           "aside:transition-[margin] aside:duration-300",
-          // Only where the arithmetic works. Below `aside` the panel is
-          // a sheet over the page instead, because a 400px column taken
-          // out of 1024 leaves 48px of form and a page that scrolls
-          // sideways — see the breakpoint's own note.
+          // Only where the arithmetic works. Below `aside` the panel is a
+          // sheet over the page instead.
           asideOpen && "aside:mr-[400px]"
         )}
       >
-        {/* The section name lives here rather than in each page's body,
-            where it used to be an eyebrow above the heading. The frame
-            owns the chrome; the page owns the sentence. */}
-        <header className="hidden shrink-0 items-center gap-4 border-b border-border/60 px-8 py-3.5 lg:flex">
-          <span className="font-mono text-xs uppercase tracking-widest text-white/40">
-            {t(section)}
-          </span>
-          <div className="ml-auto flex items-center gap-4">
-            {actions}
-            <AccountBar compact />
-          </div>
-        </header>
-
-        <main className="flex-1 lg:overflow-y-auto">
+        {actions && (
+          <div className="mx-auto flex w-full max-w-6xl justify-end px-5 pt-2 lg:px-8">{actions}</div>
+        )}
+        <main>
           <div
             className={clsx(
-              "mx-auto w-full px-6 pb-24 pt-8 lg:px-8",
+              "mx-auto w-full px-5 pb-28 pt-6 lg:px-8 lg:pt-10",
               wide ? "max-w-6xl" : "max-w-5xl"
             )}
           >
@@ -122,13 +84,16 @@ export function AppShell({
         </main>
 
         {footer && (
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/85 backdrop-blur-md lg:static lg:z-auto lg:shrink-0">
+          // Above the tabs on a phone; pinned to the window's foot on a
+          // desktop, where the document scrolls under it.
+          <div className="fixed inset-x-0 bottom-16 z-30 bg-background/90 backdrop-blur-md lg:sticky lg:bottom-0">
             {footer}
           </div>
         )}
       </div>
 
       {aside}
+      <BottomTabs />
     </div>
   );
 }

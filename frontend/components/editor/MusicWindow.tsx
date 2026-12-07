@@ -143,7 +143,7 @@ export function MusicWindow({
             style={{ left: `${(analysis.drop_s / duration) * 100}%` }}
             title={t("drop")}
           >
-            <span className="absolute left-1 top-0.5 font-mono text-[9px] uppercase tracking-wider text-white/60">
+            <span className="absolute left-1 top-0.5 text-xs text-white/60 font-medium">
               {t("drop")}
             </span>
           </span>

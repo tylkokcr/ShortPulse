@@ -69,7 +69,7 @@ export function SceneFeedback({
 
   return (
     <div className="flex w-full flex-col gap-2 rounded-lg border border-border bg-background p-3">
-      <span className="font-mono text-[10px] uppercase tracking-widest text-white/30">
+      <span className="text-xs text-white/30 font-medium">
         {t("sceneAsk")}
       </span>
 

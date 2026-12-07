@@ -2,28 +2,33 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, JetBrains_Mono } from "next/font/google";
 import "../globals.css";
 import { ReferralCapture } from "@/components/referral/ReferralCapture";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ACCENT_BOOT_SCRIPT } from "@/components/ui/accentBoot";
 import { SESSION_BOOT_SCRIPT } from "@/components/auth/sessionBoot";
-import { RAIL_BOOT_SCRIPT } from "@/components/layout/railBoot";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/siteUrl";
 
-// latin-ext as well as latin, which is not optional once the UI speaks
-// Turkish and Polish: `ğ ş ı İ` and `ą ć ę ł ń ś ź ż` all live there, and
-// a face that lacks them does not fail — the browser silently swaps in a
-// system font for those glyphs alone, so the typeface changes in the
-// middle of a word. German is fine either way (ä ö ü ß are in latin).
-// Same failure mode as the caption fonts, one layer up.
-const archivo = Archivo({
+// Geist for everything you read, Bricolage Grotesque for the few things you
+// are meant to notice (a page's headline, a marked word). The redesign of
+// December 2026: Archivo with monospace caps everywhere read as a developer
+// tool, and the brief was a creator's app that doesn't look generated.
+// latin-ext for `ğ ş ı İ` and `ą ć ę ł ń ś ź ż` — without it the browser
+// swaps a system font in for those glyphs alone, mid-word.
+const geist = Geist({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-archivo",
+  variable: "--font-sans",
   display: "swap",
-  // 800 for the footer's wordmark alone.
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-display",
+  display: "swap",
+  weight: ["500", "700", "800"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -95,7 +100,6 @@ export default async function LocaleLayout({
   for (const [name, script] of [
     ["ACCENT_BOOT_SCRIPT", ACCENT_BOOT_SCRIPT],
     ["SESSION_BOOT_SCRIPT", SESSION_BOOT_SCRIPT],
-    ["RAIL_BOOT_SCRIPT", RAIL_BOOT_SCRIPT],
   ] as const) {
     if (typeof script !== "string") {
       throw new Error(`${name} did not reach the server as a string — is its module a client module?`);
@@ -113,13 +117,13 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${archivo.variable} ${jetbrainsMono.variable}`}
+      className={`${geist.variable} ${bricolage.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         {/* Applies the stored accent before the first paint. Inline and
             synchronous on purpose: anything deferred shows one frame of
             the default colour on every navigation. */}
-        <script dangerouslySetInnerHTML={{ __html: `${ACCENT_BOOT_SCRIPT}\n${SESSION_BOOT_SCRIPT}\n${RAIL_BOOT_SCRIPT}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `${ACCENT_BOOT_SCRIPT}\n${SESSION_BOOT_SCRIPT}` }} />
       </head>
       <body className="font-sans">
         <NextIntlClientProvider>

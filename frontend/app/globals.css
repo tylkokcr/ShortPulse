@@ -213,8 +213,25 @@ body {
 
 /* Small caps label, the one piece of terminal vocabulary used throughout:
    section eyebrows, stat labels, metadata. */
+/* A quiet sentence-case label. It was monospace caps with wide tracking,
+   which on every panel made the app read as a developer tool. */
 .label {
-  @apply font-mono text-[11px] uppercase tracking-[0.18em] text-white/40;
+  @apply text-xs font-medium text-white/45;
+}
+
+/* A word marked as with a highlighter, in the accent: the "Sahne" half of
+   the December 2026 redesign, borrowed from the yellow keyword highlights
+   of the stories people make here. Black on the accent, which every
+   palette is checked for (6:1). One per heading at most. */
+.mark {
+  @apply rounded-lg bg-accent text-black;
+  padding: 0 0.16em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+h1 {
+  @apply font-display tracking-[-0.025em];
 }
 
 /* Hairline separator. Used instead of a card border wherever the job is to
@@ -416,10 +433,10 @@ html[data-session="1"] [data-landing-boot] {
    card's text never sits on colour. Every Card carries it: it was on four
    panels first, and it was the thing people noticed and wanted everywhere.
    After surface-lit so it wins where both are present. */
+/* Was a radial accent glow in a card's corner; the redesign keeps cards
+   flat. The class stays so call sites need not change. */
 .surface-accent {
-  background-image:
-    radial-gradient(130% 90% at 100% 0%, rgb(var(--accent) / 0.14), transparent 60%),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0) 55%);
+  background-image: none;
 }
 
 /* ---------------------------------------------------------------------
@@ -440,11 +457,11 @@ html[data-session="1"] [data-landing-boot] {
    it behind the button instead of haloing past its edge, which is what
    made the old version look like a template. */
 .accent-glow {
-  box-shadow: 0 4px 18px -10px rgb(var(--accent) / 0.5);
+  box-shadow: none;
   transition: box-shadow 300ms ease, background-color 260ms ease;
 }
 .accent-glow:hover {
-  box-shadow: 0 8px 30px -8px rgb(var(--accent) / 0.65);
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {

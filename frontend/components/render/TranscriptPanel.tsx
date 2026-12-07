@@ -78,7 +78,7 @@ export function TranscriptPanel({
   return (
     <div className="flex flex-col">
       <div className="flex gap-3 pb-4">
-        <span className="mt-0.5 w-10 shrink-0 font-mono text-[10px] uppercase tracking-widest text-accent">
+        <span className="mt-0.5 w-10 shrink-0 text-xs text-accent font-medium">
           hook
         </span>
         <p className="text-sm leading-relaxed">{script.hook}</p>

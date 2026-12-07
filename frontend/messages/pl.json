@@ -20,7 +20,11 @@
     "language": "Język",
     "creditsRemaining": "Pozostałe kredyty — kliknij, by doładować",
     "files": "Moje pliki",
-    "series": "Formaty"
+    "series": "Formaty",
+    "create": "Twórz",
+    "videos": "Moje filmy",
+    "account": "Konto",
+    "creditsCount": "{count} kredytów"
   },
   "howItWorks": {
     "eyebrow": "Jak to działa",

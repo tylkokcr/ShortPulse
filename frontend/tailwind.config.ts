@@ -40,12 +40,14 @@ const config: Config = {
         // 255, which the eye reads as one surface rather than a card on a
         // page. Widened so a panel actually sits *on* the background —
         // still neutral, still no colour, just legible layering.
-        background: "#0a0a0a",
-        surface: "#171717",
-        "surface-hover": "#212121",
-        "surface-raised": "#1e1e1e",
-        border: "#2e2e2e",
-        "border-strong": "#484848",
+        // December 2026: a touch warmer and softer. Depth now comes mostly
+        // from surfaces stepping up, not from a border round every box.
+        background: "#0e0f10",
+        surface: "#17181a",
+        "surface-hover": "#202124",
+        "surface-raised": "#1d1e21",
+        border: "#26272a",
+        "border-strong": "#3b3c40",
         // Signal orange. One accent, used for the thing you should look at
         // and nothing else — the record-light association is doing real
         // work for a video tool, which violet never did.
@@ -66,7 +68,9 @@ const config: Config = {
         // Archivo over Inter: still a neutral grotesk, but with enough
         // width and character in the caps that a headline doesn't read as
         // the default of every framework starter.
-        sans: ["var(--font-archivo)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        // Headlines and marked words only (see layout.tsx).
+        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       keyframes: {

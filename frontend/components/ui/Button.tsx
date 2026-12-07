@@ -18,16 +18,17 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary: "bg-accent hover:bg-accent-hover text-black font-semibold",
-  secondary: "bg-surface hover:bg-surface-hover text-white border border-border",
+  secondary: "bg-surface-raised hover:bg-surface-hover text-white",
   ghost: "bg-transparent hover:bg-surface text-white/80",
   gradient: "accent-glow bg-accent hover:bg-accent-hover text-black font-semibold",
   outline: "bg-transparent border border-border-strong text-white hover:border-white/40 hover:bg-white/5",
 };
 
+// Pills, December 2026: the rounded, friendly end of the redesign.
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: "px-3 py-1.5 text-xs rounded gap-1.5",
-  md: "px-4 py-2.5 text-sm rounded-md gap-2",
-  lg: "px-6 py-3 text-[15px] rounded-md gap-2.5",
+  sm: "px-3.5 py-1.5 text-xs rounded-full gap-1.5",
+  md: "px-5 py-2.5 text-sm rounded-full gap-2",
+  lg: "px-7 py-3.5 text-[15px] rounded-full gap-2.5",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(

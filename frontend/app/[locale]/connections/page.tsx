@@ -122,7 +122,7 @@ function Connections() {
 
   return (
     <AppShell section="connections">
-        <span className="font-mono text-xs uppercase tracking-widest text-accent">{t("eyebrow")}</span>
+        <span className="text-xs text-accent font-medium">{t("eyebrow")}</span>
         <h1 className="mt-1.5 text-3xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/50">
           {t("intro")}

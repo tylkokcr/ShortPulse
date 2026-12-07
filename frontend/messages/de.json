@@ -20,7 +20,11 @@
     "language": "Sprache",
     "creditsRemaining": "Verbleibende Credits — zum Aufladen klicken",
     "files": "Meine Dateien",
-    "series": "Formate"
+    "series": "Formate",
+    "create": "Erstellen",
+    "videos": "Meine Videos",
+    "account": "Konto",
+    "creditsCount": "{count} Credits"
   },
   "howItWorks": {
     "eyebrow": "So funktioniert es",

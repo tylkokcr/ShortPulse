@@ -104,7 +104,7 @@ function Chip({
 
 function InputLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="font-mono text-[10px] uppercase tracking-widest text-white/35">{children}</span>
+    <span className="text-xs text-white/35 font-medium">{children}</span>
   );
 }
 

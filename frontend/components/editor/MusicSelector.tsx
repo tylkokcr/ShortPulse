@@ -104,7 +104,7 @@ export function MusicSelector() {
 
       {ordered.map(([category, inGroup]) => (
         <div key={category || "other"} className="flex flex-col gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-white/25">
+          <span className="text-xs text-white/25 font-medium">
             {moodLabel(category)}
           </span>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

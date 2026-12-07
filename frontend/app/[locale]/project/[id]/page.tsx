@@ -368,7 +368,7 @@ function ClipList({ project }: { project: Project }) {
               {/* Each clip queues separately, so this page is reachable
                   while some are still rendering. */}
               {clip && clip.status !== "complete" && (
-                <span className="shrink-0 font-mono text-[10px] uppercase tracking-wide text-white/30">
+                <span className="shrink-0 text-xs text-white/30 font-medium">
                   {tl(`status.${clip.status}`)}
                 </span>
               )}

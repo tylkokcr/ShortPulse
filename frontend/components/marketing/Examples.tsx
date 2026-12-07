@@ -13,7 +13,7 @@ export function Examples() {
   return (
     <section className="py-16">
       <div className="mx-auto mb-8 flex max-w-6xl flex-col gap-2 px-6">
-        <span className="font-mono text-xs uppercase tracking-widest text-accent">
+        <span className="text-xs text-accent font-medium">
           {t("eyebrow")}
         </span>
         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h2>

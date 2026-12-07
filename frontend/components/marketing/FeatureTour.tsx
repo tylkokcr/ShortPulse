@@ -94,7 +94,7 @@ export function FeatureTour() {
   return (
     <section ref={root} className="mx-auto max-w-6xl px-6 py-16">
       <div className="mb-8 flex flex-col gap-2">
-        <span className="font-mono text-xs uppercase tracking-widest text-accent">
+        <span className="text-xs text-accent font-medium">
           {t("eyebrow")}
         </span>
         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h2>
@@ -141,7 +141,7 @@ export function FeatureTour() {
                     {t(`${tab.key}.title`)}
                   </span>
                   {tab.key === "beat" || tab.key === "clips" || tab.key === "publish" ? (
-                    <span className="rounded border border-accent/40 px-1 font-mono text-[9px] uppercase tracking-wider text-accent">
+                    <span className="rounded border border-accent/40 px-1 text-xs text-accent font-medium">
                       {t("new")}
                     </span>
                   ) : null}
@@ -234,7 +234,7 @@ function PublishScreen() {
       <div className="hidden w-[14%] shrink-0 border-r border-white/[0.06] sm:block" />
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-[3%] px-[8%] py-[5%]">
         <div>
-          <span className="font-mono text-[9px] uppercase tracking-widest text-accent sm:text-[10px]">
+          <span className="text-xs text-accent sm:text-[10px] font-medium">
             {screen("eyebrow")}
           </span>
           <p className="mt-1 text-base font-semibold tracking-tight sm:text-2xl">{screen("title")}</p>

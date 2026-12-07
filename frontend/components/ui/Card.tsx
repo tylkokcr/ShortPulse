@@ -11,8 +11,11 @@ export function Card({ className, interactive, ...props }: CardProps) {
   return (
     <div
       className={clsx(
-        "surface-accent rounded-md border border-border bg-surface p-5 transition-colors duration-150",
-        interactive && "hover:border-border-strong hover:bg-surface-hover",
+        // No border: a card is a step up in surface, the December 2026
+        // redesign's whole depth model. A hairline of white at 4% keeps
+        // its edge on a card that sits on another card.
+        "rounded-2xl bg-surface p-5 ring-1 ring-inset ring-white/[0.04] transition-colors duration-150",
+        interactive && "hover:bg-surface-hover",
         className
       )}
       {...props}

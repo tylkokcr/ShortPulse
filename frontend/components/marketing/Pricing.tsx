@@ -117,7 +117,7 @@ export function Pricing() {
   return (
     <section id="pricing" className="mx-auto max-w-6xl px-6 py-16">
       <div className="mb-8 flex flex-col gap-2">
-        <span className="font-mono text-xs uppercase tracking-widest text-accent">
+        <span className="text-xs text-accent font-medium">
           {t("eyebrow")}
         </span>
         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h2>

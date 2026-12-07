@@ -20,7 +20,11 @@
     "language": "Dil",
     "creditsRemaining": "Kalan kredi — yüklemek için tıkla",
     "files": "Dosyalarım",
-    "series": "Formatlar"
+    "series": "Formatlar",
+    "create": "Oluştur",
+    "videos": "Videolarım",
+    "account": "Hesap",
+    "creditsCount": "{count} kredi"
   },
   "howItWorks": {
     "eyebrow": "Nasıl çalışır",

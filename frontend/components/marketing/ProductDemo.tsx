@@ -49,7 +49,7 @@ export function ProductDemo() {
   return (
     <section className="mx-auto hidden max-w-6xl px-6 py-16 sm:block">
       <div className="mb-8 flex flex-col gap-2">
-        <span className="font-mono text-xs uppercase tracking-widest text-accent">{t("eyebrow")}</span>
+        <span className="text-xs text-accent font-medium">{t("eyebrow")}</span>
         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h2>
         <p className="max-w-xl text-sm text-white/50">{t("sub")}</p>
       </div>

@@ -127,7 +127,7 @@ export function UploadPreview({
         )}
       </div>
 
-      <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-white/25">
+      <p className="mt-3 text-center text-xs text-white/25 font-medium">
         {t("caption", { ratio: aspectRatio })}
       </p>
     </div>

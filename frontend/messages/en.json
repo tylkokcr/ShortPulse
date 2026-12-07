@@ -20,7 +20,11 @@
     "language": "Language",
     "creditsRemaining": "Credits remaining — click to top up",
     "files": "My files",
-    "series": "Formats"
+    "series": "Formats",
+    "create": "Create",
+    "videos": "My videos",
+    "account": "Account",
+    "creditsCount": "{count} credits"
   },
   "howItWorks": {
     "eyebrow": "How it works",

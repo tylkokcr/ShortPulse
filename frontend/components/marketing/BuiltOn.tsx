@@ -39,7 +39,7 @@ export function BuiltOn() {
 
   return (
     <section className="border-y border-border/60 py-10">
-      <p className="mb-6 text-center font-mono text-xs uppercase tracking-widest text-white/35">
+      <p className="mb-6 text-center text-xs text-white/35 font-medium">
         {t("title")}
       </p>
 

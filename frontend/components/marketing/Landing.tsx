@@ -469,7 +469,7 @@ export function Landing() {
 function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="mb-8 flex flex-col gap-2">
-      <span className="font-mono text-xs uppercase tracking-widest text-accent">{eyebrow}</span>
+      <span className="text-xs text-accent font-medium">{eyebrow}</span>
       <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
     </div>
   );

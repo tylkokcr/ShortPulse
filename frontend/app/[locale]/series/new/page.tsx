@@ -398,7 +398,7 @@ function NewSeries() {
                 <span className="flex flex-col gap-1">
                   <span className="flex items-center gap-1.5 text-sm font-medium text-white/85">
                     {tsc("storyMode.label")}
-                    <span className="rounded bg-accent/15 px-1.5 py-px font-mono text-[9px] uppercase tracking-wide text-accent">
+                    <span className="rounded bg-accent/15 px-1.5 py-px text-xs text-accent font-medium">
                       {tsc("storyMode.badge")}
                     </span>
                   </span>

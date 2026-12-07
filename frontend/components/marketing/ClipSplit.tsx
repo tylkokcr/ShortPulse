@@ -93,7 +93,7 @@ export function ClipSplit() {
     <div ref={root} className="w-full" aria-hidden>
       {/* The recording. */}
       <div className="relative">
-        <span className="mb-2 block font-mono text-[10px] uppercase tracking-widest text-white/30">
+        <span className="mb-2 block text-xs text-white/30 font-medium">
           {t("source")}
         </span>
         <div className="grid h-14 grid-cols-5 gap-[3px] overflow-hidden rounded-lg border border-border bg-black/40 p-[3px]">
@@ -124,7 +124,7 @@ export function ClipSplit() {
       </div>
 
       {/* The clips that come out of it. */}
-      <span className="mb-2 mt-5 block font-mono text-[10px] uppercase tracking-widest text-white/30">
+      <span className="mb-2 mt-5 block text-xs text-white/30 font-medium">
         {t("clips")}
       </span>
       <div className="grid grid-cols-5 gap-2 sm:gap-3">
