@@ -1328,7 +1328,8 @@
         "cost": "Per episode",
         "balance": "Your balance: {balance} credits",
         "next": "When an episode is done, its page offers “Make the next episode”, with the same characters and places.",
-        "titleWhatIf": "One video"
+        "titleWhatIf": "One video",
+        "shotsLine": "An episode is about {shots} shots; once the people are drawn you look them over and approve."
       },
       "insufficient": "This episode costs {required} credits and you have {balance}.",
       "failed": "Couldn't start the series.",
@@ -1385,7 +1386,10 @@
       },
       "startWhatIf": "Make a video",
       "newWhatIfTitle": "New “What if?” video",
-      "newWhatIfIntro": "Pick a hypothetical; the AI writes it from real facts and turns it into a video with graphics and a narrator."
+      "newWhatIfIntro": "Pick a hypothetical; the AI writes it from real facts and turns it into a video with graphics and a narrator.",
+      "newTitleRich": "Start a <mark>series</mark>",
+      "newWhatIfTitleRich": "Ask a <mark>“What if?”</mark>",
+      "titleRich": "Ready-made <mark>formats</mark>"
     },
     "castReview": {
       "title": "The cast",

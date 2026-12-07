@@ -1328,7 +1328,8 @@
         "cost": "Za odcinek",
         "balance": "Saldo: {balance} kredytów",
         "next": "Gdy odcinek będzie gotowy, na jego stronie pojawi się „Zrób kolejny odcinek” z tymi samymi postaciami i miejscami.",
-        "titleWhatIf": "Jeden film"
+        "titleWhatIf": "Jeden film",
+        "shotsLine": "Odcinek to około {shots} ujęć; gdy postacie zostaną narysowane, przeglądasz je i zatwierdzasz."
       },
       "insufficient": "Ten odcinek kosztuje {required} kredytów, a masz {balance}.",
       "failed": "Nie udało się zacząć serialu.",
@@ -1385,7 +1386,10 @@
       },
       "startWhatIf": "Zrób film",
       "newWhatIfTitle": "Nowy film „Co by było?”",
-      "newWhatIfIntro": "Wybierz założenie; AI napisze je z prawdziwych faktów i zrobi z niego film z grafikami i narratorem."
+      "newWhatIfIntro": "Wybierz założenie; AI napisze je z prawdziwych faktów i zrobi z niego film z grafikami i narratorem.",
+      "newTitleRich": "Zacznij <mark>serial</mark>",
+      "newWhatIfTitleRich": "Zadaj pytanie <mark>„Co by było, gdyby?”</mark>",
+      "titleRich": "Gotowe <mark>formaty</mark>"
     },
     "castReview": {
       "title": "Obsada",

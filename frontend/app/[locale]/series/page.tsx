@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Clapperboard, HelpCircle, Plus } from "lucide-react";
+import { ArrowRight, BookOpen, HelpCircle, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { listProjects } from "@/lib/api";
 import { groupSeries, type FormatChoice, type Series } from "@/lib/series";
 import { AppShell } from "@/components/layout/AppShell";
 import { RequireAuth } from "@/components/auth/RequireAuth";
-import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { SeriesCard } from "@/components/series/SeriesCard";
@@ -57,14 +56,21 @@ function SeriesHub() {
   return (
     <AppShell section="series" wide>
       <div className="animate-fade-up">
-        <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/50">{t("intro")}</p>
+        <h1 className="text-[34px] font-bold leading-[1.05] sm:text-5xl">
+          {t.rich("titleRich", { mark: (chunks) => <span className="mark">{chunks}</span> })}
+        </h1>
+        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/50">{t("intro")}</p>
       </div>
 
+      {/* The sample is the pitch, so it fills the card: the words sit on
+          it, and the whole card is the way in. */}
       <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
         {FORMATS.map((format, i) => (
           <Reveal key={format.id} delay={i * 80}>
-            <Card className="flex h-full flex-col gap-4 overflow-hidden p-0 sm:flex-row">
+            <Link
+              href={`/series/new?format=${format.id}`}
+              className="group relative block aspect-[4/5] overflow-hidden rounded-3xl bg-black md:aspect-auto md:h-[440px]"
+            >
               <video
                 src={`${sample(format.id)}.mp4`}
                 poster={`${sample(format.id)}.jpg`}
@@ -73,42 +79,32 @@ function SeriesHub() {
                 autoPlay
                 playsInline
                 preload="metadata"
-                className="aspect-[9/16] w-full bg-black object-cover sm:w-44"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
               />
-              <div className="flex flex-1 flex-col gap-3 p-5 sm:pl-1">
-                <div className="flex items-center gap-2">
-                  <format.icon size={16} className="text-accent" />
-                  <h2 className="text-lg font-semibold">{t(`formats.${format.id}.name`)}</h2>
-                </div>
-                <p className="text-sm leading-relaxed text-white/55">{t(`formats.${format.id}.body`)}</p>
-                <ul className="flex flex-col gap-1.5 text-xs text-white/45">
-                  {(["a", "b", "c"] as const).map((k) => (
-                    <li key={k} className="flex gap-2">
-                      <span className="text-accent">•</span>
-                      {t(`formats.${format.id}.points.${k}`)}
-                    </li>
-                  ))}
-                </ul>
-                <Link href={`/series/new?format=${format.id}`} className="mt-auto w-fit">
-                  <Button variant="gradient">
-                    {t(format.id === "story" ? "start" : "startWhatIf")}
-                    <ArrowRight size={15} />
-                  </Button>
-                </Link>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 sm:p-7">
+                <span className="flex w-fit items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur">
+                  <format.icon size={13} />
+                  {t(`formats.${format.id}.name`)}
+                </span>
+                <p className="max-w-md font-display text-xl font-bold leading-snug tracking-[-0.01em] sm:text-2xl">
+                  {t(`formats.${format.id}.short`)}
+                </p>
+                <span className="mt-2 flex w-fit items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-black transition-colors group-hover:bg-accent-hover">
+                  {t(format.id === "story" ? "start" : "startWhatIf")}
+                  <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+                </span>
               </div>
-            </Card>
+            </Link>
           </Reveal>
         ))}
       </div>
 
-      <div className="mt-12 flex items-center gap-2">
-        <Clapperboard size={16} className="text-accent" />
-        <h2 className="text-base font-semibold">{t("mine")}</h2>
-      </div>
+      <h2 className="mt-14 font-display text-2xl font-bold tracking-[-0.02em]">{t("mine")}</h2>
       {series === null ? (
         <p className="mt-4 text-sm text-white/40">{t("loading")}</p>
       ) : series.length === 0 ? (
-        <div className="mt-6 flex flex-col items-start gap-3 rounded-lg border border-dashed border-border p-6">
+        <div className="mt-5 flex flex-col items-start gap-3 rounded-3xl bg-surface p-6">
           <p className="text-sm text-white/50">{t("none")}</p>
           <Link href="/series/new?format=story">
             <Button variant="secondary">

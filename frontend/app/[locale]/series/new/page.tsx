@@ -6,8 +6,7 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  Clapperboard,
-  Clock,
+  ChevronDown,
   Coins,
   Film,
   HelpCircle,
@@ -16,14 +15,14 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { createProject, getCredits, InsufficientCreditsError, listArtStyles } from "@/lib/api";
+import { createProject, getCredits, InsufficientCreditsError, listArtStyles, makePlan } from "@/lib/api";
 import { EPISODE_SHAPE, type FormatChoice } from "@/lib/series";
-import { LANGUAGE_OPTIONS, type ArtStyle, type CreditSummary } from "@/lib/types";
+import { LANGUAGE_OPTIONS, type ArtStyle, type CreditSummary, type StoryPlan } from "@/lib/types";
 import { useArtStyleText } from "@/lib/artStyleText";
 import { AppShell } from "@/components/layout/AppShell";
 import { IdeaButton } from "@/components/editor/IdeaButton";
 import { RequireAuth } from "@/components/auth/RequireAuth";
-import { Card } from "@/components/ui/Card";
+import { PlanCard } from "@/components/studio/PlanCard";
 import { Button } from "@/components/ui/Button";
 import { priceKey } from "@/lib/pricing";
 
@@ -58,6 +57,7 @@ type Length = "short" | "medium";
 function NewSeries() {
   const t = useTranslations("app.series");
   const tsc = useTranslations("studio.script");
+  const tc = useTranslations("studio.compose");
   const text = useArtStyleText();
   const locale = useLocale();
   const router = useRouter();
@@ -76,8 +76,13 @@ function NewSeries() {
   // A story is animated by default; a What if? is stills, as it always was.
   const [mode, setMode] = useState<Mode>(format === "story" ? "ai_video" : "fast_hybrid");
   const [length, setLength] = useState<Length>(format === "story" ? "medium" : "short");
-  // A What if? planned as a story first (backend engines/story_plan).
-  const [planned, setPlanned] = useState(false);
+  // A What if? planned as a story first (backend engines/story_plan), and
+  // shown as a plan for approval before anything is spent. On by default
+  // since the studio went plan-first (2026-12-07).
+  const [planned, setPlanned] = useState(true);
+  const [plan, setPlan] = useState<StoryPlan | null>(null);
+  const [planning, setPlanning] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [styles, setStyles] = useState<ArtStyle[]>([]);
   const [credits, setCredits] = useState<CreditSummary | null>(null);
   const [busy, setBusy] = useState(false);
@@ -105,11 +110,35 @@ function NewSeries() {
   }, [credits, format, mode, length, planned]);
   const shape = EPISODE_SHAPE[format][length];
 
-  async function start() {
+  // A planned What if? is shown as a plan first; a story series stops for
+  // its cast to be looked at once the people are drawn (review_cast).
+  const asksForPlan = format === "what_if" && planned;
+
+  async function askForPlan() {
+    setPlanning(true);
+    setError(null);
+    try {
+      const { plan } = await makePlan({
+        topic: topic.trim(),
+        format: "what_if",
+        language,
+        video_length: length,
+        art_style: style,
+      });
+      setPlan(plan);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("failed"));
+    } finally {
+      setPlanning(false);
+    }
+  }
+
+  async function start(approved?: StoryPlan) {
     setBusy(true);
     setError(null);
     try {
       const created = await createProject({
+        story_plan: approved ?? null,
         topic: topic.trim(),
         script_format: format,
         language,
@@ -140,192 +169,188 @@ function NewSeries() {
     }
   }
 
+  const styleName = (() => {
+    const found = styles.find((st) => st.id === style);
+    return found ? text(found).name : style;
+  })();
+  const ready = topic.trim().length >= 3 && !busy && !planning;
+  const pill = (on: boolean) =>
+    clsx(
+      "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+      on ? "bg-white text-black" : "bg-white/[0.05] text-white/55 hover:text-white"
+    );
+
   return (
     <AppShell section="series">
       <div className="animate-fade-up">
-        <h1 className="text-3xl font-semibold tracking-tight">{t(format === "story" ? "newTitle" : "newWhatIfTitle")}</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/50">{t(format === "story" ? "newIntro" : "newWhatIfIntro")}</p>
+        <h1 className="text-[34px] font-bold leading-[1.05] sm:text-5xl">
+          {t.rich(format === "story" ? "newTitleRich" : "newWhatIfTitleRich", {
+            mark: (chunks) => <span className="mark">{chunks}</span>,
+          })}
+        </h1>
+        <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/50">
+          {t(format === "story" ? "newIntro" : "newWhatIfIntro")}
+        </p>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
-        <div className="flex flex-col gap-4">
-          {/* Which kind of series */}
-          <div className="grid grid-cols-2 gap-3">
-            {(["what_if", "story"] as const).map((id) => {
-              const Icon = FORMAT_ICONS[id];
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => pickFormat(id)}
-                  aria-pressed={format === id}
-                  className={clsx(
-                    "flex items-start gap-3 rounded-lg border p-4 text-left transition-colors",
-                    format === id
-                      ? "border-accent/60 bg-accent/[0.08]"
-                      : "border-border bg-surface hover:border-border-strong"
-                  )}
-                >
-                  <Icon size={18} className="mt-0.5 shrink-0 text-accent" />
-                  <span>
-                    <span className="block text-sm font-semibold">{t(`formats.${id}.name`)}</span>
-                    <span className="mt-1 block text-xs leading-relaxed text-white/45">
-                      {t(`formats.${id}.short`)}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+      {/* Which kind: two pills, the way the studio picks its mode. */}
+      <div className="animate-fade-up mt-6 flex gap-1">
+        {(["what_if", "story"] as const).map((id) => {
+          const Icon = FORMAT_ICONS[id];
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                pickFormat(id);
+                setPlan(null);
+              }}
+              aria-pressed={format === id}
+              className={clsx(
+                "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                format === id ? "bg-surface-hover text-white" : "text-white/45 hover:text-white/80"
+              )}
+            >
+              <Icon size={15} />
+              {t(`formats.${id}.name`)}
+            </button>
+          );
+        })}
+      </div>
 
-          <Card className="flex flex-col gap-5 border-border-strong bg-surface-raised">
-            {/* What if? kind */}
-            {format === "what_if" && (
-              <div>
-                <span className="mb-1.5 block text-sm font-medium text-white/70">{t("kind")}</span>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {KINDS.map((k) => (
+      <div className="mt-8 flex flex-col gap-5">
+        {plan ? (
+          <PlanCard
+            plan={plan}
+            onChange={setPlan}
+            onApprove={() => void start(plan)}
+            onReplan={askForPlan}
+            onBack={() => setPlan(null)}
+            price={price}
+            lengthLabel={t("summary.seconds", { seconds: shape.seconds })}
+            styleLabel={styleName}
+            busy={busy}
+            replanning={planning}
+          />
+        ) : (
+          <div className="animate-fade-up rounded-3xl bg-surface p-3 ring-1 ring-inset ring-white/[0.06] transition-shadow focus-within:ring-accent/40 sm:p-4">
+            <textarea
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              rows={2}
+              maxLength={200}
+              placeholder={format === "story" ? tsc("storyPlaceholder") : t(`kinds.${kind}.placeholder`)}
+              aria-label={t(format === "story" ? "premise.story" : "premise.what_if")}
+              className="block w-full resize-none bg-transparent px-2 pt-1 text-base leading-relaxed text-white outline-none placeholder:text-white/30 sm:text-[17px]"
+            />
+            {/* The one choice that changes what gets written: a story's
+                genre, a What if?'s kind. */}
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <IdeaButton
+                className="rounded-full bg-white/[0.05]"
+                format={format}
+                language={language}
+                flavour={format === "story" ? genre : kind}
+                onIdea={setTopic}
+              />
+              {format === "story"
+                ? GENRES.map((g) => (
+                    <button key={g} type="button" onClick={() => setGenre(g)} aria-pressed={genre === g} className={pill(genre === g)}>
+                      {t(`genres.${g}`)}
+                    </button>
+                  ))
+                : KINDS.map((k) => (
                     <button
                       key={k}
                       type="button"
                       onClick={() => setKind(k)}
                       aria-pressed={kind === k}
-                      className={clsx(
-                        "rounded-lg border p-2.5 text-left transition-colors",
-                        kind === k
-                          ? "border-accent/60 bg-accent/[0.08]"
-                          : "border-border hover:border-border-strong"
-                      )}
+                      title={t(`kinds.${k}.hint`)}
+                      className={pill(kind === k)}
                     >
-                      <span className="block text-xs font-medium">{t(`kinds.${k}.name`)}</span>
-                      <span className="mt-0.5 block text-[11px] leading-snug text-white/40">
-                        {t(`kinds.${k}.hint`)}
+                      {t(`kinds.${k}.name`)}
+                    </button>
+                  ))}
+            </div>
+            <div className="mt-3 flex flex-col gap-2 border-t border-white/[0.05] pt-3 sm:flex-row sm:items-center">
+              {/* Everything else, as one line that opens. */}
+              <button
+                type="button"
+                onClick={() => setSettingsOpen((v) => !v)}
+                aria-expanded={settingsOpen}
+                className="flex min-w-0 items-center gap-1.5 rounded-full px-2 py-1.5 text-left text-xs text-white/50 transition-colors hover:text-white"
+              >
+                <span className="truncate">
+                  {[
+                    styleName,
+                    t(`motions.${mode}.name`),
+                    LANGUAGE_OPTIONS.find((l) => l.code === language)?.label ?? language,
+                    t("summary.seconds", { seconds: shape.seconds }),
+                  ].join(" · ")}
+                </span>
+                <ChevronDown size={14} className={clsx("shrink-0 transition-transform", settingsOpen && "rotate-180")} />
+              </button>
+              <Button
+                variant="gradient"
+                onClick={() => (asksForPlan ? void askForPlan() : void start())}
+                disabled={!ready}
+                className="w-full sm:ml-auto sm:w-auto"
+              >
+                {busy || planning ? (
+                  planning ? tc("planning") : t("creating")
+                ) : (
+                  <>
+                    {asksForPlan ? tc("plan") : t(format === "story" ? "create" : "createWhatIf")}
+                    {!asksForPlan && price !== undefined && (
+                      <span className="flex items-center gap-1 rounded-full bg-black/15 px-2 py-0.5 text-xs">
+                        <Coins size={12} />
+                        {price}
                       </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Premise */}
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-white/70">
-                {t(format === "story" ? "premise.story" : "premise.what_if")}
-              </label>
-              <div className="relative">
-                <input
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  placeholder={format === "story" ? tsc("storyPlaceholder") : t(`kinds.${kind}.placeholder`)}
-                  maxLength={200}
-                  className="w-full rounded-lg border border-border bg-background py-2.5 pl-3 pr-12 text-sm outline-none transition-colors focus:border-accent"
-                />
-                {/* ✨ one idea for this kind or genre (IdeaButton). */}
-                <IdeaButton
-                  className="absolute right-0.5 top-1/2 -translate-y-1/2"
-                  format={format}
-                  language={language}
-                  flavour={format === "story" ? genre : kind}
-                  onIdea={setTopic}
-                />
-              </div>
+                    )}
+                    <ArrowRight size={16} />
+                  </>
+                )}
+              </Button>
             </div>
+          </div>
+        )}
 
-            {/* Genre (story) */}
-            {format === "story" && (
-              <div>
-                <span className="mb-1.5 block text-sm font-medium text-white/70">{t("genre")}</span>
-                <div className="flex flex-wrap gap-2">
-                  {GENRES.map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => setGenre(g)}
-                      aria-pressed={genre === g}
-                      className={clsx(
-                        "rounded-lg border px-3 py-1.5 text-xs transition-colors",
-                        genre === g
-                          ? "border-accent/60 bg-accent/[0.08] text-white"
-                          : "border-border text-white/50 hover:border-border-strong"
-                      )}
-                    >
-                      {t(`genres.${g}`)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+        {error && (
+          <p className="rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>
+        )}
 
-            {/* Setting + language */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_160px]">
-              {format === "story" ? (
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-white/70">
-                  {t(genre === "outbreak" ? "setting.outbreak" : "setting.story")}{" "}
-                  <span className="text-white/35">{t("optional")}</span>
-                </label>
-                <input
-                  value={setting}
-                  onChange={(e) => setSetting(e.target.value)}
-                  placeholder={t(genre === "outbreak" ? "settingPlaceholder.outbreak" : "settingPlaceholder.story")}
-                  maxLength={80}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none transition-colors focus:border-accent"
-                />
-              </div>
-              ) : (
-                <div />
-              )}
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-white/70">{t("language")}</label>
-                <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-accent"
-                >
-                  {LANGUAGE_OPTIONS.filter((l) => SERIES_LANGUAGES.has(l.code)).map((l) => (
-                    <option key={l.code} value={l.code}>
-                      {l.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
+        {!plan && settingsOpen && (
+          <div className="animate-fade-up flex flex-col gap-7 rounded-3xl bg-surface p-5 ring-1 ring-inset ring-white/[0.04] sm:p-6">
             {/* Look */}
             <div>
-              <span className="mb-1.5 block text-sm font-medium text-white/70">{t("style")}</span>
+              <span className="mb-2.5 block text-sm font-medium text-white/70">{t("style")}</span>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {styles
-                  .filter((s) => !STYLE_HIDDEN.has(s.id))
-                  .map((s) => (
+                  .filter((st) => !STYLE_HIDDEN.has(st.id))
+                  .map((st) => (
                     <button
-                      key={s.id}
+                      key={st.id}
                       type="button"
-                      onClick={() => setStyle(s.id)}
-                      aria-pressed={style === s.id}
-                      title={text(s).description}
-                      className={clsx(
-                        "group flex flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-all",
-                        style === s.id
-                          ? "border-accent bg-accent/10"
-                          : "border-border bg-background hover:border-border-strong"
-                      )}
+                      onClick={() => setStyle(st.id)}
+                      aria-pressed={style === st.id}
+                      title={text(st).description}
+                      className="group flex flex-col gap-1.5 text-left"
                     >
-                      <span className="relative block overflow-hidden rounded-md">
+                      <span
+                        className={clsx(
+                          "relative block overflow-hidden rounded-xl ring-2 transition-all",
+                          style === st.id ? "ring-accent" : "ring-transparent group-hover:ring-white/20"
+                        )}
+                      >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={`/art-styles/${s.sample}`}
-                          alt=""
-                          loading="lazy"
-                          className="aspect-[9/16] w-full object-cover"
-                        />
-                        {style === s.id && (
-                          <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent">
-                            <Check size={10} className="text-white" />
+                        <img src={`/art-styles/${st.sample}`} alt="" loading="lazy" className="aspect-[9/16] w-full object-cover" />
+                        {style === st.id && (
+                          <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent">
+                            <Check size={12} className="text-black" />
                           </span>
                         )}
                       </span>
-                      <span className="px-0.5 text-[11px] font-medium leading-tight">{text(s).name}</span>
+                      <span className="px-0.5 text-xs font-medium text-white/75">{text(st).name}</span>
                     </button>
                   ))}
               </div>
@@ -333,13 +358,8 @@ function NewSeries() {
 
             {/* Motion */}
             <div>
-              <span className="mb-1.5 block text-sm font-medium text-white/70">{t("motion")}</span>
-              <div
-                className={clsx(
-                  "grid grid-cols-1 gap-2",
-                  format === "story" ? "sm:grid-cols-3" : "sm:grid-cols-2"
-                )}
-              >
+              <span className="mb-2.5 block text-sm font-medium text-white/70">{t("motion")}</span>
+              <div className={clsx("grid grid-cols-1 gap-2", format === "story" ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
                 {(format === "story"
                   ? (["ai_video", "puppet", "fast_hybrid"] as const)
                   : (["ai_video", "fast_hybrid"] as const)
@@ -356,10 +376,8 @@ function NewSeries() {
                       onClick={() => setMode(m)}
                       aria-pressed={mode === m}
                       className={clsx(
-                        "flex items-start gap-3 rounded-lg border p-3 text-left transition-colors",
-                        mode === m
-                          ? "border-accent/60 bg-accent/[0.08]"
-                          : "border-border hover:border-border-strong"
+                        "flex items-start gap-3 rounded-2xl p-3.5 text-left transition-colors",
+                        mode === m ? "bg-accent/[0.12] ring-1 ring-inset ring-accent/50" : "bg-surface-raised hover:bg-surface-hover"
                       )}
                     >
                       <Icon size={16} className="mt-0.5 shrink-0 text-accent" />
@@ -367,14 +385,10 @@ function NewSeries() {
                         <span className="flex items-center justify-between gap-2 text-sm font-medium">
                           {t(`motions.${m}.name`)}
                           {cost !== undefined && (
-                            <span className="font-mono text-[11px] text-white/45">
-                              {t("credits", { count: cost })}
-                            </span>
+                            <span className="text-xs text-white/45">{t("credits", { count: cost })}</span>
                           )}
                         </span>
-                        <span className="mt-0.5 block text-[11px] leading-relaxed text-white/40">
-                          {t(`motions.${m}.hint`)}
-                        </span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-white/45">{t(`motions.${m}.hint`)}</span>
                       </span>
                     </button>
                   );
@@ -382,120 +396,70 @@ function NewSeries() {
               </div>
             </div>
 
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {/* Length */}
+              <div>
+                <span className="mb-2.5 block text-sm font-medium text-white/70">{t("length")}</span>
+                <div className="flex gap-1.5">
+                  {(["short", "medium"] as const).map((l) => (
+                    <button key={l} type="button" onClick={() => setLength(l)} aria-pressed={length === l} className={pill(length === l)}>
+                      {t(`lengths.${l}`, { seconds: EPISODE_SHAPE[format][l].seconds })}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {/* Language */}
+              <div>
+                <span className="mb-2.5 block text-sm font-medium text-white/70">{t("language")}</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {LANGUAGE_OPTIONS.filter((l) => SERIES_LANGUAGES.has(l.code)).map((l) => (
+                    <button key={l.code} type="button" onClick={() => setLanguage(l.code)} aria-pressed={language === l.code} className={pill(language === l.code)}>
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {format === "story" && (
+              <div>
+                <label className="mb-2.5 block text-sm font-medium text-white/70">
+                  {t(genre === "outbreak" ? "setting.outbreak" : "setting.story")}{" "}
+                  <span className="text-white/35">{t("optional")}</span>
+                </label>
+                <input
+                  value={setting}
+                  onChange={(e) => setSetting(e.target.value)}
+                  placeholder={t(genre === "outbreak" ? "settingPlaceholder.outbreak" : "settingPlaceholder.story")}
+                  maxLength={80}
+                  className="w-full rounded-xl bg-surface-raised px-3.5 py-2.5 text-sm outline-none ring-1 ring-inset ring-white/[0.06] focus:ring-accent/50"
+                />
+              </div>
+            )}
+
             {format === "what_if" && (
-              <label
-                className={clsx(
-                  "flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors",
-                  planned ? "border-accent/60 bg-accent/[0.06]" : "border-border hover:border-border-strong"
-                )}
-              >
+              <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
                   checked={planned}
                   onChange={(e) => setPlanned(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-accent"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded accent-accent"
                 />
                 <span className="flex flex-col gap-1">
-                  <span className="flex items-center gap-1.5 text-sm font-medium text-white/85">
-                    {tsc("storyMode.label")}
-                    <span className="rounded bg-accent/15 px-1.5 py-px text-xs text-accent font-medium">
-                      {tsc("storyMode.badge")}
-                    </span>
-                  </span>
-                  <span className="text-[11px] leading-relaxed text-white/45">{tsc("storyMode.hint")}</span>
+                  <span className="text-sm font-medium text-white/85">{tsc("storyMode.label")}</span>
+                  <span className="text-xs leading-relaxed text-white/45">{tsc("storyMode.hint")}</span>
                 </span>
               </label>
             )}
-
-            {/* Length */}
-            <div>
-              <span className="mb-1.5 block text-sm font-medium text-white/70">{t("length")}</span>
-              <div className="flex gap-2">
-                {(["short", "medium"] as const).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setLength(l)}
-                    aria-pressed={length === l}
-                    className={clsx(
-                      "rounded-lg border px-3 py-1.5 text-xs transition-colors",
-                      length === l
-                        ? "border-accent/60 bg-accent/[0.08] text-white"
-                        : "border-border text-white/50 hover:border-border-strong"
-                    )}
-                  >
-                    {t(`lengths.${l}`, { seconds: EPISODE_SHAPE[format][l].seconds })}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Card>
-
-          {error && (
-            <p className="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-              {error}
-            </p>
-          )}
-        </div>
-
-        {/* What one episode is */}
-        <Card className="flex flex-col gap-4 lg:sticky lg:top-6">
-          <div className="flex items-center gap-2">
-            <Clapperboard size={15} className="text-accent" />
-            <h2 className="text-sm font-semibold">{t(format === "story" ? "summary.title" : "summary.titleWhatIf")}</h2>
           </div>
-          <dl className="flex flex-col gap-3 text-xs">
-            <Row label={t("summary.length")} value={t("summary.seconds", { seconds: shape.seconds })} />
-            <Row label={t("summary.shots")} value={shape.shots} />
-            <Row label={t("summary.voices")} value={t(`summary.voicesValue.${format}`)} />
-            <Row
-              label={t("summary.time")}
-              value={t("summary.minutes", { minutes: mode === "ai_video" ? "10-15" : "6-10" })}
-              icon={Clock}
-            />
-            <Row
-              label={t("summary.cost")}
-              value={price !== undefined ? t("credits", { count: price }) : "—"}
-              icon={Coins}
-            />
-          </dl>
-          {credits?.enabled && (
-            <p className="text-[11px] text-white/35">{t("summary.balance", { balance: credits.balance })}</p>
-          )}
-          <Button
-            variant="gradient"
-            onClick={start}
-            disabled={busy || topic.trim().length < 3}
-            className="w-full"
-          >
-            {busy ? t("creating") : t(format === "story" ? "create" : "createWhatIf")}
-            {!busy && <ArrowRight size={15} />}
-          </Button>
-          {format === "story" && (
-            <p className="text-[11px] leading-relaxed text-white/35">{t("summary.next")}</p>
-          )}
-        </Card>
+        )}
+
+        {format === "story" && !plan && (
+          <p className="px-1 text-xs leading-relaxed text-white/40">
+            {t("summary.shotsLine", { shots: shape.shots })} {t("summary.next")}
+          </p>
+        )}
       </div>
     </AppShell>
-  );
-}
-
-function Row({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  icon?: typeof Clock;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <dt className="flex items-center gap-1.5 text-white/45">
-        {Icon && <Icon size={12} />}
-        {label}
-      </dt>
-      <dd className="text-right font-mono text-white/80">{value}</dd>
-    </div>
   );
 }

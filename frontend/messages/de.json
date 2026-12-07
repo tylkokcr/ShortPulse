@@ -1328,7 +1328,8 @@
         "cost": "Pro Folge",
         "balance": "Dein Guthaben: {balance} Credits",
         "next": "Ist eine Folge fertig, bietet ihre Seite „Nächste Folge erstellen“ an, mit denselben Figuren und Orten.",
-        "titleWhatIf": "Ein Video"
+        "titleWhatIf": "Ein Video",
+        "shotsLine": "Eine Folge hat etwa {shots} Einstellungen; sind die Figuren gezeichnet, siehst du sie dir an und gibst sie frei."
       },
       "insufficient": "Diese Folge kostet {required} Credits, du hast {balance}.",
       "failed": "Die Serie konnte nicht gestartet werden.",
@@ -1385,7 +1386,10 @@
       },
       "startWhatIf": "Video erstellen",
       "newWhatIfTitle": "Neues „Was wäre, wenn?“-Video",
-      "newWhatIfIntro": "Wähle eine Annahme; die KI schreibt sie aus echten Fakten und macht daraus ein Video mit Grafiken und Erzähler."
+      "newWhatIfIntro": "Wähle eine Annahme; die KI schreibt sie aus echten Fakten und macht daraus ein Video mit Grafiken und Erzähler.",
+      "newTitleRich": "Starte eine <mark>Serie</mark>",
+      "newWhatIfTitleRich": "Frag <mark>„Was wäre, wenn?“</mark>",
+      "titleRich": "Fertige <mark>Formate</mark>"
     },
     "castReview": {
       "title": "Die Besetzung",
