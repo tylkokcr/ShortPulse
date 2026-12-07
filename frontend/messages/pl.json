@@ -621,6 +621,10 @@
         "badge": "nowość",
         "hint": "Najpierw planuje temat jako historię: te same postacie i miejsca w każdym ujęciu, jedno wydarzenie na scenę, narrator, który gra emocjami. Trwa nieco dłużej i kosztuje kilka kredytów więcej.",
         "unavailable": "Niedostępne z wklejonym scenariuszem ani materiałami stockowymi."
+      },
+      "idea": {
+        "label": "Podsuń mi pomysł",
+        "failed": "Nie udało się wymyślić pomysłu, spróbuj ponownie."
       }
     },
     "outro": {

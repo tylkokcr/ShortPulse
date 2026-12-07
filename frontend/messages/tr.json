@@ -621,6 +621,10 @@
         "badge": "yeni",
         "hint": "Konuyu önce hikâye olarak planlar: her karede aynı karakterler ve mekânlar, her sahnede tek bir olay, duyguyla okuyan bir anlatıcı. Biraz daha uzun sürer ve kredi biraz daha fazladır.",
         "unavailable": "Kendi metnini yapıştırdığında ya da stok görüntü seçtiğinde kullanılamaz."
+      },
+      "idea": {
+        "label": "Bana bir fikir ver",
+        "failed": "Şu an fikir üretilemedi, tekrar dene."
       }
     },
     "outro": {

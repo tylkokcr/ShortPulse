@@ -13,7 +13,6 @@ import {
   HelpCircle,
   Image as ImageIcon,
   UserRound,
-  Shuffle,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -22,6 +21,7 @@ import { EPISODE_SHAPE, type FormatChoice } from "@/lib/series";
 import { LANGUAGE_OPTIONS, type ArtStyle, type CreditSummary } from "@/lib/types";
 import { useArtStyleText } from "@/lib/artStyleText";
 import { AppShell } from "@/components/layout/AppShell";
+import { IdeaButton } from "@/components/editor/IdeaButton";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -44,12 +44,6 @@ export default function NewSeriesPage() {
 const GENRES = ["thriller", "drama", "mystery", "comedy", "romance", "outbreak"] as const;
 // What if? kinds: the map is one of them, not the format.
 const KINDS = ["place", "science", "history", "life"] as const;
-const KIND_SUGGESTIONS: Record<(typeof KINDS)[number], readonly string[]> = {
-  place: ["turkey", "japan", "italy"],
-  science: ["moon", "spin", "sun"],
-  history: ["ottoman", "internet", "rome"],
-  life: ["money", "language", "sleep"],
-};
 const STYLE_DEFAULT: Record<FormatChoice, string> = { story: "vector", what_if: "flat" };
 const FORMAT_ICONS = { what_if: HelpCircle, story: BookOpen } as const;
 // Photographs of people in a drama read as deepfakes; pixel art cannot act.
@@ -110,8 +104,6 @@ function NewSeries() {
     return credits?.pricing?.[key];
   }, [credits, format, mode, length, planned]);
   const shape = EPISODE_SHAPE[format][length];
-  const suggestions =
-    format === "story" ? (["kitchen", "neighbour", "letter", "basement"] as const) : KIND_SUGGESTIONS[kind];
 
   async function start() {
     setBusy(true);
@@ -220,30 +212,22 @@ function NewSeries() {
               <label className="mb-1.5 block text-sm font-medium text-white/70">
                 {t(format === "story" ? "premise.story" : "premise.what_if")}
               </label>
-              <input
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder={format === "story" ? tsc("storyPlaceholder") : t(`kinds.${kind}.placeholder`)}
-                maxLength={200}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none transition-colors focus:border-accent"
-              />
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span className="flex items-center gap-1 text-[11px] text-white/30">
-                  <Shuffle size={11} />
-                  {tsc("try")}
-                </span>
-                {suggestions.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() =>
-                      setTopic(format === "story" ? tsc(`storySuggestions.${id}`) : t(`kinds.${kind}.try.${id}`))
-                    }
-                    className="rounded-full border border-border bg-background px-2.5 py-1 text-[11px] text-white/50 transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-white"
-                  >
-                    {format === "story" ? tsc(`storySuggestions.${id}`) : t(`kinds.${kind}.try.${id}`)}
-                  </button>
-                ))}
+              <div className="relative">
+                <input
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder={format === "story" ? tsc("storyPlaceholder") : t(`kinds.${kind}.placeholder`)}
+                  maxLength={200}
+                  className="w-full rounded-lg border border-border bg-background py-2.5 pl-3 pr-12 text-sm outline-none transition-colors focus:border-accent"
+                />
+                {/* ✨ one idea for this kind or genre (IdeaButton). */}
+                <IdeaButton
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2"
+                  format={format}
+                  language={language}
+                  flavour={format === "story" ? genre : kind}
+                  onIdea={setTopic}
+                />
               </div>
             </div>
 

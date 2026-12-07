@@ -17,6 +17,7 @@ from app.api.routes import (
     art_styles,
     beat_edits,
     credits,
+    ideas,
     media,
     music,
     projects,
@@ -161,6 +162,7 @@ app.include_router(beat_edits.router)
 app.include_router(media.router)
 app.include_router(referrals.router)
 app.include_router(trends.router)
+app.include_router(ideas.router)
 app.include_router(social.router)
 
 

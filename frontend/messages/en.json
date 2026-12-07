@@ -621,6 +621,10 @@
         "badge": "new",
         "hint": "Plans the topic as a story first: the same characters and places in every shot, one event per scene, a narrator who acts the lines. Takes a little longer and costs a few more credits.",
         "unavailable": "Not available with a pasted script or stock footage."
+      },
+      "idea": {
+        "label": "Give me an idea",
+        "failed": "Couldn't come up with an idea, try again."
       }
     },
     "outro": {

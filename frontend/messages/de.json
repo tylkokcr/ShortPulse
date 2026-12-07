@@ -621,6 +621,10 @@
         "badge": "neu",
         "hint": "Plant das Thema zuerst als Geschichte: in jeder Einstellung dieselben Figuren und Orte, ein Ereignis pro Szene, ein Erzähler, der die Sätze spielt. Dauert etwas länger und kostet ein paar Credits mehr.",
         "unavailable": "Nicht verfügbar mit eingefügtem Skript oder Stock-Material."
+      },
+      "idea": {
+        "label": "Gib mir eine Idee",
+        "failed": "Gerade keine Idee gefunden, versuch es noch einmal."
       }
     },
     "outro": {

@@ -1,32 +1,14 @@
 "use client";
 
 import clsx from "clsx";
-import { BookOpen, Clapperboard, PenLine, Shuffle } from "lucide-react";
+import { BookOpen, Clapperboard, PenLine } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { listVisualModes } from "@/lib/api";
 import { useShortPulseStore } from "@/lib/store";
+import { IdeaButton } from "@/components/editor/IdeaButton";
 import type { ScriptFormat, VideoLength } from "@/lib/types";
 
-/**
- * Topics that have actually been through this pipeline end to end — the
- * four on the landing page. Offering proven ones beats inventing
- * plausible-sounding prompts: a first render that comes out well is what
- * decides whether someone runs a second.
- */
-const SUGGESTIONS: Record<ScriptFormat, readonly string[]> = {
-  free: ["honey", "ocean", "cats", "sleep"],
-  what_if: ["moon", "spin", "internet", "language"],
-  outbreak: ["city", "school", "island", "metro"],
-  story: ["kitchen", "neighbour", "letter", "basement"],
-};
-// The messages key each format's suggestions and placeholder live under.
-const SUGGESTION_KEYS: Record<ScriptFormat, string> = {
-  free: "suggestions",
-  what_if: "whatIfSuggestions",
-  outbreak: "outbreakSuggestions",
-  story: "storySuggestions",
-};
 const PLACEHOLDERS: Record<ScriptFormat, string> = {
   free: "topicPlaceholder",
   what_if: "whatIfPlaceholder",
@@ -65,8 +47,6 @@ const DEFAULT_VIDEO_LENGTH = useShortPulseStore.getInitialState().draft.videoLen
 export function ScriptEditor() {
   const t = useTranslations("studio.script");
   const { draft, setDraft } = useShortPulseStore();
-  const suggestions = SUGGESTIONS[draft.scriptFormat];
-  const suggestionKey = SUGGESTION_KEYS[draft.scriptFormat];
 
   return (
     <div className="flex flex-col gap-4">
@@ -175,28 +155,20 @@ export function ScriptEditor() {
 
       <div>
         <label className="mb-1.5 block text-sm font-medium text-white/70">{t("topic")}</label>
-        <input
-          value={draft.topic}
-          onChange={(e) => setDraft({ topic: e.target.value })}
-          placeholder={t(PLACEHOLDERS[draft.scriptFormat])}
-          className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none transition-colors focus:border-accent"
-        />
-
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <span className="flex items-center gap-1 text-[11px] text-white/30">
-            <Shuffle size={11} />
-            {t("try")}
-          </span>
-          {suggestions.map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setDraft({ topic: t(`${suggestionKey}.${id}`) })}
-              className="rounded-full border border-border bg-background px-2.5 py-1 text-[11px] text-white/50 transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-white"
-            >
-              {t(`${suggestionKey}.${id}`)}
-            </button>
-          ))}
+        {/* ✨ writes one new idea into the box (IdeaButton). */}
+        <div className="relative">
+          <input
+            value={draft.topic}
+            onChange={(e) => setDraft({ topic: e.target.value })}
+            placeholder={t(PLACEHOLDERS[draft.scriptFormat])}
+            className="w-full rounded-lg border border-border bg-background py-2.5 pl-3 pr-12 text-sm outline-none transition-colors focus:border-accent"
+          />
+          <IdeaButton
+            className="absolute right-0.5 top-1/2 -translate-y-1/2"
+            format={draft.scriptFormat === "what_if" ? "what_if" : "free"}
+            language={draft.language}
+            onIdea={(topic) => setDraft({ topic })}
+          />
         </div>
       </div>
 

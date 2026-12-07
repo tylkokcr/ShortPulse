@@ -462,6 +462,19 @@ export interface MediaUrl {
  * signed token instead. Fetch a fresh one rather than holding onto it:
  * they expire in minutes.
  */
+/** One fresh topic for the ✨ button, fitted to the format and language.
+ *  `flavour` is a What if?'s kind or a story's genre. */
+export function randomIdea(
+  format: "free" | "what_if" | "story",
+  language: string,
+  flavour?: string | null
+): Promise<{ topic: string }> {
+  return request<{ topic: string }>("/ideas", {
+    method: "POST",
+    body: JSON.stringify({ format, language, flavour: flavour ?? null }),
+  });
+}
+
 /** The voices a cast member may be given in this story's language. */
 export function getCastVoices(projectId: string): Promise<CastVoice[]> {
   return request<CastVoice[]>(`/projects/${projectId}/cast/voices`);
