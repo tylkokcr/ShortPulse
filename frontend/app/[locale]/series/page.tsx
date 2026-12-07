@@ -59,17 +59,57 @@ function SeriesHub() {
         <h1 className="text-[34px] font-bold leading-[1.05] sm:text-5xl">
           {t.rich("titleRich", { mark: (chunks) => <span className="mark">{chunks}</span> })}
         </h1>
-        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/50">{t("intro")}</p>
+        {/* Not on a phone: there the first screen belongs to the two
+            formats themselves, both whole, buttons included. */}
+        <p className="mt-3 hidden max-w-2xl text-[15px] leading-relaxed text-white/50 sm:block">{t("intro")}</p>
       </div>
 
       {/* The sample is the pitch, so it fills the card: the words sit on
           it, and the whole card is the way in. */}
-      <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+      {/* A phone: each format a row — the sample as a small vertical
+          video beside its name, line and button — so both fit on the
+          first screen. */}
+      <div className="mt-6 flex flex-col gap-3 md:hidden">
         {FORMATS.map((format, i) => (
           <Reveal key={format.id} delay={i * 80}>
             <Link
               href={`/series/new?format=${format.id}`}
-              className="group relative block aspect-[4/5] overflow-hidden rounded-3xl bg-black md:aspect-auto md:h-[440px]"
+              className="flex gap-4 rounded-3xl bg-surface p-3 ring-1 ring-inset ring-white/[0.04] active:bg-surface-hover"
+            >
+              <video
+                src={`${sample(format.id)}.mp4`}
+                poster={`${sample(format.id)}.jpg`}
+                muted
+                loop
+                autoPlay
+                playsInline
+                preload="metadata"
+                className="aspect-[9/16] w-[34%] max-w-[130px] shrink-0 rounded-2xl bg-black object-cover"
+              />
+              <div className="flex min-w-0 flex-1 flex-col py-1 pr-1">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-white/55">
+                  <format.icon size={13} className="text-accent" />
+                  {t(`formats.${format.id}.name`)}
+                </span>
+                <p className="mt-2 font-display text-lg font-bold leading-snug tracking-[-0.01em]">
+                  {t(`formats.${format.id}.short`)}
+                </p>
+                <span className="mt-auto flex w-fit items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-black">
+                  {t(format.id === "story" ? "start" : "startWhatIf")}
+                  <ArrowRight size={14} />
+                </span>
+              </div>
+            </Link>
+          </Reveal>
+        ))}
+      </div>
+
+      <div className="mt-8 hidden grid-cols-2 gap-5 md:grid">
+        {FORMATS.map((format, i) => (
+          <Reveal key={format.id} delay={i * 80}>
+            <Link
+              href={`/series/new?format=${format.id}`}
+              className="group relative block h-[440px] overflow-hidden rounded-3xl bg-black"
             >
               <video
                 src={`${sample(format.id)}.mp4`}
