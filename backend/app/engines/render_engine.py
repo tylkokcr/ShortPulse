@@ -416,7 +416,10 @@ async def _render_video_scene_clip(
     # Stock and AI-video clips carry whatever motion was filmed and
     # nothing else — no cut, no emphasis. The punch is the whole
     # difference between a scene and a slide.
-    motion = f",{punch_filter(scene.index, target, exact_duration)}" if punch else ""
+    # Not on a clip cut from an animated take (engines/animation): the cut
+    # between two of them is the middle of one continuous shot.
+    from_take = scene.visual.drawn_with == "animation-take"
+    motion = f",{punch_filter(scene.index, target, exact_duration)}" if punch and not from_take else ""
     generated = str(scene.visual.mode) == VisualMode.AI_VIDEO and ffprobe_binary is not None
     fit = ""
     if generated:

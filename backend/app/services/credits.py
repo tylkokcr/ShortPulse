@@ -214,11 +214,15 @@ _PUPPET_COST = {VideoLength.SHORT: 18, VideoLength.MEDIUM: 30, VideoLength.LONG:
 # shots at SHORT, each a Seedream picture from its sheets and plate,
 # checked and redrawn up to three times ($0.04-0.12), plus the sheets and
 # plates once (~$0.15) and an acted ElevenLabs narrator — ~$0.7-1.8 a
-# short video in stills, at 14. Animated adds a Seedance Lite clip a shot
-# (~$0.07): ~$1.6-2.7, at 40, the price an animated short already was.
+# short video in stills, at 14. Animated (engines/animation) is real
+# animation: Seedance 2.0 Fast takes of several shots at 720p, ~$0.15 a
+# second of video by third-party price lists (Replicate's page shows none;
+# check the bill). A short is ~50 s: ~$7.5 + ~$0.5 for the plan, the
+# references and the voices — at 130, just above cost on the biggest
+# pack's sale price.
 _PLANNED_COST = {
     VisualMode.FAST_HYBRID: {VideoLength.SHORT: 14, VideoLength.MEDIUM: 22, VideoLength.LONG: 28},
-    VisualMode.AI_VIDEO: {VideoLength.SHORT: 40, VideoLength.MEDIUM: 60, VideoLength.LONG: 75},
+    VisualMode.AI_VIDEO: {VideoLength.SHORT: 130, VideoLength.MEDIUM: 190, VideoLength.LONG: 250},
 }
 
 _STORY_COST = {

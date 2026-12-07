@@ -21,6 +21,7 @@ from app.core import monitoring
 from app.core.config import Settings, project_dir
 from app.core.storage import discard_intermediates
 from app.engines import (
+    animation,
     audio_engine,
     graphics,
     maps,
@@ -645,6 +646,12 @@ async def run_pipeline(project: Project, settings: Settings) -> None:
         visual_concurrency = visual_engine.scene_concurrency(
             VisualMode(config.visual_mode), settings
         )
+        animate = bool(
+            config.structured_story
+            and VisualMode(config.visual_mode) == VisualMode.AI_VIDEO
+            and visual_engine.image_backend(settings) is visual_engine.ImageBackend.REPLICATE
+            and settings.replicate_story_animation_model
+        )
         if drawn_from_refs:
             # A story's shot is a Seedream drawing and a check, half a
             # minute of waiting on the API each: two at a time was more than
@@ -795,7 +802,21 @@ async def run_pipeline(project: Project, settings: Settings) -> None:
                 phase_args={"total": total_scenes},
                 total_scenes=total_scenes,
             )
-            await asyncio.gather(*(build_visual(scene) for scene in script.scenes))
+            if animate:
+                # A planned story in the animated mode: takes of several
+                # shots first; a beat whose take failed is drawn below the
+                # old way, so a video is never left with a hole in it.
+                await _animate_story(
+                    script, config, settings, paths, cast_sheets, place_for, render_width,
+                    render_height,
+                )
+            await asyncio.gather(
+                *(
+                    build_visual(scene)
+                    for scene in script.scenes
+                    if scene.visual.drawn_with != animation.TAKE_MARK
+                )
+            )
 
         # The buyer paid for the mode they asked for. If generation fell
         # back to stock footage anyway — a model that won't load, a GPU
@@ -2454,3 +2475,46 @@ async def redraw_cast_member(project, name: str, settings) -> None:
         path = cast_sheet_path(root, name)
         path.parent.mkdir(parents=True, exist_ok=True)
         await visual_engine.generate_character_sheet(member_look(member), path, settings, style)
+
+
+async def _animate_story(
+    script, config, settings, paths: Path, sheets: dict[str, Path], place_for, width: int, height: int
+) -> None:
+    """A planned story's beats animated a few at a time (engines/animation):
+    each take generated from the cast's sheets and the places' plates, then
+    cut into one clip per beat at the beat's voice. A take that fails leaves
+    its beats to the per-shot path."""
+    from app.engines.render_engine import probe_duration_ms
+
+    audio_s: dict[int, float] = {}
+    for scene in script.scenes:
+        if scene.audio.audio_path and Path(scene.audio.audio_path).is_file():
+            audio_s[scene.index] = (
+                await probe_duration_ms(Path(scene.audio.audio_path), settings.ffprobe_binary) / 1000
+            )
+        else:
+            audio_s[scene.index] = (scene.audio.duration_ms or 3000) / 1000
+    lengths = animation.clip_lengths(script.scenes, audio_s, settings.scene_gap_s)
+    segments = animation.plan_segments([s for s in script.scenes if not s.is_outro], lengths)
+    looks = {m.name: f"{m.age}-year-old {m.gender}, {m.look}" if m.age else m.look for m in script.cast}
+    style_name = art_styles.by_id(config.art_style).name
+    aspect = "9:16" if height > width else "16:9" if width > height else "1:1"
+    out_dir = paths / "visuals"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    async def one(k: int, segment) -> None:
+        prompt, refs = animation.segment_request(segment, sheets, looks, place_for, style_name)
+        take = out_dir / f"take_{k:02d}.mp4"
+        clips = [out_dir / f"scene_{s.index:02d}_take.mp4" for s in segment.scenes]
+        try:
+            await animation.animate_segment(segment, prompt, refs, take, settings, aspect)
+            await animation.cut_take(take, segment, clips, settings.ffmpeg_binary)
+        except Exception:
+            logger.warning("Animated take %d failed; its beats are drawn shot by shot", k, exc_info=True)
+            return
+        for scene, clip in zip(segment.scenes, clips, strict=True):
+            scene.visual.asset_path = str(clip)
+            scene.visual.mode = VisualMode.AI_VIDEO
+            scene.visual.drawn_with = animation.TAKE_MARK
+
+    await asyncio.gather(*(one(k, seg) for k, seg in enumerate(segments)))

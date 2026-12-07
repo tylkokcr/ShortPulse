@@ -205,7 +205,7 @@ def test_a_planned_topic_is_priced_by_its_own_table_and_stock_is_not():
         ))
 
     assert price(VisualMode.FAST_HYBRID, True) == 14 > price(VisualMode.FAST_HYBRID, False)
-    assert price(VisualMode.AI_VIDEO, True) == 40
+    assert price(VisualMode.AI_VIDEO, True) == 130
     assert price(VisualMode.STOCK_MEDIA, True) == price(VisualMode.STOCK_MEDIA, False)
 
 
@@ -403,3 +403,83 @@ async def test_the_people_and_places_are_drawn_while_the_voices_are_recorded(tmp
     assert {"sheets-start", "plates-start", "voice"} <= set(order)
     assert order.index("voice") < order.index("sheets-start") + 3  # not after the drawing
     assert "sheets-end" not in order  # the voices failed: the drawing was dropped
+
+
+
+def _shot(i: int, cast=(), location=None, speaker="narrator") -> Scene:
+    return Scene(index=i, duration_s=3, visual=SceneVisual(prompt=f"event {i}"),
+                 audio=SceneAudio(voiceover_line="l"), cast=list(cast), location=location, speaker=speaker)
+
+
+def test_beats_are_grouped_into_takes_and_timed_like_the_renderer():
+    from app.engines import animation
+
+    scenes = [_shot(i) for i in range(7)]
+    lengths = animation.clip_lengths(scenes, {i: 2.65 for i in range(7)}, 0.35)
+    assert lengths[0] == pytest.approx(3.0)
+    segments = animation.plan_segments(scenes, lengths)
+    assert [len(s.scenes) for s in segments] == [4, 3]  # 4 beats, then the rest
+    assert all(s.total <= animation.SEGMENT_MAX_S for s in segments)
+    assert segments[0].take_s == 13  # 12.0 s of voices, rounded up with room
+    # A speaker change gets the renderer's extra breath.
+    talk = [_shot(0, speaker="narrator"), _shot(1, speaker="Elif")]
+    assert animation.clip_lengths(talk, {0: 1.0, 1: 1.0}, 0.35)[0] == pytest.approx(1.6)
+
+
+def test_a_take_names_its_people_and_places_as_references(tmp_path):
+    from app.engines import animation
+
+    sheet = tmp_path / "elif.png"
+    plate = tmp_path / "kitchen.png"
+    sheet.write_bytes(b"x")
+    plate.write_bytes(b"x")
+    scenes = [_shot(0, ["Elif"], "kitchen"), _shot(1, [], "kitchen"), _shot(2, ["Ghost"])]
+    segment = animation.Segment(scenes, [3.0, 2.5, 3.0])
+    prompt, refs = animation.segment_request(
+        segment, {"Elif": sheet}, {"Elif": "34-year-old woman, black bob"},
+        lambda s: plate if s.location == "kitchen" else None, "Flat cartoon",
+    )
+    assert refs == [sheet, plate]
+    assert "[Image1] is one of the people in this story (34-year-old woman, black bob)" in prompt
+    assert "Shot 1, 0.0-3.0s: In [Image2]. With [Image1]. event 0" in prompt
+    assert "Shot 2, 3.0-5.5s: In [Image2]. event 1" in prompt
+    assert "Shot 3, 5.5-8.5s: event 2" in prompt
+
+
+async def test_animated_beats_skip_the_per_shot_path_and_a_failed_take_falls_back(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from app.engines import animation
+    from app.services import render_manager
+
+    scenes = [_shot(i) for i in range(6)]
+    script = ScriptOutput(topic="t", hook="h", total_duration_s=18, scenes=scenes)
+    calls = []
+
+    async def animate(segment, prompt, refs, out, settings, aspect):
+        calls.append([s.index for s in segment.scenes])
+        if segment.scenes[0].index == 4:
+            raise RuntimeError("model down")
+        out.write_bytes(b"take")
+
+    async def cut(take, segment, outputs, ffmpeg):
+        for o in outputs:
+            o.write_bytes(b"clip")
+
+    async def probe(path, ffprobe):
+        return 2650
+
+    monkeypatch.setattr(animation, "animate_segment", animate)
+    monkeypatch.setattr(animation, "cut_take", cut)
+    monkeypatch.setattr("app.engines.render_engine.probe_duration_ms", probe)
+    for s in scenes:
+        (tmp_path / f"a{s.index}.mp3").write_bytes(b"a")
+        s.audio.audio_path = str(tmp_path / f"a{s.index}.mp3")
+    settings = SimpleNamespace(ffprobe_binary="ffprobe", ffmpeg_binary="ffmpeg", scene_gap_s=0.35)
+    config = SimpleNamespace(art_style="flat")
+
+    await render_manager._animate_story(script, config, settings, tmp_path, {}, lambda s: None, 720, 1280)
+
+    assert calls == [[0, 1, 2, 3], [4, 5]]
+    taken = [s.index for s in scenes if s.visual.drawn_with == animation.TAKE_MARK]
+    assert taken == [0, 1, 2, 3]  # 4 and 5 are left to be drawn shot by shot

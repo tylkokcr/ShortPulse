@@ -202,6 +202,11 @@ class Settings(BaseSettings):
     # 4.5 kept the room and both faces and still chose its own angles
     # (Nano Banana drew every shot from the same wide angle). ~$0.04.
     replicate_story_image_model: str = "bytedance/seedream-4.5"
+    # A planned story's animated mode (engines/animation): several shots
+    # at once from the cast's sheets and the places' plates, as one take
+    # with its own cuts. 720p: 480p was soft on a phone.
+    replicate_story_animation_model: str = "bytedance/seedance-2.0-fast"
+    story_animation_resolution: str = "720p"
     # Looks at each story shot beside the sheets of the people meant to be
     # in it, and has it redrawn when they are not those people: Seedream
     # alone still drew the husband as an old man in a hat or a bald baby in
