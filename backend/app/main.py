@@ -20,6 +20,7 @@ from app.api.routes import (
     ideas,
     media,
     music,
+    plans,
     projects,
     referrals,
     render,
@@ -163,6 +164,7 @@ app.include_router(media.router)
 app.include_router(referrals.router)
 app.include_router(trends.router)
 app.include_router(ideas.router)
+app.include_router(plans.router)
 app.include_router(social.router)
 
 

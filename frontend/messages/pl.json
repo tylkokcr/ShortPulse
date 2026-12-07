@@ -460,8 +460,8 @@
       "beat": "Montaż z moich klipów"
     },
     "generate": {
-      "title": "O czym jest ten <accent>film</accent>?",
-      "intro": "Podaj temat — wszystko poniżej ma już sensowne ustawienie domyślne, więc możesz od razu wygenerować i dopracować później."
+      "title": "Co chcesz <mark>stworzyć</mark>?",
+      "intro": "Wystarczy jedno zdanie. Zaplanujemy postacie, głosy i przebieg; nic nie powstanie, dopóki tego nie zatwierdzisz."
     },
     "upload": {
       "title": "Film, który <accent>już masz</accent>.",
@@ -564,7 +564,8 @@
     },
     "errors": {
       "insufficient": "Ten render kosztuje {required} kredytów, a masz {balance}.",
-      "createFailed": "Nie udało się utworzyć projektu"
+      "createFailed": "Nie udało się utworzyć projektu",
+      "planFailed": "Nie udało się przygotować planu. Spróbuj ponownie."
     },
     "script": {
       "format": "Format",
@@ -844,6 +845,37 @@
       "hint": "Licznik, lista rosnąca z każdym skutkiem i stemple w najważniejszych momentach; tyknięcie przy każdym wierszu, świst pod każdym stemplem.",
       "summaryOn": "Grafiki wł.",
       "summaryOff": "Grafiki wył."
+    },
+    "compose": {
+      "placeholder": "np. zabawna historia synowej, która ciągle kłóci się z teściową, a na końcu pyta widzów, kto ma rację",
+      "story": "Historia",
+      "storyHint": "Najpierw planowane jako historia: te same postacie i miejsca, narrator, który odgrywa kwestie.",
+      "plan": "Przygotuj plan",
+      "planning": "Planuję…",
+      "make": "Stwórz film",
+      "starting": "Uruchamiam…",
+      "ownScript": "Mam własny tekst",
+      "noScript": "Usuń tekst",
+      "scriptPlaceholder": "Wklej własny tekst lektora — AI tylko podzieli go na sceny."
+    },
+    "plan": {
+      "eyebrow": "Plan",
+      "showEnding": "Pokaż zakończenie",
+      "hideEnding": "Ukryj zakończenie",
+      "cast": "Postacie",
+      "rename": "Zmień imię",
+      "age": "{age} lat",
+      "narrator": "Narrator: {voice}",
+      "narrators": {
+        "woman": "głos kobiecy",
+        "man": "głos męski",
+        "older_woman": "głos starszej kobiety",
+        "older_man": "głos starszego mężczyzny"
+      },
+      "back": "Wstecz",
+      "replan": "Zaplanuj ponownie",
+      "approve": "Zatwierdź i stwórz",
+      "starting": "Uruchamiam…"
     }
   },
   "app": {

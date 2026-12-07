@@ -460,8 +460,8 @@
       "beat": "Meine Clips schneiden"
     },
     "generate": {
-      "title": "Worum geht es in diesem <accent>Video</accent>?",
-      "intro": "Gib ein Thema an — alles darunter hat bereits eine sinnvolle Voreinstellung, du kannst also sofort erzeugen und später nachjustieren."
+      "title": "Was möchtest du <mark>machen</mark>?",
+      "intro": "Ein Satz reicht. Wir planen Figuren, Stimmen und Ablauf; nichts wird erstellt, bevor du zustimmst."
     },
     "upload": {
       "title": "Ein Video, das du <accent>schon hast</accent>.",
@@ -564,7 +564,8 @@
     },
     "errors": {
       "insufficient": "Dieser Render kostet {required} Credits, du hast {balance}.",
-      "createFailed": "Projekt konnte nicht erstellt werden"
+      "createFailed": "Projekt konnte nicht erstellt werden",
+      "planFailed": "Der Plan konnte nicht erstellt werden. Versuch es noch einmal."
     },
     "script": {
       "format": "Format",
@@ -844,6 +845,37 @@
       "hint": "Ein Zähler, eine Liste, die mit jeder Folge wächst, und Stempel an den großen Stellen; ein Tick pro Zeile, ein Whoosh unter jedem Stempel.",
       "summaryOn": "Grafiken an",
       "summaryOff": "Grafiken aus"
+    },
+    "compose": {
+      "placeholder": "z. B. eine lustige Geschichte über eine Braut, die sich ständig mit ihrer Schwiegermutter streitet – am Ende fragt sie die Zuschauer, wer recht hat",
+      "story": "Geschichte",
+      "storyHint": "Zuerst als Geschichte geplant: dieselben Figuren und Orte, ein Erzähler, der die Zeilen spielt.",
+      "plan": "Plan erstellen",
+      "planning": "Plane…",
+      "make": "Video erstellen",
+      "starting": "Starte…",
+      "ownScript": "Ich habe einen eigenen Text",
+      "noScript": "Text entfernen",
+      "scriptPlaceholder": "Füge deinen eigenen Sprechertext ein – die KI teilt ihn nur in Szenen."
+    },
+    "plan": {
+      "eyebrow": "Plan",
+      "showEnding": "Ende zeigen",
+      "hideEnding": "Ende ausblenden",
+      "cast": "Figuren",
+      "rename": "Umbenennen",
+      "age": "{age} Jahre",
+      "narrator": "Erzähler: {voice}",
+      "narrators": {
+        "woman": "Frauenstimme",
+        "man": "Männerstimme",
+        "older_woman": "Stimme einer älteren Frau",
+        "older_man": "Stimme eines älteren Mannes"
+      },
+      "back": "Zurück",
+      "replan": "Neu planen",
+      "approve": "Freigeben und erstellen",
+      "starting": "Starte…"
     }
   },
   "app": {

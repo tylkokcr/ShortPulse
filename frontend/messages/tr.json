@@ -460,8 +460,8 @@
       "beat": "Kliplerimle edit"
     },
     "generate": {
-      "title": "Bu <accent>video</accent> ne hakkında?",
-      "intro": "Bir konu yaz — aşağıdaki her şeyin zaten makul bir varsayılanı var, yani hemen üret deyip ince ayarı sonra yapabilirsin."
+      "title": "Ne <mark>yapmak</mark> istiyorsun?",
+      "intro": "Bir cümle yeter. Karakterleri, sesleri ve akışı biz planlayalım; sen onaylamadan hiçbir şey üretilmez."
     },
     "upload": {
       "title": "<accent>Elinde olan</accent> bir video.",
@@ -564,7 +564,8 @@
     },
     "errors": {
       "insufficient": "Bu render {required} krediye mal oluyor, sendeyse {balance} var.",
-      "createFailed": "Proje oluşturulamadı"
+      "createFailed": "Proje oluşturulamadı",
+      "planFailed": "Plan hazırlanamadı. Bir daha dene."
     },
     "script": {
       "format": "Format",
@@ -844,6 +845,37 @@
       "hint": "Sayaç, her sonuçla büyüyen liste ve büyük anlarda damgalar; liste satırında tık, damgada whoosh sesi.",
       "summaryOn": "Grafikler açık",
       "summaryOff": "Grafikler kapalı"
+    },
+    "compose": {
+      "placeholder": "Örn. kayınvalidesiyle sürekli kavga eden bir gelinin komik hikâyesi, sonunda izleyiciye kim haklı diye sorsun",
+      "story": "Hikâye",
+      "storyHint": "Önce hikâye olarak planlanır: aynı karakterler ve mekânlar, rol yapan bir anlatıcı.",
+      "plan": "Planı hazırla",
+      "planning": "Plan hazırlanıyor…",
+      "make": "Video üret",
+      "starting": "Başlatılıyor…",
+      "ownScript": "Kendi metnim var",
+      "noScript": "Metni kaldır",
+      "scriptPlaceholder": "Kendi dış ses metnini buraya yapıştır — yapay zekâ yalnızca sahnelere böler."
+    },
+    "plan": {
+      "eyebrow": "Plan",
+      "showEnding": "Sonunu göster",
+      "hideEnding": "Sonunu gizle",
+      "cast": "Karakterler",
+      "rename": "İsmi değiştir",
+      "age": "{age} yaşında",
+      "narrator": "Anlatıcı: {voice}",
+      "narrators": {
+        "woman": "kadın sesi",
+        "man": "erkek sesi",
+        "older_woman": "olgun kadın sesi",
+        "older_man": "olgun erkek sesi"
+      },
+      "back": "Geri",
+      "replan": "Yeniden planla",
+      "approve": "Onayla ve üret",
+      "starting": "Başlatılıyor…"
     }
   },
   "app": {

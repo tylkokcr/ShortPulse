@@ -460,8 +460,8 @@
       "beat": "Edit my clips"
     },
     "generate": {
-      "title": "What's this <accent>video</accent> about?",
-      "intro": "Give it a topic — everything below already has a sensible default, so you can hit generate now and come back to fine-tune later."
+      "title": "What do you want to <mark>make</mark>?",
+      "intro": "One sentence is enough. We plan the characters, voices and flow; nothing is made until you approve it."
     },
     "upload": {
       "title": "A video you <accent>already have</accent>.",
@@ -564,7 +564,8 @@
     },
     "errors": {
       "insufficient": "This render costs {required} credits and you have {balance}.",
-      "createFailed": "Failed to create project"
+      "createFailed": "Failed to create project",
+      "planFailed": "The plan could not be made. Try again."
     },
     "script": {
       "format": "Format",
@@ -844,6 +845,37 @@
       "hint": "A counter, a list that grows with each consequence and stamps on the big moments; a tick for each row, a whoosh under each stamp.",
       "summaryOn": "Graphics on",
       "summaryOff": "Graphics off"
+    },
+    "compose": {
+      "placeholder": "e.g. a funny story about a bride who keeps fighting with her mother-in-law, ending by asking viewers who's right",
+      "story": "Story",
+      "storyHint": "Planned as a story first: the same characters and places, a narrator who acts the lines.",
+      "plan": "Make a plan",
+      "planning": "Planning…",
+      "make": "Make the video",
+      "starting": "Starting…",
+      "ownScript": "I have my own script",
+      "noScript": "Remove the script",
+      "scriptPlaceholder": "Paste your own voiceover script — the AI only splits it into scenes."
+    },
+    "plan": {
+      "eyebrow": "Plan",
+      "showEnding": "Show the ending",
+      "hideEnding": "Hide the ending",
+      "cast": "Characters",
+      "rename": "Rename",
+      "age": "{age} years old",
+      "narrator": "Narrator: {voice}",
+      "narrators": {
+        "woman": "a woman's voice",
+        "man": "a man's voice",
+        "older_woman": "an older woman's voice",
+        "older_man": "an older man's voice"
+      },
+      "back": "Back",
+      "replan": "Plan again",
+      "approve": "Approve and make it",
+      "starting": "Starting…"
     }
   },
   "app": {

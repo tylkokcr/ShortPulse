@@ -7,6 +7,7 @@ import type {
   MusicTrack,
   CaptionTrack,
   CastVoice,
+  StoryPlan,
   Layout,
   Project,
   ProjectConfig,
@@ -473,6 +474,17 @@ export function randomIdea(
     method: "POST",
     body: JSON.stringify({ format, language, flavour: flavour ?? null }),
   });
+}
+
+/** The plan for a topic, shown for approval before anything is spent. */
+export function makePlan(body: {
+  topic: string;
+  format: "free" | "what_if";
+  language: string;
+  video_length: string;
+  art_style: string;
+}): Promise<{ plan: StoryPlan }> {
+  return request<{ plan: StoryPlan }>("/plan", { method: "POST", body: JSON.stringify(body) });
 }
 
 /** The voices a cast member may be given in this story's language. */

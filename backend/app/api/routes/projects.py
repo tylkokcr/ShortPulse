@@ -55,6 +55,30 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
 
+# A plan as make_plan writes it is ~2–4k characters; this is room for
+# edits, not for a payload.
+MAX_PLAN_CHARS = 20_000
+
+
+async def server_llm(settings, *, strong: bool, factual: bool, temperature: float) -> LLMConfig:
+    """Which model writes, decided by the deployment, never the request.
+
+    Left as the client sent it, `llm.base_url` is an address this server
+    then makes a POST to — so the whole block is replaced, not validated."""
+    return LLMConfig(
+        provider=LLMProvider(settings.llm_provider),
+        model=(
+            await script_engine.resolve_fact_model(settings)
+            if strong and settings.llm_provider == "openai" and settings.fact_llm_model
+            else settings.llm_model
+        ),
+        base_url=settings.ollama_base_url,
+        api_key=settings.openai_api_key,
+        # Cooler for facts: the warmth that varies a hook also varies a number.
+        temperature=min(temperature, 0.5) if factual else temperature,
+    )
+
+
 @router.post("", response_model=Project, status_code=201)
 async def create_project(
     config: ProjectConfig,
@@ -98,6 +122,25 @@ async def create_project(
         and VisualMode(config.visual_mode) != VisualMode.STOCK_MEDIA
         and not config.raw_script
     )
+    # An approved plan only means something to a planned story. It is read
+    # by the writer, so it is held to the topic's rules — checked here, after
+    # the topic's own check, because a plan is only kept for a planned story.
+    if not config.structured_story:
+        config.story_plan = None
+    if config.story_plan is not None:
+        text = json.dumps(config.story_plan, ensure_ascii=False)
+        if len(text) > MAX_PLAN_CHARS:
+            raise HTTPException(
+                status_code=422,
+                detail={"error": "plan_too_large", "reason": "The plan is too long."},
+            )
+        try:
+            content_policy.check_topic(config.topic, text)
+        except content_policy.Refused as refusal:
+            raise HTTPException(
+                status_code=422,
+                detail={"error": refusal.code, "reason": refusal.reason},
+            ) from refusal
     # Only a story's first episode is reviewed; a later one keeps its cast.
     config.review_cast = bool(
         config.review_cast and config.script_format == ScriptFormat.STORY and not config.continues_from
@@ -168,17 +211,8 @@ async def create_project(
         or config.structured_story
         or config.script_format in (ScriptFormat.OUTBREAK, ScriptFormat.STORY)
     )
-    config.llm = LLMConfig(
-        provider=LLMProvider(settings.llm_provider),
-        model=(
-            await script_engine.resolve_fact_model(settings)
-            if strong and settings.llm_provider == "openai" and settings.fact_llm_model
-            else settings.llm_model
-        ),
-        base_url=settings.ollama_base_url,
-        api_key=settings.openai_api_key,
-        # Cooler for facts: the warmth that varies a hook also varies a number.
-        temperature=min(config.llm.temperature, 0.5) if factual else config.llm.temperature,
+    config.llm = await server_llm(
+        settings, strong=strong, factual=factual, temperature=config.llm.temperature
     )
 
     billing = billing_for(db_pool(request), user_id)

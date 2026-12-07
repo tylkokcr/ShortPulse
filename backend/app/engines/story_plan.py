@@ -211,7 +211,9 @@ that stay the same, and every shot showing one thing happening.
 
 {brief}
 
-Write the plan only — no lines yet.
+Write the plan only — no lines yet. The title, the story sentences and each \
+role are in {language}: the owner reads this plan and approves it before \
+anything is made.
 - story: one sentence each for setup, conflict, rising, turn and resolution. \
 The turn is a surprise the viewer did not see coming; the resolution lands \
 it or leaves one question hanging.
@@ -295,6 +297,51 @@ short line in {language}, or null) and post: a title, a description and \
 """
 
 
+def format_brief(script_format: str) -> str:
+    return _FORMAT_BRIEF.get(script_format, _FORMAT_BRIEF["free"])
+
+
+def usable_plan(plan: object) -> bool:
+    """Whether a plan sent back by the studio has what the beats need."""
+    return (
+        isinstance(plan, dict)
+        and isinstance(plan.get("story"), dict)
+        and isinstance(plan.get("characters"), list)
+        and bool(plan["characters"])
+        and isinstance(plan.get("locations"), list)
+    )
+
+
+async def make_plan(
+    request: str,
+    config: LLMConfig,
+    *,
+    format_brief: str,
+    language_name: str,
+    art_style: str,
+) -> dict:
+    """The first of the two calls: who, where, and what happens."""
+    from app.engines.script_engine import call_json
+
+    return await call_json(
+        config,
+        PLAN_SYSTEM.format(brief=format_brief, language=language_name, art_style=art_style),
+        request,
+        plan_schema(),
+    )
+
+
+def plan_request(topic: str, brief: str | None = None, facts: list[str] | None = None) -> str:
+    request = f"Topic: {topic}"
+    if brief:
+        request += f"\n{brief}"
+    if facts:
+        request += "\n\nVerified facts — the only factual claims allowed:\n" + "\n".join(
+            f"- {f}" for f in facts
+        )
+    return request
+
+
 async def plan_video(
     topic: str,
     config: LLMConfig,
@@ -305,24 +352,21 @@ async def plan_video(
     art_style: str,
     brief: str | None = None,
     facts: list[str] | None = None,
+    plan: dict | None = None,
 ) -> tuple[dict, dict]:
-    """The plan and the beats, as the model returned them."""
+    """The plan and the beats, as the model returned them.
+
+    `plan`: one already made and approved (make_plan) — only the beats are
+    written, from it."""
     from app.engines.script_engine import call_json
 
-    format_brief = _FORMAT_BRIEF.get(script_format, _FORMAT_BRIEF["free"])
-    request = f"Topic: {topic}"
-    if brief:
-        request += f"\n{brief}"
-    if facts:
-        request += "\n\nVerified facts — the only factual claims allowed:\n" + "\n".join(
-            f"- {f}" for f in facts
+    request = plan_request(topic, brief, facts)
+    if not usable_plan(plan):
+        plan = await make_plan(
+            request, config, format_brief=format_brief(script_format), language_name=language_name,
+            art_style=art_style,
         )
-    plan = await call_json(
-        config,
-        PLAN_SYSTEM.format(brief=format_brief, language=language_name, art_style=art_style),
-        request,
-        plan_schema(),
-    )
+    assert plan is not None
     low, high = BEATS_BY_LENGTH[video_length]
     beats = await call_json(
         config,

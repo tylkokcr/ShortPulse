@@ -736,6 +736,7 @@ async def generate_script(
     brief: str | None = None,
     structured: bool = False,
     art_style: str = "",
+    plan: dict | None = None,
 ) -> ScriptOutput:
     """Run the LLM and convert its response into a validated ScriptOutput.
 
@@ -764,7 +765,7 @@ async def generate_script(
                 and visual_mode != "stock_media"
             ):
                 return await _plan_story(
-                    topic, config, video_length, language, script_format, brief, art_style
+                    topic, config, video_length, language, script_format, brief, art_style, plan
                 )
             return await _generate_script_once(
                 topic, config, raw_script, video_length, language, visual_mode, script_format,
@@ -873,6 +874,7 @@ async def _plan_story(
     script_format: str,
     brief: str | None,
     art_style: str,
+    plan: dict | None = None,
 ) -> ScriptOutput:
     """A free or "what if?" topic planned as a story (engines/story_plan),
     with a narrator who acts the lines."""
@@ -889,6 +891,7 @@ async def _plan_story(
         art_style=art_style or "the user's chosen style",
         brief=brief,
         facts=facts,
+        plan=plan,
     )
     script = story_plan.to_script(topic, plan, beats, video_length, script_format, lang)
     from app.services import elevenlabs_voices
@@ -1021,6 +1024,12 @@ fun and by the country's own people.
 
 Respond with ONLY JSON: {"facts": ["...", "..."]}
 """
+
+
+async def collect_facts(topic: str, config: LLMConfig) -> list[str]:
+    """The checked facts a "what if?" is written from (public for the
+    studio's plan, routes/plans.py)."""
+    return await _collect_facts(topic, config)
 
 
 async def _collect_facts(topic: str, config: LLMConfig) -> list[str]:

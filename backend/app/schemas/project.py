@@ -690,6 +690,10 @@ class ProjectConfig(BaseModel):
     # story_plan): fixed people and places drawn once, one event a shot,
     # an acted narrator. Off: the one-call writer, as before.
     structured_story: bool = False
+    # The plan the owner approved in the studio (POST /api/plan): written
+    # from it rather than planned again, so the people, places and story
+    # they said yes to are the ones that get made.
+    story_plan: dict | None = None
     cast_approved: bool = False
     cast_redraws: int = 0
     # Set only on uploads, and only when the caller asked for a dub: the

@@ -9,19 +9,18 @@ import {
   Clock,
   Music as MusicIcon,
   Wand2,
-  ArrowRight,
-  Coins,
   Upload,
   Scissors,
 } from "lucide-react";
 import clsx from "clsx";
 import { Link, useRouter } from "@/i18n/navigation";
-import { createProject, InsufficientCreditsError } from "@/lib/api";
+import { createProject, InsufficientCreditsError, makePlan } from "@/lib/api";
+import type { StoryPlan } from "@/lib/types";
+import { Composer } from "@/components/studio/Composer";
+import { PlanCard } from "@/components/studio/PlanCard";
 import { useShortPulseStore } from "@/lib/store";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { AppShell } from "@/components/layout/AppShell";
-import { ScriptEditor } from "@/components/editor/ScriptEditor";
 import { DurationSelector } from "@/components/editor/DurationSelector";
 import { LanguageSelector } from "@/components/editor/LanguageSelector";
 import { OutroToggle } from "@/components/editor/OutroToggle";
@@ -42,10 +41,10 @@ import { UploadPanel } from "@/components/editor/UploadPanel";
 import { BeatEditPanel } from "@/components/editor/BeatEditPanel";
 import { TrendsPanel } from "@/components/trends/TrendsPanel";
 import { SettingsDrawer } from "@/components/editor/SettingsDrawer";
-import { SettingRow } from "@/components/editor/SettingRow";
 import { FieldDisclosure } from "@/components/editor/FieldDisclosure";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { priceKey } from "@/lib/pricing";
+import { useArtStyleText } from "@/lib/artStyleText";
 
 export default function HomePage() {
   return (
@@ -64,6 +63,9 @@ type Mode = "generate" | "upload" | "beat";
 const accent = (chunks: React.ReactNode) => (
   <span className="text-accent-emphasis">{chunks}</span>
 );
+
+/** A word marked as with a highlighter, in the accent (globals.css .mark). */
+const mark = (chunks: React.ReactNode) => <span className="mark">{chunks}</span>;
 
 /** The four groups the drawer holds, in the order it stacks them. The
  *  rows on the page and the sections inside the panel are drawn from
@@ -111,16 +113,16 @@ function CreateVideo() {
   // panel's state — but the shell is what reserves the column for it.
   const [uploadAsideOpen, setUploadAsideOpen] = useState(false);
 
-  const canSubmit =
-    draft.topic.trim().length > 0 &&
-    !submitting &&
-    (draft.visualMode !== "ai_video" || draft.aiVideoAcknowledged);
+  const artStyleText = useArtStyleText();
+  const [planning, setPlanning] = useState(false);
+  // The plan on screen, waiting for a yes; null while the box is showing.
+  const [plan, setPlan] = useState<StoryPlan | null>(null);
 
-  async function handleGenerate() {
+  async function handleGenerate(approved?: StoryPlan) {
     setSubmitting(true);
     setError(null);
     try {
-      const project = await createProject(toProjectConfig());
+      const project = await createProject({ ...toProjectConfig(), story_plan: approved ?? null });
       router.push(`/project/${project.config.id}`);
     } catch (err) {
       setError(
@@ -255,6 +257,46 @@ function CreateVideo() {
     ].join(" · "),
   };
 
+  const planned =
+    draft.structuredStory && !draft.rawScript.trim() && draft.visualMode !== "stock_media";
+
+  /** The ✨ box's button: a plan for a planned story, otherwise straight on. */
+  async function handleSubmit() {
+    if (needsAcknowledgement()) return;
+    if (!planned) {
+      await handleGenerate();
+      return;
+    }
+    setPlanning(true);
+    setError(null);
+    try {
+      const { plan } = await makePlan({
+        topic: draft.topic,
+        format: "free",
+        language: draft.language,
+        video_length: draft.videoLength,
+        art_style: draft.artStyle,
+      });
+      setPlan(plan);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("errors.planFailed"));
+    } finally {
+      setPlanning(false);
+    }
+  }
+
+  /** Animated video bills a third party per second; it is confirmed in
+   *  the look panel, so an unconfirmed one opens it instead of rendering. */
+  function needsAcknowledgement() {
+    if (draft.visualMode === "ai_video" && !draft.aiVideoAcknowledged) {
+      setDrawerGroup("look");
+      return true;
+    }
+    return false;
+  }
+
+  const styleName = artStyleText({ id: draft.artStyle, name: draft.artStyle, description: "" }).name;
+
   return (
     <AppShell
       section="studio"
@@ -269,84 +311,37 @@ function CreateVideo() {
             icon={GROUPS.find((g) => g.id === drawerGroup)?.icon}
             title={drawerGroup ? t(`groups.${drawerGroup}`) : ""}
           >
-            {/* One group, not all four stacked. The rows on the page are
-                the list — they stay visible and clickable beside the open
-                panel, so switching group is one click and the panel never
-                holds 1900px of scroll to get past two sections nobody
-                asked for. */}
+            {/* One group at a time; the chips under the box are the list. */}
             {drawerGroup && GROUP_FIELDS[drawerGroup]}
           </SettingsDrawer>
         ) : undefined
       }
-      footer={
-        // Only the generate flow has one. The upload panel carries its own
-        // button, because its cost and its enabled state depend on a file
-        // rather than on the draft.
-        // Two rows on a phone, one on a desktop. The price used to be
-        // `hidden sm:flex`, which put the button that spends credits on
-        // the one screen size that never showed what it costs.
-        mode === "generate" ? (
-          <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-4 lg:px-8">
-          <p className="flex items-center gap-1.5 text-xs text-white/40">
-            {price !== undefined ? (
-              <>
-                <Coins size={13} />
-                <span className="text-white/70">{t("cost.credits", { count: price })}</span>
-                {t("cost.remaining", { balance: credits?.balance ?? 0 })}
-              </>
-            ) : (
-              t("cost.free")
-            )}
-          </p>
-          <Button
-            onClick={handleGenerate}
-            disabled={!canSubmit}
-            variant="gradient"
-            className="ml-auto w-full sm:w-auto"
-          >
-            {submitting ? (
-              t("cta.generating")
-            ) : (
-              <>
-                {t("cta.generate")}
-                <ArrowRight size={16} />
-              </>
-            )}
-          </Button>
-        </div>
-        ) : undefined
-      }
     >
-        <div className="animate-fade-up flex flex-wrap items-end justify-between gap-4">
-          <div>
-            {mode === "generate" ? (
-              <>
-                <h1 className="text-3xl font-semibold tracking-tight">
-                  {t.rich("generate.title", { accent })}
-                </h1>
-                <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/50">
-                  {t("generate.intro")}
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 className="mt-1.5 text-3xl font-semibold tracking-tight">
-                  {t.rich(mode === "beat" ? "beat.title" : "upload.title", { accent })}
-                </h1>
-                <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/50">
-                  {t(mode === "beat" ? "beat.intro" : "upload.intro")}
-                </p>
-              </>
-            )}
-          </div>
+        <div className="animate-fade-up">
+          {mode === "generate" ? (
+            <>
+              <h1 className="text-[34px] font-bold leading-[1.05] sm:text-5xl">
+                {t.rich("generate.title", { mark })}
+              </h1>
+              <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/50">
+                {t("generate.intro")}
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="text-[34px] font-bold leading-[1.05] sm:text-5xl">
+                {t.rich(mode === "beat" ? "beat.title" : "upload.title", { accent })}
+              </h1>
+              <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/50">
+                {t(mode === "beat" ? "beat.intro" : "upload.intro")}
+              </p>
+            </>
+          )}
         </div>
 
         <ModeTabs mode={mode} onChange={setMode} />
 
         {mode === "upload" && (
-          // No max-width any more: the panel now brings its own second
-          // column, so constraining it here would leave the preview
-          // squeezed against the form.
           <div className="animate-fade-up mt-8">
             <UploadPanel onAsideOpenChange={setUploadAsideOpen} />
           </div>
@@ -362,62 +357,78 @@ function CreateVideo() {
         )}
 
         {mode === "generate" && (
-          <div className="animate-fade-up mt-8">
-            <TrendsPanel mode="generate" />
-          </div>
-        )}
-
-        {mode === "generate" && (
-
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
-          <div className="flex flex-col gap-4">
-            <Card className="animate-fade-up flex flex-col gap-4 border-border-strong bg-surface-raised">
-              <div className="flex items-center gap-2">
-                <FileText size={14} className="text-accent" />
-                <h2 className="text-sm font-semibold text-white/80">{t("idea")}</h2>
-              </div>
-              <ScriptEditor />
-            </Card>
-
-            {/* Steps two to five used to be four more accordions in this
-                column and the page was 2900px tall. They are refinements
-                with working defaults, so the row states what it is set to
-                and the panel is where you change it. */}
-            <div className="animate-fade-up flex flex-col gap-2" style={{ animationDelay: "60ms" }}>
-              {GROUPS.map((group) => (
-                <SettingRow
-                  key={group.id}
-                  icon={group.icon}
-                  title={t(`groups.${group.id}`)}
-                  summary={summaries[group.id]}
-                  open={drawerGroup === group.id}
-                  onClick={() => setDrawerGroup(group.id)}
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start">
+            <div className="flex min-w-0 flex-col gap-5">
+              {plan ? (
+                <PlanCard
+                  plan={plan}
+                  onChange={setPlan}
+                  onApprove={() => {
+                    if (!needsAcknowledgement()) void handleGenerate(plan);
+                  }}
+                  onReplan={handleSubmit}
+                  onBack={() => setPlan(null)}
+                  price={price}
+                  lengthLabel={lengthLabel}
+                  styleLabel={styleName}
+                  busy={submitting}
+                  replanning={planning}
                 />
-              ))}
+              ) : (
+                <div className="animate-fade-up" style={{ animationDelay: "60ms" }}>
+                  <Composer
+                    planned={planned}
+                    busy={planning || submitting}
+                    price={price}
+                    onSubmit={handleSubmit}
+                    below={GROUPS.map((group) => (
+                      <button
+                        key={group.id}
+                        type="button"
+                        onClick={() => setDrawerGroup(group.id)}
+                        title={summaries[group.id]}
+                        aria-pressed={drawerGroup === group.id}
+                        className={clsx(
+                          "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                          drawerGroup === group.id
+                            ? "bg-white text-black"
+                            : "bg-white/[0.05] text-white/60 hover:bg-white/[0.09] hover:text-white"
+                        )}
+                      >
+                        <group.icon size={13} />
+                        {t(`groups.${group.id}`)}
+                      </button>
+                    ))}
+                  />
+                </div>
+              )}
+
+              {error && (
+                <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                  <span>{error}</span>
+                  {error.includes("credit") && (
+                    <Link href="/credits" className="ml-auto">
+                      <Button size="sm" variant="secondary">
+                        {t("cta.topUp")}
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              )}
+
+              {!plan && (
+                <div className="animate-fade-up" style={{ animationDelay: "120ms" }}>
+                  <TrendsPanel mode="generate" />
+                </div>
+              )}
             </div>
 
-            {error && (
-              <div className="flex flex-wrap items-center gap-3 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-                <span>{error}</span>
-                {/* Telling someone they are short of credits without
-                    offering the way to fix it is a dead end. */}
-                {error.includes("credit") && (
-                  <Link href="/credits" className="ml-auto">
-                    <Button size="sm" variant="secondary">
-                      {t("cta.topUp")}
-                    </Button>
-                  </Link>
-                )}
-              </div>
-            )}
+            {/* The caption style and frame, live — desktop only: on a phone
+                it pushed the box below the fold. */}
+            <div className="animate-fade-up hidden lg:sticky lg:top-24 lg:block" style={{ animationDelay: "200ms" }}>
+              <RenderSummary />
+            </div>
           </div>
-
-          {/* Sticky so the cost and time estimate stay visible while the
-              choices that change them are being made. */}
-          <div className="animate-fade-up lg:sticky lg:top-6" style={{ animationDelay: "300ms" }}>
-            <RenderSummary />
-          </div>
-        </div>
         )}
 
     </AppShell>
@@ -447,7 +458,7 @@ function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void 
     // `flex` rather than `inline-flex` below sm so the two halves share the
     // width evenly instead of each wrapping its label onto a second line,
     // which is what "Generate from a topic" did at 390px.
-    <div className="animate-fade-up mt-6 flex rounded-md border border-border bg-surface p-1 sm:inline-flex">
+    <div className="animate-fade-up mt-6 flex gap-1 overflow-x-auto [scrollbar-width:none] sm:inline-flex [&::-webkit-scrollbar]:hidden">
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -456,10 +467,10 @@ function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void 
           aria-pressed={mode === tab.id}
           className={clsx(
             // Three tabs share a phone's width, so a label may wrap there.
-            "flex flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2 text-center text-[12px] font-medium leading-tight transition-all duration-200 sm:flex-none sm:justify-start sm:whitespace-nowrap sm:px-4 sm:text-sm",
+            "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-200 sm:px-4 sm:text-sm",
             mode === tab.id
-              ? "bg-surface-raised text-white shadow-sm"
-              : "text-white/50 hover:text-white/80"
+              ? "bg-surface-hover text-white"
+              : "text-white/45 hover:text-white/80"
           )}
         >
           <tab.icon size={15} className="shrink-0" />

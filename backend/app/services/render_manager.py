@@ -448,6 +448,7 @@ async def _write_script(config: ProjectConfig, previous, timings: StageTimings):
             brief=script_engine.series_brief(config.series_genre, config.series_setting),
             structured=config.structured_story,
             art_style=art_styles.by_id(config.art_style).name,
+            plan=config.story_plan,
         )
     # What the whole render should keep out of frame, stamped onto
     # every scene the LLM just wrote. Per scene rather than read from

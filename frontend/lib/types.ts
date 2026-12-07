@@ -299,6 +299,8 @@ export interface ProjectConfig {
   puppet?: boolean;
   /** A free or "what if?" topic planned as a story first. */
   structured_story?: boolean;
+  /** The plan approved in the studio; the render writes its shots from it. */
+  story_plan?: StoryPlan | null;
   /** Stop once the cast is drawn, for the owner to approve it. */
   review_cast?: boolean;
   cast_approved?: boolean;
@@ -703,4 +705,29 @@ export interface CastVoice {
   name: string;
   kind: "woman" | "man" | "older_woman" | "older_man" | "girl" | "boy";
   preview_url?: string | null;
+}
+
+/** A planned story as POST /api/plan returns it (engines/story_plan.py). */
+export interface StoryPlanCharacter {
+  id: string;
+  name: string;
+  role: string;
+  gender: string;
+  age: number;
+  look: string;
+  traits: string[];
+  introduce: boolean;
+}
+
+export interface StoryPlan {
+  title: string;
+  story: { setup: string; conflict: string; rising: string; turn: string; resolution: string };
+  narrator: string;
+  pov?: string;
+  characters: StoryPlanCharacter[];
+  locations: { id: string; look: string }[];
+  style: string;
+  music_mood: string;
+  keep_out: string;
+  counter?: { label: string; start: number; end: number } | null;
 }
