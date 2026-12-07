@@ -215,14 +215,15 @@ _PUPPET_COST = {VideoLength.SHORT: 18, VideoLength.MEDIUM: 30, VideoLength.LONG:
 # checked and redrawn up to three times ($0.04-0.12), plus the sheets and
 # plates once (~$0.15) and an acted ElevenLabs narrator — ~$0.7-1.8 a
 # short video in stills, at 14. Animated (engines/animation) is real
-# animation: Seedance 2.0 Fast takes of several shots at 720p, ~$0.15 a
-# second of video by third-party price lists (Replicate's page shows none;
-# check the bill). A short is ~50 s: ~$7.5 + ~$0.5 for the plan, the
-# references and the voices — at 130, just above cost on the biggest
-# pack's sale price.
+# animation: Seedance 2.0 Fast takes of several shots at 720p, $0.15 a
+# second of video (Replicate's bill for the first live one: six takes,
+# 53 s, $7.95). A short is ~$8.4 with the plan, references and voices; at
+# 150 it is ~EUR 9.5 on the biggest pack's sale price, covering the card
+# fee. Medium ~70 s (~$11) at 220, long ~90 s (~$14) at 290. 130 was set
+# before the bill and sold a short below cost.
 _PLANNED_COST = {
     VisualMode.FAST_HYBRID: {VideoLength.SHORT: 14, VideoLength.MEDIUM: 22, VideoLength.LONG: 28},
-    VisualMode.AI_VIDEO: {VideoLength.SHORT: 130, VideoLength.MEDIUM: 190, VideoLength.LONG: 250},
+    VisualMode.AI_VIDEO: {VideoLength.SHORT: 150, VideoLength.MEDIUM: 220, VideoLength.LONG: 290},
 }
 
 _STORY_COST = {

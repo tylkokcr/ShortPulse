@@ -205,7 +205,7 @@ def test_a_planned_topic_is_priced_by_its_own_table_and_stock_is_not():
         ))
 
     assert price(VisualMode.FAST_HYBRID, True) == 14 > price(VisualMode.FAST_HYBRID, False)
-    assert price(VisualMode.AI_VIDEO, True) == 130
+    assert price(VisualMode.AI_VIDEO, True) == 150
     assert price(VisualMode.STOCK_MEDIA, True) == price(VisualMode.STOCK_MEDIA, False)
 
 
