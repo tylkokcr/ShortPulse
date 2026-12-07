@@ -286,7 +286,7 @@ function CreateVideo() {
         // `hidden sm:flex`, which put the button that spends credits on
         // the one screen size that never showed what it costs.
         mode === "generate" ? (
-          <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
+          <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-4 lg:px-8">
           <p className="flex items-center gap-1.5 text-xs text-white/40">
             {price !== undefined ? (
               <>

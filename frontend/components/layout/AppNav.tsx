@@ -56,13 +56,16 @@ export function CreditsPill() {
 }
 
 /** Top bar: logo, the three places as pills (desktop), balance, avatar. */
-export function TopBar() {
+export function TopBar({ wide = false }: { wide?: boolean }) {
   const t = useTranslations("nav");
   const here = useHere();
 
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 lg:px-8">
+      {/* The same width as the page under it, so the logo and the page's
+          left edge line up: a wider bar left the content looking off
+          centre. */}
+      <div className={clsx("mx-auto flex h-16 items-center gap-6 px-5 lg:px-8", wide ? "max-w-6xl" : "max-w-5xl")}>
         <Link href="/" className="transition-opacity hover:opacity-80">
           <Logo />
         </Link>

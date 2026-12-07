@@ -60,7 +60,7 @@ export function AppShell({
   void section;
   return (
     <div className="min-h-dvh pb-20 lg:pb-0">
-      <TopBar />
+      <TopBar wide={wide} />
       <div
         className={clsx(
           "aside:transition-[margin] aside:duration-300",
@@ -70,7 +70,7 @@ export function AppShell({
         )}
       >
         {actions && (
-          <div className="mx-auto flex w-full max-w-6xl justify-end px-5 pt-2 lg:px-8">{actions}</div>
+          <div className={clsx("mx-auto flex w-full justify-end px-5 pt-2 lg:px-8", wide ? "max-w-6xl" : "max-w-5xl")}>{actions}</div>
         )}
         <main>
           <div

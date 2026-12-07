@@ -18,11 +18,13 @@ import { Button } from "@/components/ui/Button";
  * showcase videos they live in public/showcase and are not in git (see
  * public/examples/README.md for getting them onto the server).
  */
+// Labelled by language: the clips' subjects (three countries and the
+// Moon) read as a list of languages with one odd item out.
 const VIDEOS = [
-  { code: "tr", label: "Türkiye", src: "/showcase/whatif-tr.mp4", poster: "/showcase/whatif-tr.jpg" },
-  { code: "en", label: "The Moon", src: "/showcase/whatif-en.mp4", poster: "/showcase/whatif-en.jpg" },
-  { code: "pl", label: "Polska", src: "/showcase/whatif-pl.mp4", poster: "/showcase/whatif-pl.jpg" },
-  { code: "de", label: "Deutschland", src: "/showcase/whatif-de.mp4", poster: "/showcase/whatif-de.jpg" },
+  { code: "tr", label: "Türkçe", src: "/showcase/whatif-tr.mp4", poster: "/showcase/whatif-tr.jpg" },
+  { code: "en", label: "English", src: "/showcase/whatif-en.mp4", poster: "/showcase/whatif-en.jpg" },
+  { code: "pl", label: "Polski", src: "/showcase/whatif-pl.mp4", poster: "/showcase/whatif-pl.jpg" },
+  { code: "de", label: "Deutsch", src: "/showcase/whatif-de.mp4", poster: "/showcase/whatif-de.jpg" },
 ] as const;
 
 const POINTS = [
