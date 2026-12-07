@@ -36,15 +36,16 @@ const FORMATS: { id: FormatChoice; icon: typeof BookOpen }[] = [
   { id: "what_if", icon: HelpCircle },
   { id: "story", icon: BookOpen },
 ];
-const WHAT_IF_SAMPLES = new Set(["tr", "en", "pl", "de"]);
+// One sample per studio language for each card, so nobody is shown a
+// format in a language they don't read.
+const SAMPLE_LOCALES = new Set(["tr", "en", "pl", "de"]);
 
 function SeriesHub() {
   const t = useTranslations("app.series");
   const locale = useLocale();
+  const lang = SAMPLE_LOCALES.has(locale) ? locale : "en";
   const sample = (id: FormatChoice) =>
-    id === "what_if"
-      ? `/showcase/whatif-${WHAT_IF_SAMPLES.has(locale) ? locale : "en"}`
-      : `/series/${id}`;
+    id === "what_if" ? `/showcase/whatif-${lang}` : `/series/${id}-${lang}`;
   const [series, setSeries] = useState<Series[] | null>(null);
 
   useEffect(() => {
