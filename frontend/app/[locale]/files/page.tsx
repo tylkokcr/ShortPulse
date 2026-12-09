@@ -92,7 +92,7 @@ function Files() {
     <AppShell section="files" wide>
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="text-[32px] font-bold leading-[1.05] sm:text-4xl">{t("title")}</h1>
           <p className="mt-2 max-w-xl text-sm text-white/50">{t("intro")}</p>
         </div>
         <Button variant="gradient" onClick={() => input.current?.click()} disabled={uploading !== null}>
@@ -120,7 +120,7 @@ function Files() {
               style={{ width: `${usedPct}%` }}
             />
           </div>
-          <p className="mt-1.5 font-mono text-[11px] text-white/40">
+          <p className="mt-1.5 tabular-nums text-[11px] text-white/40">
             {t("usage", { used: sizeOf(list.used_bytes), quota: sizeOf(list.quota_bytes) })}
           </p>
         </div>
@@ -133,7 +133,7 @@ function Files() {
         </p>
       )}
       {error && (
-        <p className="mt-5 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+        <p className="mt-5 rounded-2xl bg-red-500/10 px-3 py-2 text-xs text-red-400">
           {error}
         </p>
       )}
@@ -171,16 +171,16 @@ function Files() {
             {videos.length > 0 && (
               <section>
                 <h2 className="mb-3 text-sm font-medium text-white/70">
-                  {t("videos")} <span className="font-mono text-xs text-white/35">{videos.length}</span>
+                  {t("videos")} <span className="tabular-nums text-xs text-white/35">{videos.length}</span>
                 </h2>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
                   {videos.map((file) => (
                     <figure key={file.id} className="group flex flex-col gap-1.5">
-                      <MediaThumb file={file} className="aspect-[9/16] w-full rounded-md border border-border" />
+                      <MediaThumb file={file} className="aspect-[9/16] w-full rounded-2xl ring-1 ring-inset ring-white/[0.07]" />
                       <figcaption className="flex items-start gap-1.5">
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-xs">{file.name}</span>
-                          <span className="block font-mono text-[10px] text-white/35">
+                          <span className="block tabular-nums text-[10px] text-white/35">
                             {sizeOf(file.size_bytes)}
                             {file.width && file.height ? ` · ${file.width}×${file.height}` : ""}
                           </span>
@@ -199,17 +199,17 @@ function Files() {
             {songs.length > 0 && (
               <section>
                 <h2 className="mb-3 text-sm font-medium text-white/70">
-                  {t("songs")} <span className="font-mono text-xs text-white/35">{songs.length}</span>
+                  {t("songs")} <span className="tabular-nums text-xs text-white/35">{songs.length}</span>
                 </h2>
                 <div className="flex max-w-2xl flex-col gap-1.5">
                   {songs.map((file) => (
                     <div
                       key={file.id}
-                      className="flex items-center gap-3 rounded-md border border-border bg-surface px-3 py-2 text-xs"
+                      className="flex items-center gap-3 rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-3 py-2 text-xs"
                     >
                       <Music size={14} className="shrink-0 text-white/40" />
                       <span className="min-w-0 flex-1 truncate">{file.name}</span>
-                      <span className="shrink-0 font-mono text-[10px] text-white/35">
+                      <span className="shrink-0 tabular-nums text-[10px] text-white/35">
                         {clockOf(file.duration_s)} · {sizeOf(file.size_bytes)}
                       </span>
                       <DeleteButton

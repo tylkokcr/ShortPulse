@@ -99,7 +99,7 @@ export function StudioPreview() {
     <div className="flex flex-col items-center gap-3">
       <div
         className={clsx(
-          "relative w-full overflow-hidden rounded-md border border-border-strong bg-neutral-900 shadow-2xl shadow-black/50 transition-all duration-300",
+          "relative w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-white/[0.07] bg-neutral-900 shadow-2xl shadow-black/50 transition-all duration-300",
           ASPECT_CLASS[draft.aspectRatio],
           placement,
           "flex justify-center"
@@ -159,7 +159,7 @@ export function StudioPreview() {
         </p>
       </div>
 
-      <p className="text-center font-mono text-[10px] leading-relaxed text-white/30">
+      <p className="text-center tabular-nums text-[10px] leading-relaxed text-white/30">
         {t("note")}
       </p>
     </div>

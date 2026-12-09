@@ -1197,7 +1197,7 @@
         "regenerate": "Nie udało się. Nic nie zostało pobrane; spróbuj ponownie."
       },
       "beatEditNoScenes": "Ten montaż powstał z twoich klipów, więc nie ma wygenerowanych scen — użyj karty Edycja, żeby dodać na nim tekst.",
-      "backToLibrary": "Biblioteka",
+      "backToLibrary": "Moje filmy",
       "nextEpisode": {
         "title": "Odcinek {n} gotowy",
         "body": "{name} rusza dalej: ta sama postać, ta sama epidemia, historia toczy się dalej.",

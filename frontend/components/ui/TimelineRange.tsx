@@ -136,7 +136,7 @@ export function TimelineRange({
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <div
         ref={trackRef}
-        className="relative h-7 w-full rounded-md border border-border bg-black/40"
+        className="relative h-7 w-full rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/40"
         onPointerMove={onPointerMove}
         onPointerUp={endGrab}
         onPointerCancel={endGrab}
@@ -195,7 +195,7 @@ export function TimelineRange({
         />
       </div>
 
-      <div className="flex items-center gap-1 font-mono text-[10px] tabular-nums text-white/35">
+      <div className="flex items-center gap-1 tabular-nums text-[10px] tabular-nums text-white/35">
         {/* Clicking a timecode seeks, the same as clicking one in the
             breakdown above — so checking the placement is one click
             rather than a scrub. Plain text where there is nothing to

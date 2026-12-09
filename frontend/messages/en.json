@@ -1197,7 +1197,7 @@
         "regenerate": "That didn't work. Nothing was charged; try again."
       },
       "beatEditNoScenes": "This edit was cut from your clips, so it has no generated scenes — use the Edit tab to add text over it.",
-      "backToLibrary": "Library",
+      "backToLibrary": "My videos",
       "nextEpisode": {
         "title": "Episode {n} is ready",
         "body": "Pick up where {name} left off: the same character, the same outbreak, the story continues.",

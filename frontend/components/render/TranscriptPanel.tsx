@@ -136,7 +136,7 @@ export function TranscriptPanel({
                   )}
                   <span
                     className={clsx(
-                      "font-mono text-[10px] tabular-nums transition-colors",
+                      "tabular-nums text-[10px] tabular-nums transition-colors",
                       isActive ? "text-accent" : "text-white/30 group-hover:text-white/50"
                     )}
                   >
@@ -156,7 +156,7 @@ export function TranscriptPanel({
                     {scene.visual.prompt}
                   </span>
                 </span>
-                <span className="mt-0.5 shrink-0 font-mono text-[10px] text-white/25">
+                <span className="mt-0.5 shrink-0 tabular-nums text-[10px] text-white/25">
                   {scene.duration_s.toFixed(1)}s
                 </span>
               </button>
@@ -229,7 +229,7 @@ export function TranscriptPanel({
           transcript in the same type as the scenes above reads as
           something that got spoken. */}
       {script.call_to_action && !script.scenes.some((scene) => scene.is_outro) && (
-        <div className="mt-4 flex gap-3 rounded-lg border border-border bg-black/20 px-3 py-2.5">
+        <div className="mt-4 flex gap-3 rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/20 px-3 py-2.5">
           <Megaphone size={13} className="mt-0.5 shrink-0 text-white/30" />
           <div className="flex min-w-0 flex-col gap-1">
             <p className="text-sm leading-relaxed text-white/60">{script.call_to_action}</p>

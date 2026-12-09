@@ -109,7 +109,7 @@ export function ProjectCard({
         // the pointer was on — the card that moves is the one you are
         // pointing at, which is the whole job. Two pixels and three
         // percent: enough to register, not enough to look like a toy.
-        className="relative block aspect-[9/16] overflow-hidden rounded-md border border-border bg-surface transition-all duration-300 hover:border-border-strong hover:shadow-xl hover:shadow-black/40 motion-safe:hover:-translate-y-0.5"
+        className="relative block aspect-[9/16] overflow-hidden rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] transition-all duration-300 hover:border-border-strong hover:shadow-xl hover:shadow-black/40 motion-safe:hover:-translate-y-0.5"
       >
         {poster ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -204,7 +204,7 @@ export function ProjectCard({
               language moves to the title attribute: the thumbnail is
               already covered in it. */}
           <p
-            className="mt-0.5 font-mono text-[10px] text-white/35"
+            className="mt-0.5 tabular-nums text-[10px] text-white/35"
             title={project.config.language.toUpperCase()}
           >
             {[

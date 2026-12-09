@@ -72,7 +72,7 @@ export function TikTokComposer({
 
   if (loadError !== null) {
     return (
-      <div className="flex flex-col gap-2 rounded-lg border border-border bg-black/20 p-3">
+      <div className="flex flex-col gap-2 rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/20 p-3">
         <p className="text-xs text-red-400">{t("loadFailed", { reason: loadError })}</p>
         <Button size="sm" variant="secondary" disabled={busy} onClick={onDraft}>
           {t("draft")}
@@ -123,7 +123,7 @@ export function TikTokComposer({
   );
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-black/20 p-3">
+    <div className="flex flex-col gap-3 rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/20 p-3">
       <div className="flex items-center gap-2.5">
         {creator.avatar_url ? (
           // Served by TikTok for this account; small, and not worth the
@@ -155,7 +155,7 @@ export function TikTokComposer({
         <select
           value={privacy}
           onChange={(e) => setPrivacy(e.target.value as TikTokPrivacy | "")}
-          className="rounded-lg border border-border bg-black/30 px-2.5 py-2 text-sm text-white focus:border-accent focus:outline-none"
+          className="rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/30 px-2.5 py-2 text-sm text-white focus:border-accent focus:outline-none"
         >
           <option value="" disabled>
             {t("privacyPlaceholder")}

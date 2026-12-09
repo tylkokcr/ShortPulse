@@ -171,12 +171,18 @@ function Project({ id }: { id: string }) {
           </Link>
           <Link
             href="/"
-            className="flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs text-white/50 transition-colors hover:border-border-strong hover:text-white"
+            className="flex items-center gap-1.5 rounded-full bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white/60 transition-colors hover:bg-white/[0.09] hover:text-white"
           >
             <Plus size={13} />
             {t("newVideo")}
           </Link>
         </div>
+
+        {project && (
+          <h1 className="animate-fade-up -mt-2 line-clamp-2 text-2xl font-bold leading-tight sm:text-3xl">
+            {project.config.topic}
+          </h1>
+        )}
 
         {/* An extraction has no video of its own — it has children. The
             whole page below assumes a player and a scene list, neither of
@@ -202,7 +208,7 @@ function Project({ id }: { id: string }) {
                 }}
               />
             )}
-            <div className="inline-flex w-fit rounded-md border border-border bg-surface p-1">
+            <div className="flex w-fit gap-1">
               {([
                 { id: "scenes", label: t("tabScenes"), icon: ListTree },
                 { id: "edit", label: t("tabEdit"), icon: Pencil },
@@ -213,10 +219,10 @@ function Project({ id }: { id: string }) {
                   onClick={() => setTab(entry.id)}
                   aria-pressed={tab === entry.id}
                   className={clsx(
-                    "flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all duration-200",
+                    "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200",
                     tab === entry.id
-                      ? "bg-surface-raised text-white shadow-sm"
-                      : "text-white/50 hover:text-white/80"
+                      ? "bg-surface-hover text-white"
+                      : "text-white/45 hover:text-white/80"
                   )}
                 >
                   <entry.icon size={14} />
@@ -240,7 +246,7 @@ function Project({ id }: { id: string }) {
                 ) : (
                   <>
                     {regenerateError && (
-                      <p className="mb-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
+                      <p className="mb-3 rounded-2xl bg-red-500/10 px-3 py-2 text-xs text-red-200">
                         {regenerateError}
                       </p>
                     )}
@@ -280,7 +286,9 @@ function Project({ id }: { id: string }) {
               video it was being checked against off the top of the page.
               Taller than the window (the publish panel under the player),
               it scrolls on its own. */}
-          <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pb-2 [scrollbar-width:thin]">
+          {/* First on a phone: the video is what somebody opened this page
+              to see, and it sat under the whole scene list. */}
+          <div className="order-first flex flex-col gap-4 lg:sticky lg:top-24 lg:order-none lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pb-2 [scrollbar-width:thin]">
             <RenderPreview
               projectId={id}
               videoRef={videoRef}
@@ -359,9 +367,9 @@ function ClipList({ project }: { project: Project }) {
             <Link
               key={id}
               href={`/project/${id}`}
-              className="group flex items-center gap-3 rounded-lg border border-border px-4 py-3 transition-colors hover:border-accent/50 hover:bg-surface-hover"
+              className="group flex items-center gap-3 rounded-2xl ring-1 ring-inset ring-white/[0.07] px-4 py-3 transition-colors hover:border-accent/50 hover:bg-surface-hover"
             >
-              <span className="font-mono text-[11px] text-white/25">{index + 1}</span>
+              <span className="tabular-nums text-[11px] text-white/25">{index + 1}</span>
               <span className="min-w-0 flex-1 truncate text-sm text-white/70 group-hover:text-white">
                 {clip?.config.topic ?? t("clipFallback", { n: index + 1 })}
               </span>

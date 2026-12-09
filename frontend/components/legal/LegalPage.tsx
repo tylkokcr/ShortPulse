@@ -32,7 +32,7 @@ export function LegalPage({
           Back
         </Link>
 
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="mt-6 text-[32px] font-bold leading-[1.05] sm:text-4xl">{title}</h1>
         <p className="label mt-2">Last updated {updated}</p>
 
         <div className="mt-4 rounded-md border border-accent/30 bg-accent/[0.06] p-3 text-xs leading-relaxed text-white/60">

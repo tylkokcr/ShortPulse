@@ -281,11 +281,11 @@ export function BeatEditPanel() {
               {pickedClips.map((file) => (
                 <li
                   key={file.id}
-                  className="flex items-center gap-2.5 rounded-md border border-border bg-surface px-3 py-2 text-xs"
+                  className="flex items-center gap-2.5 rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-3 py-2 text-xs"
                 >
                   <FolderOpen size={13} className="shrink-0 text-accent/70" />
                   <span className="min-w-0 flex-1 truncate">{file.name}</span>
-                  <span className="shrink-0 font-mono text-[10px] text-white/35">{clockOf(file.duration_s)}</span>
+                  <span className="shrink-0 tabular-nums text-[10px] text-white/35">{clockOf(file.duration_s)}</span>
                   <button
                     type="button"
                     aria-label={t("remove")}
@@ -299,11 +299,11 @@ export function BeatEditPanel() {
               {clips.map((clip, i) => (
                 <li
                   key={`${clip.name}-${i}`}
-                  className="flex items-center gap-2.5 rounded-md border border-border bg-surface px-3 py-2 text-xs"
+                  className="flex items-center gap-2.5 rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-3 py-2 text-xs"
                 >
                   <Film size={13} className="shrink-0 text-white/40" />
                   <span className="min-w-0 flex-1 truncate">{clip.name}</span>
-                  <span className="shrink-0 font-mono text-[10px] text-white/35">
+                  <span className="shrink-0 tabular-nums text-[10px] text-white/35">
                     {(clip.size / (1024 * 1024)).toFixed(1)}MB
                   </span>
                   <button
@@ -336,7 +336,7 @@ export function BeatEditPanel() {
         {/* The music. */}
         <div>
           <span className="mb-1.5 block text-sm font-medium text-white/70">{t("music")}</span>
-          <div className="mb-3 inline-flex rounded-md border border-border bg-surface p-0.5">
+          <div className="mb-3 inline-flex rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] p-0.5">
             {(["library", "own"] as const).map((source) => (
               <button
                 key={source}
@@ -380,7 +380,7 @@ export function BeatEditPanel() {
                       {track.name}
                     </button>
                     {track.category && (
-                      <span className="shrink-0 font-mono text-[10px] text-white/30">{track.category}</span>
+                      <span className="shrink-0 tabular-nums text-[10px] text-white/30">{track.category}</span>
                     )}
                   </div>
                 );
@@ -402,7 +402,7 @@ export function BeatEditPanel() {
                 <button
                   type="button"
                   onClick={() => setPicking("audio")}
-                  className="flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-border px-3 py-3 text-xs text-white/60 hover:border-border-strong hover:text-white"
+                  className="flex shrink-0 items-center justify-center gap-1.5 rounded-2xl ring-1 ring-inset ring-white/[0.07] px-3 py-3 text-xs text-white/60 hover:border-border-strong hover:text-white"
                 >
                   <FolderOpen size={13} />
                   {tf("fromFiles")}
@@ -528,7 +528,7 @@ export function BeatEditPanel() {
             maxLength={60}
             onChange={(e) => setOverlayTitle(e.target.value)}
             placeholder={t("overlayTitlePlaceholder")}
-            className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm placeholder:text-white/25 focus:border-accent focus:outline-none"
+            className="w-full rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-3 py-2 text-sm placeholder:text-white/25 focus:border-accent focus:outline-none"
           />
           <p className="mt-1.5 text-xs text-white/40">{t("overlayTitleHint")}</p>
         </div>
@@ -551,7 +551,7 @@ export function BeatEditPanel() {
         )}
 
         {error && (
-          <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+          <p className="rounded-2xl bg-red-500/10 px-3 py-2 text-xs text-red-400">
             {error}
           </p>
         )}
@@ -600,7 +600,7 @@ export function BeatEditPanel() {
         <ol className="flex flex-col gap-2.5 text-xs leading-relaxed text-white/50">
           {(["beat", "moments", "drop", "effects"] as const).map((step, i) => (
             <li key={step} className="flex gap-2.5">
-              <span className="mt-px font-mono text-[10px] text-accent">0{i + 1}</span>
+              <span className="mt-px tabular-nums text-[10px] text-accent">0{i + 1}</span>
               <span>{t(`how.${step}`)}</span>
             </li>
           ))}

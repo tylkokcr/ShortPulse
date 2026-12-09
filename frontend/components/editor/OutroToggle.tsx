@@ -29,7 +29,7 @@ export function OutroToggle() {
           value={draft.outroText}
           onChange={(e) => setDraft({ outroText: e.target.value })}
           placeholder={t("placeholder")}
-          className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none transition-colors focus:border-accent animate-fade-in"
+          className="w-full rounded-2xl bg-surface-raised ring-1 ring-inset ring-white/[0.05] px-3 py-2.5 text-sm outline-none transition-colors focus:border-accent animate-fade-in"
         />
       )}
     </div>

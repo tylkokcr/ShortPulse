@@ -41,7 +41,7 @@ export function FieldDisclosure({
         type="button"
         onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
-        className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2.5 text-left transition-colors duration-200 hover:border-border-strong hover:bg-surface-hover"
+        className="flex items-center gap-3 rounded-2xl bg-surface-raised ring-1 ring-inset ring-white/[0.05] px-3 py-2.5 text-left transition-colors duration-200 hover:border-border-strong hover:bg-surface-hover"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-medium text-white/70">{label}</span>

@@ -123,7 +123,7 @@ export function TrendsPanel({ mode }: { mode: "generate" | "edit" }) {
   );
 
   return (
-    <section className="surface-accent rounded-lg border border-border bg-surface/60">
+    <section className="surface-accent rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05]/60">
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <button
           type="button"
@@ -146,7 +146,7 @@ export function TrendsPanel({ mode }: { mode: "generate" | "edit" }) {
               setRegion(e.target.value);
               remember(REGION_KEY, e.target.value);
             }}
-            className="rounded-md border border-border bg-black/30 px-2 py-1 text-xs text-white/80"
+            className="rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/30 px-2 py-1 text-xs text-white/80"
           >
             {regions.map((code) => (
               <option key={code} value={code}>
@@ -173,7 +173,7 @@ export function TrendsPanel({ mode }: { mode: "generate" | "edit" }) {
                 {shown.map((trend) => {
                   const status = STATUS_STYLE[trend.status] ?? STATUS_STYLE.rising;
                   return (
-                    <article key={trend.name} className="flex flex-col gap-2 rounded-md border border-border bg-black/20 p-3">
+                    <article key={trend.name} className="flex flex-col gap-2 rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/20 p-3">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className={clsx("flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium", status.cls)}>
                           <status.icon size={10} />
@@ -221,7 +221,7 @@ export function TrendsPanel({ mode }: { mode: "generate" | "edit" }) {
                   <ol className="grid grid-cols-1 gap-x-4 gap-y-1 text-xs text-white/60 sm:grid-cols-2">
                     {report.songs.slice(0, 10).map((song, i) => (
                       <li key={`${song.title}-${i}`} className="truncate">
-                        <span className="mr-1.5 font-mono text-white/30">{i + 1}</span>
+                        <span className="mr-1.5 tabular-nums text-white/30">{i + 1}</span>
                         {song.url ? (
                           <a href={song.url} target="_blank" rel="noreferrer" className="hover:text-white">
                             {song.title} — {song.artist}

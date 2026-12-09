@@ -124,7 +124,7 @@ export function MusicWindow({
     <div className="flex flex-col gap-2">
       <div
         ref={track}
-        className="relative h-14 select-none overflow-hidden rounded-md border border-border bg-black/40 touch-none"
+        className="relative h-14 select-none overflow-hidden rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/40 touch-none"
       >
         {/* The song. */}
         <div className="absolute inset-0 flex items-center gap-px px-1">
@@ -171,15 +171,15 @@ export function MusicWindow({
           type="button"
           onClick={toggle}
           disabled={!audioSrc}
-          className="flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-white/70 hover:border-border-strong hover:text-white disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-2xl ring-1 ring-inset ring-white/[0.07] px-2.5 py-1 text-white/70 hover:border-border-strong hover:text-white disabled:opacity-40"
         >
           {playing ? <Pause size={12} /> : <Play size={12} />}
           {t(playing ? "stop" : "play")}
         </button>
-        <span className="font-mono text-[11px] text-white/50">
+        <span className="tabular-nums text-[11px] text-white/50">
           {clock(start)} – {clock(start + span)}
         </span>
-        <span className="font-mono text-[10px] text-white/30">{Math.round(analysis.tempo_bpm)} BPM</span>
+        <span className="tabular-nums text-[10px] text-white/30">{Math.round(analysis.tempo_bpm)} BPM</span>
         {moved && (
           <button
             type="button"

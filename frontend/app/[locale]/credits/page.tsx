@@ -128,7 +128,7 @@ function Credits() {
   return (
     <AppShell section="credits">
         <div className="animate-fade-up">
-          <h1 className="text-3xl font-semibold tracking-tight">
+          <h1 className="text-[32px] font-bold leading-[1.05] sm:text-4xl">
             {t("balance", { count: credits?.balance ?? 0 })}
           </h1>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/50">
@@ -153,7 +153,7 @@ function Credits() {
         )}
 
         {error && (
-          <p className="mt-6 flex items-start gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          <p className="mt-6 flex items-start gap-2 rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-400">
             <TriangleAlert size={14} className="mt-0.5 shrink-0" />
             {error}
           </p>
@@ -164,7 +164,7 @@ function Credits() {
             take one. */}
         {sold && (
           <>
-          <label className="mt-8 flex cursor-pointer items-start gap-3 rounded-md border border-border bg-surface p-4 text-xs leading-relaxed text-white/60">
+          <label className="mt-8 flex cursor-pointer items-start gap-3 rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] p-4 text-xs leading-relaxed text-white/60">
             <input
               type="checkbox"
               checked={acknowledged}
@@ -192,7 +192,7 @@ function Credits() {
                 )}
               >
                 <div className="flex items-start justify-between">
-                  <span className="font-mono text-3xl font-semibold">
+                  <span className="tabular-nums text-3xl font-semibold">
                     {formatPrice(pack.price_cents, credits?.currency, locale)}
                   </span>
                   {pack.popular && <Badge tone="accent">{t("popular")}</Badge>}

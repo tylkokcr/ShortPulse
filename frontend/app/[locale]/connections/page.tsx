@@ -123,13 +123,13 @@ function Connections() {
   return (
     <AppShell section="connections">
         <span className="text-xs text-accent font-medium">{t("eyebrow")}</span>
-        <h1 className="mt-1.5 text-3xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="mt-1.5 text-[32px] font-bold leading-[1.05] sm:text-4xl">{t("title")}</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/50">
           {t("intro")}
         </p>
 
         {notice && (
-          <div className="mt-6 rounded-md border border-border-strong bg-surface px-4 py-3 text-sm text-white/70">
+          <div className="mt-6 rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-4 py-3 text-sm text-white/70">
             {notice}
           </div>
         )}
@@ -192,7 +192,7 @@ function Connections() {
                     </span>
                     <span className="block text-xs text-white/35">{t("comingSoonHint")}</span>
                   </span>
-                  <span className="flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs text-white/45">
+                  <span className="flex shrink-0 items-center gap-1.5 rounded-2xl ring-1 ring-inset ring-white/[0.07] px-2.5 py-1 text-xs text-white/45">
                     <Hammer size={12} />
                     {t("comingSoon")}
                   </span>

@@ -131,7 +131,7 @@ export default function ResetPasswordPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="New password — 8 characters or more"
-                  className="rounded-lg border border-border bg-black/30 px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-accent focus:outline-none"
+                  className="rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/30 px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-accent focus:outline-none"
                 />
                 <label className="sr-only" htmlFor="confirm-password">
                   Repeat password
@@ -145,7 +145,7 @@ export default function ResetPasswordPage() {
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   placeholder="Repeat it"
-                  className="rounded-lg border border-border bg-black/30 px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-accent focus:outline-none"
+                  className="rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/30 px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-accent focus:outline-none"
                 />
 
                 {error && <p className="text-sm text-red-400">{error}</p>}

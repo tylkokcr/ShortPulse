@@ -73,7 +73,7 @@ export function LinkImport({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-border bg-black/20 p-3">
+    <div className="flex flex-col gap-2 rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/20 p-3">
       <label htmlFor="video-link" className="flex items-center gap-1.5 text-xs font-medium text-white/60">
         <Link2 size={13} />
         {t("label")}
@@ -87,13 +87,13 @@ export function LinkImport({
           onChange={(e) => setUrl(e.target.value)}
           placeholder={t("placeholder")}
           disabled={busy || disabled}
-          className="min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm placeholder:text-white/25 focus:border-accent focus:outline-none disabled:opacity-50"
+          className="min-w-0 flex-1 rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-3 py-2 text-sm placeholder:text-white/25 focus:border-accent focus:outline-none disabled:opacity-50"
         />
         <button
           type="button"
           onClick={start}
           disabled={!url.trim() || !rights || busy || disabled}
-          className="flex shrink-0 items-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs text-white/75 hover:border-border-strong hover:text-white disabled:opacity-40"
+          className="flex shrink-0 items-center gap-1.5 rounded-2xl ring-1 ring-inset ring-white/[0.07] px-3 py-2 text-xs text-white/75 hover:border-border-strong hover:text-white disabled:opacity-40"
         >
           {busy && <Loader2 size={13} className="animate-spin" />}
           {t(busy ? "fetching" : "fetch")}

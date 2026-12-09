@@ -42,7 +42,7 @@ export function NegativePrompt() {
         onChange={(e) => setDraft({ negativePrompt: e.target.value })}
         maxLength={400}
         placeholder="hands, crowd, text"
-        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none transition-colors focus:border-border-strong"
+        className="w-full rounded-2xl bg-surface-raised ring-1 ring-inset ring-white/[0.05] px-3 py-2 text-sm outline-none transition-colors focus:border-border-strong"
       />
 
       <div className="flex flex-wrap items-center gap-1.5">
@@ -66,8 +66,8 @@ export function NegativePrompt() {
               }
               className={
                 on
-                  ? "rounded-md border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[10px] text-accent"
-                  : "rounded-md border border-border px-2 py-0.5 font-mono text-[10px] text-white/40 transition-colors hover:border-border-strong hover:text-white/70"
+                  ? "rounded-md border border-accent/40 bg-accent/10 px-2 py-0.5 tabular-nums text-[10px] text-accent"
+                  : "rounded-2xl ring-1 ring-inset ring-white/[0.07] px-2 py-0.5 tabular-nums text-[10px] text-white/40 transition-colors hover:border-border-strong hover:text-white/70"
               }
             >
               {term}

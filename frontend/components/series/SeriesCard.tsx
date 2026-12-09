@@ -33,7 +33,7 @@ export function SeriesCard({ series }: { series: Series }) {
 
   return (
     <Link href={`/series/${series.id}`} className="group flex flex-col gap-2">
-      <div className="relative aspect-[9/16] overflow-hidden rounded-lg border border-border bg-surface transition-colors group-hover:border-border-strong">
+      <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] transition-colors group-hover:border-border-strong">
         {media?.poster_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={media.poster_url} alt="" className="h-full w-full object-cover" />

@@ -367,13 +367,13 @@ export function EditPanel({
         <div className="flex items-center gap-2">
           <span className="h-3 w-px bg-accent" />
           <h3 className="text-sm font-semibold text-white/80">{t("captions")}</h3>
-          <span className="ml-auto font-mono text-[10px] text-white/30">
+          <span className="ml-auto tabular-nums text-[10px] text-white/30">
             {t("lineCount", { count: lines.length })}
           </span>
           <button
             type="button"
             onClick={() => setLines((current) => [...current, blankLine(current, t("newLine"))])}
-            className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] text-white/60 transition-colors hover:border-accent/50 hover:text-white"
+            className="flex items-center gap-1 rounded-2xl ring-1 ring-inset ring-white/[0.07] px-2 py-1 text-[11px] text-white/60 transition-colors hover:border-accent/50 hover:text-white"
           >
             <Plus size={11} />
             {t("addLine")}
@@ -396,7 +396,7 @@ export function EditPanel({
               <button
                 type="button"
                 onClick={() => onSeek?.(line.startMs / 1000)}
-                className="shrink-0 font-mono text-[10px] text-white/30 transition-colors hover:text-accent"
+                className="shrink-0 tabular-nums text-[10px] text-white/30 transition-colors hover:text-accent"
               >
                 {timecode(line.startMs)}
               </button>
@@ -483,7 +483,7 @@ export function EditPanel({
             </span>
             <label
               className={clsx(
-                "shrink-0 cursor-pointer rounded-md border border-border px-2 py-1 text-white/50",
+                "shrink-0 cursor-pointer rounded-2xl ring-1 ring-inset ring-white/[0.07] px-2 py-1 text-white/50",
                 "transition-colors hover:border-accent/50 hover:text-white",
                 uploadingClip && "pointer-events-none opacity-60"
               )}
@@ -519,7 +519,7 @@ export function EditPanel({
                 },
               ])
             }
-            className="ml-auto flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] text-white/60 transition-colors hover:border-accent/50 hover:text-white"
+            className="ml-auto flex items-center gap-1 rounded-2xl ring-1 ring-inset ring-white/[0.07] px-2 py-1 text-[11px] text-white/60 transition-colors hover:border-accent/50 hover:text-white"
           >
             <Plus size={11} />
             {t("addText")}
@@ -533,7 +533,7 @@ export function EditPanel({
         ) : (
           <div className="flex flex-col gap-2.5">
             {overlays.map((overlay, i) => (
-              <div key={i} className="flex flex-col gap-1.5 rounded-lg border border-border p-2.5">
+              <div key={i} className="flex flex-col gap-1.5 rounded-2xl ring-1 ring-inset ring-white/[0.07] p-2.5">
                 <div className="flex items-center gap-2">
                   <input
                     value={overlay.text}
@@ -543,7 +543,7 @@ export function EditPanel({
                         c.map((o, j) => (j === i ? { ...o, text: e.target.value } : o))
                       )
                     }
-                    className="min-w-0 flex-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs"
+                    className="min-w-0 flex-1 rounded-2xl bg-surface-raised ring-1 ring-inset ring-white/[0.05] px-2.5 py-1.5 text-xs"
                   />
                   <button
                     type="button"
@@ -584,7 +584,7 @@ export function EditPanel({
       </Card>
 
       {error && (
-        <p className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-xs text-red-400">
+        <p className="flex items-start gap-2 rounded-2xl bg-red-500/10 px-3 py-2.5 text-xs text-red-400">
           <TriangleAlert size={13} className="mt-0.5 shrink-0" />
           {error}
         </p>

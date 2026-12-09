@@ -370,7 +370,7 @@ export function UploadPanel({
               if (event.target.value === dubLanguage) setDubLanguage("");
               if (event.target.value === captionLanguage) setCaptionLanguage("");
             }}
-            className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-white outline-none transition-colors hover:border-border-strong focus:border-accent"
+            className="w-full rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-3 py-2 text-sm text-white outline-none transition-colors hover:border-border-strong focus:border-accent"
           >
             <option value="auto">{t("spokenAuto")}</option>
             {LANGUAGE_OPTIONS.map((option) => (
@@ -429,7 +429,7 @@ export function UploadPanel({
               maxLength={300}
               onChange={(event) => setFocus(event.target.value)}
               placeholder={t("focusPlaceholder")}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none transition-colors focus:border-accent"
+              className="w-full rounded-2xl bg-surface-raised ring-1 ring-inset ring-white/[0.05] px-3 py-2.5 text-sm outline-none transition-colors focus:border-accent"
             />
             <p className="mt-1.5 text-xs text-white/40">{t("focusHint")}</p>
           </div>
@@ -510,7 +510,7 @@ export function UploadPanel({
               <FileVideo size={28} className="text-accent" />
               <div>
                 <p className="text-sm font-medium">{picked?.name ?? file?.name}</p>
-                <p className="mt-0.5 font-mono text-xs text-white/40">
+                <p className="mt-0.5 tabular-nums text-xs text-white/40">
                   {formatSize(picked?.size_bytes ?? file?.size ?? 0)}
                 </p>
               </div>
@@ -602,7 +602,7 @@ export function UploadPanel({
               setDubLanguage(event.target.value);
               if (event.target.value) setCaptionLanguage("");
             }}
-            className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-white outline-none transition-colors hover:border-border-strong focus:border-accent"
+            className="w-full rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-3 py-2 text-sm text-white outline-none transition-colors hover:border-border-strong focus:border-accent"
           >
             <option value="">{t("dubNone")}</option>
             {LANGUAGE_OPTIONS.filter((option) => option.code !== spokenLanguage).map(
@@ -637,7 +637,7 @@ export function UploadPanel({
             value={dubLanguage ? "" : captionLanguage}
             disabled={Boolean(dubLanguage)}
             onChange={(event) => setCaptionLanguage(event.target.value)}
-            className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-white outline-none transition-colors hover:border-border-strong focus:border-accent"
+            className="w-full rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-3 py-2 text-sm text-white outline-none transition-colors hover:border-border-strong focus:border-accent"
           >
             <option value="">{t("captionLanguageSame")}</option>
             {LANGUAGE_OPTIONS.filter((option) => option.code !== spokenLanguage).map(
@@ -691,7 +691,7 @@ export function UploadPanel({
       </SettingsDrawer>
 
       {error && (
-        <p className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <p className="flex items-start gap-2 rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-400">
           <TriangleAlert size={14} className="mt-0.5 shrink-0" />
           {error}
         </p>
@@ -701,7 +701,7 @@ export function UploadPanel({
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-xs text-white/50">
             <span>{progress < 1 ? t("uploading") : t("processing")}</span>
-            <span className="font-mono">{Math.round(progress * 100)}%</span>
+            <span className="tabular-nums">{Math.round(progress * 100)}%</span>
           </div>
           <div className="h-1 overflow-hidden bg-border">
             <div

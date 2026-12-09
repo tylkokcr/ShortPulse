@@ -60,7 +60,7 @@ function kindOf(project: Project): Exclude<Kind, "all"> {
   return "ai";
 }
 
-const GRID = "mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5";
+const GRID = "mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5";
 
 function Library() {
   const t = useTranslations("app.library");
@@ -111,7 +111,7 @@ function Library() {
     <AppShell section="library" wide>
         <div className="animate-fade-up flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
+            <h1 className="text-[32px] font-bold leading-[1.05] sm:text-4xl">{t("title")}</h1>
             <p className="mt-2 text-sm text-white/50">
               {projects === null
                 ? t("loading")
@@ -147,21 +147,23 @@ function Library() {
                 aria-selected={kind === option}
                 onClick={() => choose(option)}
                 className={clsx(
-                  "flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors",
+                  "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors",
                   kind === option
-                    ? "border-accent/60 bg-accent/[0.08] text-white"
-                    : "border-border text-white/50 hover:border-border-strong hover:text-white/80"
+                    ? "bg-white text-black"
+                    : "bg-white/[0.05] text-white/55 hover:text-white"
                 )}
               >
                 {t(`shelves.${option}`)}
-                <span className="font-mono text-[10px] text-white/35">{counts[option]}</span>
+                <span className={clsx("tabular-nums", kind === option ? "text-black/45" : "text-white/35")}>
+                  {counts[option]}
+                </span>
               </button>
             ))}
           </div>
         )}
 
         {error && (
-          <p className="mt-8 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          <p className="mt-8 rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-400">
             {error}
           </p>
         )}

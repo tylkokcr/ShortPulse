@@ -49,7 +49,7 @@ export function MediaThumb({ file, className }: { file: MediaFile; className?: s
         </div>
       )}
       {file.duration_s !== null && (
-        <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 font-mono text-[9px] text-white/80">
+        <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 tabular-nums text-[9px] text-white/80">
           {clockOf(file.duration_s)}
         </span>
       )}
@@ -171,7 +171,7 @@ function PickerBody({ kind, multiple = false, exclude = [], onClose, onPick }: P
                     )}
                     <span className="min-w-0 truncate text-[11px] text-white/70">{file.name}</span>
                     {kind === "audio" && (
-                      <span className="ml-auto shrink-0 font-mono text-[10px] text-white/35">{clockOf(file.duration_s)}</span>
+                      <span className="ml-auto shrink-0 tabular-nums text-[10px] text-white/35">{clockOf(file.duration_s)}</span>
                     )}
                     {on && kind === "video" && (
                       <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-black">

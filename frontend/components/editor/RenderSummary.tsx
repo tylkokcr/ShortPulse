@@ -128,7 +128,7 @@ export function RenderSummary() {
       )}
 
       {shortfall && (
-        <p className="relative flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-300">
+        <p className="relative flex items-start gap-2 rounded-2xl bg-red-500/10 p-2.5 text-xs text-red-300">
           <TriangleAlert size={13} className="mt-0.5 shrink-0" />
           <span>
             {t.rich("shortfall", {
@@ -167,7 +167,7 @@ function Row({
         <Icon size={14} className="text-white/30" />
         {label}
       </dt>
-      <dd className="font-mono text-xs text-white/80">{children}</dd>
+      <dd className="tabular-nums text-xs text-white/80">{children}</dd>
     </div>
   );
 }

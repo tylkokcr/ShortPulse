@@ -1197,7 +1197,7 @@
         "regenerate": "Bu işe yaramadı. Hiçbir ücret alınmadı; tekrar dene."
       },
       "beatEditNoScenes": "Bu edit senin kliplerinden kesildi, bu yüzden üretilmiş sahnesi yok — üstüne yazı eklemek için Edit sekmesini kullan.",
-      "backToLibrary": "Kütüphane",
+      "backToLibrary": "Videolarım",
       "nextEpisode": {
         "title": "{n}. bölüm hazır",
         "body": "{name} kaldığı yerden devam etsin: aynı karakter, aynı salgın, hikâye kaldığı yerden sürer.",

@@ -1197,7 +1197,7 @@
         "regenerate": "Das hat nicht geklappt. Es wurde nichts berechnet; versuch es erneut."
       },
       "beatEditNoScenes": "Dieser Edit wurde aus deinen Clips geschnitten und hat daher keine generierten Szenen — nutze den Tab Bearbeiten, um Text darüberzulegen.",
-      "backToLibrary": "Bibliothek",
+      "backToLibrary": "Meine Videos",
       "nextEpisode": {
         "title": "Folge {n} ist fertig",
         "body": "Weiter, wo {name} aufgehört hat: dieselbe Figur, derselbe Ausbruch, die Geschichte geht weiter.",

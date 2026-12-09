@@ -55,7 +55,7 @@ export function SceneFeedback({
         type="button"
         onClick={() => setOpen(true)}
         className={clsx(
-          "flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[10px] transition-colors",
+          "flex items-center gap-1.5 rounded-md border px-2 py-1 tabular-nums text-[10px] transition-colors",
           flagged
             ? "border-amber-500/40 bg-amber-500/10 text-amber-300/80"
             : "border-border text-white/40 hover:border-border-strong hover:text-white/70"
@@ -68,7 +68,7 @@ export function SceneFeedback({
   }
 
   return (
-    <div className="flex w-full flex-col gap-2 rounded-lg border border-border bg-background p-3">
+    <div className="flex w-full flex-col gap-2 rounded-2xl bg-surface-raised ring-1 ring-inset ring-white/[0.05] p-3">
       <span className="text-xs text-white/30 font-medium">
         {t("sceneAsk")}
       </span>
@@ -97,7 +97,7 @@ export function SceneFeedback({
         rows={2}
         maxLength={1000}
         placeholder={t("notePlaceholder")}
-        className="resize-none rounded-md border border-border bg-surface px-2 py-1.5 text-xs leading-relaxed outline-none focus:border-border-strong"
+        className="resize-none rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-2 py-1.5 text-xs leading-relaxed outline-none focus:border-border-strong"
       />
 
       <div className="flex items-center gap-2">
@@ -113,7 +113,7 @@ export function SceneFeedback({
               setSaving(false);
             }
           }}
-          className="flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs text-white/80 transition-colors hover:border-border-strong disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-2xl ring-1 ring-inset ring-white/[0.07] px-2.5 py-1.5 text-xs text-white/80 transition-colors hover:border-border-strong disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Check size={12} />
           {saving ? t("saving") : t("send")}

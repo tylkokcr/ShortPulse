@@ -169,7 +169,7 @@ function MemberCard({
   }
 
   return (
-    <div className="flex gap-3 rounded-lg border border-border p-3">
+    <div className="flex gap-3 rounded-2xl ring-1 ring-inset ring-white/[0.07] p-3">
       <div className="relative aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-md bg-white/[0.03]">
         {!seen ? (
           <div className="flex h-full items-center justify-center p-2 text-center text-[10px] leading-snug text-white/40">
@@ -206,7 +206,7 @@ function MemberCard({
               value={member.voice_id ?? ""}
               disabled={busy !== null}
               onChange={(e) => save({ voice_id: e.target.value }, "voice")}
-              className="min-w-0 flex-1 rounded-md border border-border bg-surface px-2 py-1 text-xs"
+              className="min-w-0 flex-1 rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-2 py-1 text-xs"
             >
               {!current && <option value={member.voice_id ?? ""}>{t("voiceCurrent")}</option>}
               {labelled.map((v) => (
@@ -221,7 +221,7 @@ function MemberCard({
               disabled={!current?.preview_url}
               aria-label={t("listen")}
               title={t("listen")}
-              className="rounded-md border border-border p-1.5 text-white/60 transition-colors hover:text-white disabled:opacity-30"
+              className="rounded-2xl ring-1 ring-inset ring-white/[0.07] p-1.5 text-white/60 transition-colors hover:text-white disabled:opacity-30"
             >
               {playing ? <Pause size={12} /> : <Play size={12} />}
             </button>
@@ -236,7 +236,7 @@ function MemberCard({
             rows={3}
             maxLength={300}
             disabled={busy !== null}
-            className="resize-none rounded-md border border-border bg-surface px-2 py-1.5 text-xs leading-relaxed"
+            className="resize-none rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-2 py-1.5 text-xs leading-relaxed"
           />
         </label>
         <div className="flex flex-wrap items-center gap-2">

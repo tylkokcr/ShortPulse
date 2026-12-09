@@ -193,12 +193,12 @@ export function RenderPreview({
           {isDone ? t("output") : isFailed ? t("failed") : status === "review" ? t("awaitingLabel") : t("rendering")}
         </span>
         {isDone ? (
-          <span className="flex items-center gap-1.5 font-mono text-[10px] text-live">
+          <span className="flex items-center gap-1.5 tabular-nums text-[10px] text-live">
             <span className="h-1.5 w-1.5 bg-live" />
             {t("ready")}
           </span>
         ) : !isFailed && renderProgress && status !== "review" ? (
-          <span className="flex items-center gap-1.5 font-mono text-[10px] text-white/50">
+          <span className="flex items-center gap-1.5 tabular-nums text-[10px] text-white/50">
             <Loader2 size={11} className="animate-spin" />
             {Math.round(renderProgress.progress_pct)}%
           </span>

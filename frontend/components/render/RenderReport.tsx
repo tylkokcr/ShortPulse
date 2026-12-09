@@ -62,7 +62,7 @@ export function RenderReport({ projectId }: { projectId: string }) {
     <div className="flex flex-col gap-3 border-t border-border pt-4">
       <div className="flex items-baseline justify-between">
         <span className="label">{t("title")}</span>
-        <span className="font-mono text-xs text-white/70">
+        <span className="tabular-nums text-xs text-white/70">
           {t("total", { time: seconds(timings.total_s) })}
         </span>
       </div>
@@ -82,14 +82,14 @@ export function RenderReport({ projectId }: { projectId: string }) {
                 style={{ width: `${Math.max((value / slowest) * 100, 2)}%` }}
               />
             </div>
-            <span className="w-11 shrink-0 text-right font-mono text-[10px] text-white/40">
+            <span className="w-11 shrink-0 text-right tabular-nums text-[10px] text-white/40">
               {seconds(value)}
             </span>
           </div>
         ))}
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-1 font-mono text-[10px]">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-1 tabular-nums text-[10px]">
         {timings.video_duration_s !== undefined && (
           <Fact label={t("video")} value={`${timings.video_duration_s.toFixed(1)}s`} />
         )}

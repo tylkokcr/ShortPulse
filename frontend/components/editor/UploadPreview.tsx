@@ -78,7 +78,7 @@ export function UploadPreview({
     <div className="lg:sticky lg:top-6">
       <div
         className={clsx(
-          "relative mx-auto w-full overflow-hidden rounded-xl border border-border bg-surface",
+          "relative mx-auto w-full overflow-hidden rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05]",
           ASPECT_CLASS[aspectRatio]
         )}
       >

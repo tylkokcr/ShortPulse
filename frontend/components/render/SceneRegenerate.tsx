@@ -45,7 +45,7 @@ export function SceneRegenerate({
         type="button"
         disabled={disabled || busy}
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-[10px] text-white/40 transition-colors hover:border-border-strong hover:text-white/70 disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex items-center gap-1.5 rounded-2xl ring-1 ring-inset ring-white/[0.07] px-2 py-1 tabular-nums text-[10px] text-white/40 transition-colors hover:border-border-strong hover:text-white/70 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {busy ? (
           <Loader2 size={11} className="animate-spin" />
@@ -61,7 +61,7 @@ export function SceneRegenerate({
   }
 
   return (
-    <div className="flex w-full flex-col gap-2 rounded-lg border border-border bg-background p-3">
+    <div className="flex w-full flex-col gap-2 rounded-2xl bg-surface-raised ring-1 ring-inset ring-white/[0.05] p-3">
       <label className="flex flex-col gap-1">
         <span className="text-xs text-white/30 font-medium">
           {t("whatToDraw")}
@@ -71,7 +71,7 @@ export function SceneRegenerate({
           onChange={(e) => setPrompt(e.target.value)}
           rows={2}
           maxLength={400}
-          className="resize-none rounded-md border border-border bg-surface px-2 py-1.5 text-xs leading-relaxed outline-none focus:border-border-strong"
+          className="resize-none rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-2 py-1.5 text-xs leading-relaxed outline-none focus:border-border-strong"
         />
       </label>
 
@@ -88,7 +88,7 @@ export function SceneRegenerate({
           maxLength={400}
           // Prompt tokens, not UI: they go to the image model in English.
           placeholder="hands, crowd, text"
-          className="rounded-md border border-border bg-surface px-2 py-1.5 text-xs outline-none focus:border-border-strong"
+          className="rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-2 py-1.5 text-xs outline-none focus:border-border-strong"
         />
       </label>
 

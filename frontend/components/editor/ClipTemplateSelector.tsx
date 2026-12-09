@@ -77,7 +77,7 @@ export function ClipTemplateSelector({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-medium">{template.name}</span>
-                  <span className="rounded border border-border px-1 font-mono text-[9px] text-white/35">
+                  <span className="rounded border border-border px-1 tabular-nums text-[9px] text-white/35">
                     {template.aspectRatio}
                   </span>
                 </div>

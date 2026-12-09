@@ -220,7 +220,7 @@ export function PublishPanel({ project }: { project: Project }) {
           maxLength={100}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t("titlePlaceholder")}
-          className="rounded-lg border border-border bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-accent focus:outline-none"
+          className="rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/30 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-accent focus:outline-none"
         />
         <label className="mt-1 text-xs font-medium text-white/50" htmlFor="post-description">
           {t("fieldDescription")}
@@ -231,7 +231,7 @@ export function PublishPanel({ project }: { project: Project }) {
           maxLength={2200}
           rows={3}
           onChange={(e) => setDescription(e.target.value)}
-          className="resize-y rounded-lg border border-border bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-accent focus:outline-none"
+          className="resize-y rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/30 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-accent focus:outline-none"
         />
         {project.config.visual_mode === "stock_media" && (
           // Not a warning, a statement of what will happen. The credit is
@@ -250,7 +250,7 @@ export function PublishPanel({ project }: { project: Project }) {
           value={tags}
           onChange={(e) => setTags(e.target.value)}
           placeholder="#futbol #edit"
-          className="rounded-lg border border-border bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-accent focus:outline-none"
+          className="rounded-2xl bg-black ring-1 ring-inset ring-white/[0.06]/30 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-accent focus:outline-none"
         />
       </div>
 

@@ -15,7 +15,7 @@
 export function ProjectCardSkeleton() {
   return (
     <div className="flex flex-col gap-2.5" aria-hidden>
-      <div className="skeleton-sweep aspect-[9/16] rounded-md border border-border bg-surface" />
+      <div className="skeleton-sweep aspect-[9/16] rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05]" />
       <div className="flex flex-col gap-1.5">
         {/* Widths that vary a little, because eleven identical bars read
             as a loading graphic and a page of real titles does not. */}

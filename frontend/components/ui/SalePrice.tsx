@@ -18,7 +18,7 @@ export function SaleOff({ pack, currency }: { pack: CreditPack; currency?: strin
   return (
     <span className="flex items-center gap-2 text-sm">
       <s className="text-white/40">{formatPrice(pack.regular_price_cents, currency, locale)}</s>
-      <span className="rounded bg-accent/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-accent">
+      <span className="rounded bg-accent/15 px-1.5 py-0.5 tabular-nums text-[11px] font-semibold text-accent">
         −{off}%
       </span>
     </span>
