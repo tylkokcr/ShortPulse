@@ -911,6 +911,14 @@ async def _plan_story(
             give_speakers_voices(script, plan, pool)
         except Exception:
             logger.warning("No ElevenLabs voice for the narrator; using the project's", exc_info=True)
+    speakers = {sc.speaker for sc in script.scenes if sc.speaker not in (None, "narrator")}
+    unvoiced = [m for m in script.cast if m.name in speakers and not m.voice_id]
+    if unvoiced:
+        # No ElevenLabs here (or no voice of their kind): still a voice of
+        # their own, from the engine the rest of the app speaks with.
+        from app.services.voices import assign_cast_voices, openai_enabled
+
+        assign_cast_voices(unvoiced, lang, "openai" if openai_enabled() else "minimax")
     return script
 
 

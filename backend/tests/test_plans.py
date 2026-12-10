@@ -162,3 +162,29 @@ async def test_the_story_writer_reads_the_plan_only_for_a_first_episode(monkeypa
             script_format="free", plan=PLAN, max_attempts=1,
         )
     assert prompts == [PLAN, None]
+
+
+async def test_a_preview_needs_an_account_and_an_approved_animated_plan(projects_app):
+    async with _client(projects_app) as c:
+        r = await c.post("/api/projects", json={
+            "topic": "t", "structured_story": True, "story_plan": PLAN,
+            "visual_mode": "ai_video", "preview": True})
+    # No database here, so no account: never a free render.
+    assert r.status_code == 422 and r.json()["detail"]["error"] == "preview_unavailable"
+
+
+async def test_a_preview_is_the_opening_only(monkeypatch):
+    from app.schemas.project import ProjectConfig
+    from app.services import credits, render_manager
+    from tests.test_story_plan import _beats
+
+    script = story_plan.to_script("t", PLAN, _beats(10), VideoLength.SHORT, "free")
+
+    async def fake_generate(**kwargs):
+        return script
+
+    monkeypatch.setattr(script_engine, "generate_script", fake_generate)
+    config = ProjectConfig(topic="t", structured_story=True, visual_mode="ai_video", preview=True)
+    out = await render_manager._write_script(config, None, render_manager.StageTimings())
+    assert len(out.scenes) == credits.PREVIEW_BEATS
+    assert not any(s.is_outro for s in out.scenes)

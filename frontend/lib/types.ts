@@ -303,6 +303,8 @@ export interface ProjectConfig {
   story_plan?: StoryPlan | null;
   /** Stop once the cast is drawn, for the owner to approve it. */
   review_cast?: boolean;
+  /** The account's one free animated preview: the opening only, charged nothing. */
+  preview?: boolean;
   cast_approved?: boolean;
   /** How many faces have been drawn again in the review; the server caps it. */
   cast_redraws?: number;
@@ -434,6 +436,8 @@ export interface CreditSummary {
   /** Served even when `enabled` is false, so the marketing page renders
    *  the same prices the ledger would charge. */
   packs: CreditPack[];
+  /** Whether this account still has its free animated preview. */
+  free_preview?: boolean;
 }
 
 /**

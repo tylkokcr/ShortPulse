@@ -894,7 +894,17 @@
       "back": "Geri",
       "replan": "Yeniden planla",
       "approve": "Onayla ve üret",
-      "starting": "Başlatılıyor…"
+      "starting": "Başlatılıyor…",
+      "preview": "Önce ücretsiz izle",
+      "previewHint": "ilk ~10 sn · hesap başına bir kez"
+    },
+    "freePreview": {
+      "title": "Ücretsiz önizleme",
+      "body": "Bu, planının ilk ~10 saniyesi, düşük çözünürlükte. Beğendiysen aynı plandan videonun tamamını üret.",
+      "makeFull": "Tamamını üret",
+      "starting": "Başlatılıyor…",
+      "insufficient": "Bunun için {required} kredi gerekiyor; bakiyen {balance}.",
+      "failed": "Başlatılamadı. Tekrar dene."
     }
   },
   "app": {

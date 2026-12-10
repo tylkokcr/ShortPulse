@@ -224,6 +224,25 @@ async def create_project(
 
     billing = billing_for(db_pool(request), user_id)
 
+    # The free preview: only of an approved, animated planned story, only
+    # for a signed-in account, and only the opening — never trusted from
+    # the request beyond "I would like my preview".
+    if config.preview:
+        if not (
+            billing is not None
+            and config.structured_story
+            and config.story_plan is not None
+            and VisualMode(config.visual_mode) == VisualMode.AI_VIDEO
+            and not config.continues_from
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error": "preview_unavailable",
+                    "reason": "A preview is of an approved animated story.",
+                },
+            )
+
     # Refuse to spend the signup grant on a mode that bills a third party.
     #
     # The grant is there to prove the pipeline works, and stock_media
@@ -237,6 +256,7 @@ async def create_project(
     # delete one because it cannot know early enough.
     if (
         billing is not None
+        and not config.preview
         and mode not in credits.FREE_TIER_MODES
         and not await credits.may_render_paid_mode(billing.pool, billing.user_id, mode)
     ):
@@ -259,7 +279,14 @@ async def create_project(
 
     project = await project_store.create_project(config, user_id)
 
-    if billing is not None:
+    if billing is not None and config.preview:
+        if not await credits.take_preview(billing.pool, billing.user_id, config.id):
+            await project_store.delete_project(config.id)
+            raise HTTPException(
+                status_code=409,
+                detail={"error": "preview_used", "reason": "This account's free preview is used."},
+            )
+    elif billing is not None:
         cost = credits.cost_for(config)
         try:
             await credits.spend(

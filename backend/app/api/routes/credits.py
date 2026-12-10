@@ -63,6 +63,9 @@ class CreditSummary(BaseModel):
     # real prices without a second endpoint or a hardcoded copy that
     # drifts from what the ledger actually charges.
     packs: list[CreditPackOut] = []
+    # Whether this account still has its one free animated preview
+    # (services/credits.PREVIEW_*), so the plan card can offer it.
+    free_preview: bool = False
 
 
 def _pricing_table() -> dict[str, int]:
@@ -231,6 +234,7 @@ async def get_credits(
         ],
         pricing=_pricing_table(),
         packs=_packs(),
+        free_preview=await credits.preview_available(billing.pool, billing.user_id),
     )
 
 

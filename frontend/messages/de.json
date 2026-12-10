@@ -894,7 +894,17 @@
       "back": "Zurück",
       "replan": "Neu planen",
       "approve": "Freigeben und erstellen",
-      "starting": "Starte…"
+      "starting": "Starte…",
+      "preview": "Erst kostenlos ansehen",
+      "previewHint": "erste ~10 s · einmal pro Konto"
+    },
+    "freePreview": {
+      "title": "Kostenlose Vorschau",
+      "body": "Das sind die ersten ~10 Sekunden deines Plans, in niedrigerer Auflösung. Gefällt es dir, mach das ganze Video aus demselben Plan.",
+      "makeFull": "Ganzes Video erstellen",
+      "starting": "Wird gestartet…",
+      "insufficient": "Dafür brauchst du {required} Credits; du hast {balance}.",
+      "failed": "Konnte nicht starten. Versuch es nochmal."
     }
   },
   "app": {

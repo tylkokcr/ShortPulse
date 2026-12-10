@@ -463,7 +463,15 @@ async def _write_script(config: ProjectConfig, previous, timings: StageTimings):
                 p for p in (scene.visual.negative_prompt, config.negative_prompt) if p
             )
 
-    if config.outro.enabled:
+    if config.preview:
+        # The free preview is the opening only: one take, no ending to give
+        # away and nothing to choose between.
+        script.scenes = [s for s in script.scenes if not s.is_outro][: credits.PREVIEW_BEATS]
+        for scene in script.scenes:
+            if scene.graphic is not None:
+                scene.graphic.choice = None
+        script.total_duration_s = sum(s.duration_s for s in script.scenes)
+    if config.outro.enabled and not config.preview:
         outro_text = config.outro.text or script.call_to_action or "Thanks for watching!"
         script.scenes.append(
             Scene(
@@ -1859,8 +1867,8 @@ async def _refund_mode_downgrade(project_id: str, config, scenes) -> None:
     problem must not fail a render that produced a working video.
     """
     requested = VisualMode(config.visual_mode)
-    if requested == VisualMode.STOCK_MEDIA:
-        return
+    if requested == VisualMode.STOCK_MEDIA or config.preview:
+        return  # a preview was charged nothing
 
     generated = [s for s in scenes if not s.is_outro]
     if not generated:
@@ -2510,7 +2518,10 @@ async def _animate_story(
         take = out_dir / f"take_{k:02d}.mp4"
         clips = [out_dir / f"scene_{s.index:02d}_take.mp4" for s in segment.scenes]
         try:
-            await animation.animate_segment(segment, prompt, refs, take, settings, aspect, audios)
+            await animation.animate_segment(
+                segment, prompt, refs, take, settings, aspect, audios,
+                resolution=credits.PREVIEW_RESOLUTION if config.preview else None,
+            )
             await animation.cut_take(take, segment, clips, settings.ffmpeg_binary)
         except Exception:
             logger.warning("Animated take %d failed; its beats are drawn shot by shot", k, exc_info=True)

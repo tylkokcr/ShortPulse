@@ -456,7 +456,7 @@ async def test_animated_beats_skip_the_per_shot_path_and_a_failed_take_falls_bac
     script = ScriptOutput(topic="t", hook="h", total_duration_s=18, scenes=scenes)
     calls = []
 
-    async def animate(segment, prompt, refs, out, settings, aspect, audios=None):
+    async def animate(segment, prompt, refs, out, settings, aspect, audios=None, resolution=None):
         calls.append([s.index for s in segment.scenes])
         if segment.scenes[0].index == 4:
             raise RuntimeError("model down")
@@ -476,7 +476,7 @@ async def test_animated_beats_skip_the_per_shot_path_and_a_failed_take_falls_bac
         (tmp_path / f"a{s.index}.mp3").write_bytes(b"a")
         s.audio.audio_path = str(tmp_path / f"a{s.index}.mp3")
     settings = SimpleNamespace(ffprobe_binary="ffprobe", ffmpeg_binary="ffmpeg", scene_gap_s=0.35)
-    config = SimpleNamespace(art_style="flat")
+    config = SimpleNamespace(art_style="flat", preview=False)
 
     await render_manager._animate_story(script, config, settings, tmp_path, {}, lambda s: None, 720, 1280)
 

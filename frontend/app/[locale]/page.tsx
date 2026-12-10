@@ -118,11 +118,15 @@ function CreateVideo() {
   // The plan on screen, waiting for a yes; null while the box is showing.
   const [plan, setPlan] = useState<StoryPlan | null>(null);
 
-  async function handleGenerate(approved?: StoryPlan) {
+  async function handleGenerate(approved?: StoryPlan, preview = false) {
     setSubmitting(true);
     setError(null);
     try {
-      const project = await createProject({ ...toProjectConfig(), story_plan: approved ?? null });
+      const project = await createProject({
+        ...toProjectConfig(),
+        story_plan: approved ?? null,
+        preview,
+      });
       router.push(`/project/${project.config.id}`);
     } catch (err) {
       setError(
@@ -373,6 +377,13 @@ function CreateVideo() {
                   styleLabel={styleName}
                   busy={submitting}
                   replanning={planning}
+                  onPreview={
+                    credits?.free_preview && draft.visualMode === "ai_video"
+                      ? () => {
+                          if (!needsAcknowledgement()) void handleGenerate(plan, true);
+                        }
+                      : undefined
+                  }
                 />
               ) : (
                 <div className="animate-fade-up" style={{ animationDelay: "60ms" }}>

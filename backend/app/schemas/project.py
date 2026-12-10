@@ -686,6 +686,10 @@ class ProjectConfig(BaseModel):
     # with — and can change a face or a voice — before the rest is made.
     # cast_approved and cast_redraws are the server's, never the client's.
     review_cast: bool = False
+    # The account's one free animated preview (services/credits): the first
+    # PREVIEW_BEATS beats of an approved, animated planned story, at 480p,
+    # charged nothing. Checked and claimed by the route, never trusted.
+    preview: bool = False
     # A free or "what if?" video planned as a story first (engines/
     # story_plan): fixed people and places drawn once, one event a shot,
     # an acted narrator. Off: the one-call writer, as before.

@@ -342,3 +342,28 @@ def test_a_story_episode_is_priced_by_its_shots():
     assert price(VisualMode.FAST_HYBRID, VideoLength.SHORT) == 20
     # Other formats keep the per-video price.
     assert price(VisualMode.FAST_HYBRID, VideoLength.MEDIUM, ScriptFormat.OUTBREAK) == 12
+
+
+# --- the free animated preview ------------------------------------------
+
+
+async def test_one_free_preview_per_account_even_after_its_project_is_deleted(pool, user):
+    from app.schemas.project import ProjectConfig
+
+    assert credits.cost_for(ProjectConfig(topic="t", preview=True, visual_mode="ai_video")) == 0
+    assert await credits.preview_available(pool, user)
+    first = await _project(pool, user)
+    assert await credits.take_preview(pool, user, first)
+    assert not await credits.preview_available(pool, user)
+    await pool.execute("delete from projects where id = $1", uuid.UUID(first))
+    second = await _project(pool, user)
+    assert not await credits.take_preview(pool, user, second)
+
+
+async def test_the_days_previews_are_capped_across_accounts(pool, user, monkeypatch):
+    today = await pool.fetchval(
+        "select count(*) from free_previews where created_at > now() - interval '1 day'"
+    )
+    monkeypatch.setattr(credits, "PREVIEW_DAILY_CAP", today)
+    assert not await credits.preview_available(pool, user)
+    assert not await credits.take_preview(pool, user, await _project(pool, user))

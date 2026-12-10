@@ -176,6 +176,8 @@ def beat_edit_cost(duration_s: float) -> int:
 def cost_for(config: ProjectConfig) -> int:
     """Credits a render of this shape costs. Deterministic: the caller is
     quoted this before the render starts and charged exactly this."""
+    if config.preview:
+        return 0  # the account's one free preview (PREVIEW_BEATS below)
     if config.source == ProjectSource.BEAT_EDIT:
         # A project stored without its spec is one from before edits had
         # lengths to choose: 15 seconds, the length they all were.
@@ -601,3 +603,50 @@ async def history(
         )
         for r in rows
     ]
+
+
+# ---------------------------------------------------------------------
+# The free animated preview
+#
+# An animated story costs 150 credits, more than a new account is given,
+# so nobody could see one before paying. Each account may have one
+# preview free: the first take of its approved plan (PREVIEW_BEATS beats,
+# ~10 s) at 480p on Seedance 2.0 Fast, ~$0.07 a second, ~$0.75 with its
+# voices. PREVIEW_DAILY_CAP across every account bounds a bad day at about
+# $15, whatever signs up.
+
+PREVIEW_BEATS = 3
+PREVIEW_DAILY_CAP = 20
+PREVIEW_RESOLUTION = "480p"
+
+
+async def preview_available(conn: asyncpg.Connection | asyncpg.Pool, user_id: str) -> bool:
+    """Whether this account has its free preview left, today."""
+    used = await conn.fetchval("select exists (select 1 from free_previews where user_id = $1)", user_id)
+    if used:
+        return False
+    today = await conn.fetchval(
+        "select count(*) from free_previews where created_at > now() - interval '1 day'"
+    )
+    return today < PREVIEW_DAILY_CAP
+
+
+async def take_preview(conn: asyncpg.Connection | asyncpg.Pool, user_id: str, project_id: str) -> bool:
+    """Claim the account's free preview for this project. False when it is
+    already spent or the day's are gone; atomic on the primary key, so two
+    requests at once get one preview between them."""
+    today = await conn.fetchval(
+        "select count(*) from free_previews where created_at > now() - interval '1 day'"
+    )
+    if today >= PREVIEW_DAILY_CAP:
+        return False
+    row = await conn.fetchval(
+        """
+        insert into free_previews (user_id, project_id) values ($1, $2)
+        on conflict (user_id) do nothing
+        returning user_id
+        """,
+        user_id,
+        project_id,
+    )
+    return row is not None

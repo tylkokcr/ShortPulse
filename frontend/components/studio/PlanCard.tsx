@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Coins, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Coins, Eye, RotateCcw } from "lucide-react";
 import clsx from "clsx";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
@@ -29,6 +29,7 @@ export function PlanCard({
   styleLabel,
   busy,
   replanning,
+  onPreview,
 }: {
   plan: StoryPlan;
   onChange: (plan: StoryPlan) => void;
@@ -40,6 +41,8 @@ export function PlanCard({
   styleLabel: string;
   busy: boolean;
   replanning: boolean;
+  /** The account's free preview of this plan, when it still has one. */
+  onPreview?: () => void;
 }) {
   const t = useTranslations("studio.plan");
   const [ending, setEnding] = useState(false);
@@ -157,6 +160,18 @@ export function PlanCard({
           )}
         </Button>
       </div>
+      {onPreview && (
+        <button
+          type="button"
+          onClick={onPreview}
+          disabled={busy}
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-white/[0.04] px-4 py-3 text-sm text-white/75 transition-colors hover:bg-white/[0.08] hover:text-white disabled:opacity-50 sm:w-auto sm:justify-start"
+        >
+          <Eye size={15} className="text-accent" />
+          <span className="font-medium">{t("preview")}</span>
+          <span className="text-xs text-white/45">{t("previewHint")}</span>
+        </button>
+      )}
     </div>
   );
 }

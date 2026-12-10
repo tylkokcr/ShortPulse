@@ -135,12 +135,13 @@ function NewSeries() {
     }
   }
 
-  async function start(approved?: StoryPlan) {
+  async function start(approved?: StoryPlan, preview = false) {
     setBusy(true);
     setError(null);
     try {
       const created = await createProject({
         story_plan: approved ?? null,
+        preview,
         topic: topic.trim(),
         script_format: format,
         language,
@@ -233,6 +234,11 @@ function NewSeries() {
             styleLabel={styleName}
             busy={busy}
             replanning={planning}
+            onPreview={
+              credits?.free_preview && format === "what_if" && mode === "ai_video"
+                ? () => void start(plan, true)
+                : undefined
+            }
           />
         ) : (
           <div className="animate-fade-up rounded-3xl bg-surface p-3 ring-1 ring-inset ring-white/[0.06] transition-shadow focus-within:ring-accent/40 sm:p-4">

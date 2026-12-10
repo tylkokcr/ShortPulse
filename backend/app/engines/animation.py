@@ -203,6 +203,7 @@ async def animate_segment(
     settings,
     aspect_ratio: str = "9:16",
     audios: list[Path] | None = None,
+    resolution: str | None = None,
 ) -> Path:
     """One take, downloaded to `out_path`."""
     from app.engines.visual_engine import _download, _replicate_output_url, _replicate_predict
@@ -214,7 +215,7 @@ async def animate_segment(
                 "prompt": prompt,
                 "reference_images": [_uri(p) for p in refs],
                 "duration": segment.take_s,
-                "resolution": settings.story_animation_resolution,
+                "resolution": resolution or settings.story_animation_resolution,
                 "aspect_ratio": aspect_ratio,
                 # The voices are ours (ElevenLabs, acted line by line); the
                 # model's own Turkish was unintelligible in the test.

@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { AppShell } from "@/components/layout/AppShell";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { NextEpisode } from "@/components/series/NextEpisode";
+import { FullFromPreview } from "@/components/studio/FullFromPreview";
 import { CastReview } from "@/components/series/CastReview";
 import { RenderPreview } from "@/components/render/RenderPreview";
 import { TranscriptPanel } from "@/components/render/TranscriptPanel";
@@ -306,6 +307,9 @@ function Project({ id }: { id: string }) {
               ) : (
                 <PublishPanel project={project} />
               ))}
+            {project?.status === "complete" && project.config.preview && (
+              <FullFromPreview project={project} />
+            )}
             {project?.status === "complete" &&
               ((project.config.script_format === "outbreak" && project.script?.character) ||
                 (project.config.script_format === "story" && project.script?.cast?.length)) && (

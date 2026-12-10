@@ -894,7 +894,17 @@
       "back": "Back",
       "replan": "Plan again",
       "approve": "Approve and make it",
-      "starting": "Starting…"
+      "starting": "Starting…",
+      "preview": "Watch it free first",
+      "previewHint": "first ~10 s · once per account"
+    },
+    "freePreview": {
+      "title": "Free preview",
+      "body": "This is the first ~10 seconds of your plan, at a lower resolution. If you like it, make the whole video from the same plan.",
+      "makeFull": "Make the whole video",
+      "starting": "Starting…",
+      "insufficient": "This needs {required} credits; you have {balance}.",
+      "failed": "Couldn't start. Try again."
     }
   },
   "app": {

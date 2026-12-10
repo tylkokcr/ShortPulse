@@ -894,7 +894,17 @@
       "back": "Wstecz",
       "replan": "Zaplanuj ponownie",
       "approve": "Zatwierdź i stwórz",
-      "starting": "Uruchamiam…"
+      "starting": "Uruchamiam…",
+      "preview": "Najpierw obejrzyj za darmo",
+      "previewHint": "pierwsze ~10 s · raz na konto"
+    },
+    "freePreview": {
+      "title": "Darmowy podgląd",
+      "body": "To pierwsze ~10 sekund twojego planu, w niższej rozdzielczości. Jeśli ci się podoba, zrób cały film z tego samego planu.",
+      "makeFull": "Zrób cały film",
+      "starting": "Uruchamianie…",
+      "insufficient": "Potrzeba {required} kredytów; masz {balance}.",
+      "failed": "Nie udało się uruchomić. Spróbuj ponownie."
     }
   },
   "app": {
