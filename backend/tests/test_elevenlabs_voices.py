@@ -105,3 +105,32 @@ async def test_the_acting_tags_survive_the_cleaning_but_asides_do_not(eleven, tm
         "[whispers] [scared] Kapıyı (gülümseyerek) açma.", voice, tmp_path / "a.mp3", "tr"
     )
     assert eleven.spoken[0]["text"] == "[whispers] [scared] Kapıyı açma."
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "expected"),
+    [
+        (200, {"status": "active", "character_limit": 100000, "character_count": 10}, True),
+        (200, {"status": "past_due", "character_limit": 100000, "character_count": 10}, False),
+        (200, {"status": "active", "character_limit": 100000, "character_count": 99900}, False),
+        (401, {"detail": {"status": "payment_issue", "message": "failed or incomplete payment"}}, False),
+        (401, {"detail": {"status": "missing_permissions", "message": "user_read"}}, True),
+    ],
+)
+async def test_an_unpaid_account_is_not_used(monkeypatch, status, body, expected):
+    """A story got the account's voices while its invoice was unpaid, and
+    the first line failed the render (2026-12-10)."""
+    settings = core_config.get_settings()
+    monkeypatch.setattr(settings, "elevenlabs_api_key", "xi-test")
+    real = httpx.AsyncClient
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/v1/user/subscription"
+        return httpx.Response(status, json=body)
+
+    monkeypatch.setattr(
+        httpx, "AsyncClient",
+        lambda **kw: real(transport=httpx.MockTransport(answer), headers=kw.get("headers")),
+    )
+    monkeypatch.setattr(elevenlabs_voices, "_usable_cache", [])
+    assert await elevenlabs_voices.usable() is expected

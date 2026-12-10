@@ -360,6 +360,14 @@ async def test_one_free_preview_per_account_even_after_its_project_is_deleted(po
     assert not await credits.take_preview(pool, user, second)
 
 
+async def test_a_failed_preview_gives_the_preview_back(pool, user):
+    project = await _project(pool, user)
+    assert await credits.take_preview(pool, user, project)
+    assert await credits.release_preview(pool, project)
+    assert await credits.preview_available(pool, user)
+    assert not await credits.release_preview(pool, project)
+
+
 async def test_the_days_previews_are_capped_across_accounts(pool, user, monkeypatch):
     today = await pool.fetchval(
         "select count(*) from free_previews where created_at > now() - interval '1 day'"

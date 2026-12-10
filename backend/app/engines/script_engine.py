@@ -855,7 +855,7 @@ async def _generate_script_once(
 
         provider = "minimax"
         if script_format == "story":
-            if elevenlabs_voices.enabled():
+            if elevenlabs_voices.enabled() and await elevenlabs_voices.usable():
                 # Native voices from the account's own library. A pool that
                 # cannot be had leaves the others to the fallbacks below.
                 try:
@@ -899,7 +899,7 @@ async def _plan_story(
     script = story_plan.to_script(topic, plan, beats, video_length, script_format, lang)
     from app.services import elevenlabs_voices
 
-    if script.narrator and elevenlabs_voices.enabled():
+    if script.narrator and elevenlabs_voices.enabled() and await elevenlabs_voices.usable():
         # The tone tags on every line are acted by ElevenLabs v3; without
         # it the project's own voice reads them, untagged.
         try:

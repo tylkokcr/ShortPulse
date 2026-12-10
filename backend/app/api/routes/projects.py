@@ -1112,7 +1112,7 @@ async def cast_voices(project_id: str, user_id: str | None = Depends(current_use
     from app.services import elevenlabs_voices
 
     project = await _visible_project(project_id, user_id)
-    if not elevenlabs_voices.enabled():
+    if not elevenlabs_voices.enabled() or not await elevenlabs_voices.usable():
         return []
     try:
         return [CastVoice(**v) for v in await elevenlabs_voices.voice_choices(project.config.language)]

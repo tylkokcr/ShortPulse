@@ -29,12 +29,47 @@ _KINDS = ("woman", "man", "older_woman", "older_man", "girl", "boy")
 _WANTED = {"woman": 3, "man": 3, "older_woman": 1, "older_man": 1}
 
 _pool_cache: dict[str, tuple[float, dict[str, list[str]]]] = {}
+_usable_cache: list[tuple[float, bool]] = []
+
+# Subscription states in which ElevenLabs refuses every line ("Your
+# subscription has a failed or incomplete payment", 2026-12-10). The voice
+# list still answers then, so a story got ElevenLabs voices and its first
+# line failed the whole render.
+_UNPAID = {"past_due", "incomplete", "incomplete_expired", "unpaid", "canceled", "cancelled"}
 
 
 def enabled() -> bool:
     from app.core.config import get_settings
 
     return bool(get_settings().elevenlabs_api_key)
+
+
+async def usable() -> bool:
+    """Whether the account will speak lines now: its subscription is paid
+    and it has characters left. Unsure (no permission to read it, a
+    network error) counts as usable — the old behaviour. Kept 10 minutes."""
+    from app.core.config import get_settings
+
+    if _usable_cache and time.monotonic() < _usable_cache[0][0]:
+        return _usable_cache[0][1]
+    key = get_settings().elevenlabs_api_key
+    ok = True
+    try:
+        async with httpx.AsyncClient(timeout=15, headers={"xi-api-key": key or ""}) as client:
+            response = await client.get(f"{API}/user/subscription")
+        if response.status_code in (401, 402) and "payment" in response.text:
+            ok = False
+        elif response.status_code < 400:
+            sub = response.json()
+            status = str(sub.get("status") or "").lower()
+            left = int(sub.get("character_limit") or 0) - int(sub.get("character_count") or 0)
+            ok = status not in _UNPAID and (not sub.get("character_limit") or left > 500)
+    except (httpx.HTTPError, ValueError):
+        logger.warning("Could not read the ElevenLabs subscription", exc_info=True)
+    if not ok:
+        logger.warning("ElevenLabs is not usable now (unpaid or out of characters)")
+    _usable_cache[:] = [(time.monotonic() + 600, ok)]
+    return ok
 
 
 def _kind(gender: str, age: str) -> str | None:

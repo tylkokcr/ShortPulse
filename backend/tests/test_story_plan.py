@@ -153,7 +153,11 @@ async def test_a_structured_free_topic_is_planned_and_narrated(monkeypatch):
     from app.services import elevenlabs_voices
 
     monkeypatch.setattr(script_engine, "call_json", fake_call_json)
+    async def usable():
+        return True
+
     monkeypatch.setattr(elevenlabs_voices, "enabled", lambda: True)
+    monkeypatch.setattr(elevenlabs_voices, "usable", usable)
     monkeypatch.setattr(elevenlabs_voices, "voice_pool", pool)
     script = await script_engine.generate_script(
         "fırın", LLMConfig(provider=LLMProvider.OPENAI, model="m"),

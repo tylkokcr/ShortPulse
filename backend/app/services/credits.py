@@ -650,3 +650,12 @@ async def take_preview(conn: asyncpg.Connection | asyncpg.Pool, user_id: str, pr
         project_id,
     )
     return row is not None
+
+
+async def release_preview(conn: asyncpg.Connection | asyncpg.Pool, project_id: str) -> bool:
+    """Give an account its free preview back when the preview's render
+    failed: a preview that never played must not spend the only one."""
+    gone = await conn.fetchval(
+        "delete from free_previews where project_id = $1 returning user_id", project_id
+    )
+    return gone is not None

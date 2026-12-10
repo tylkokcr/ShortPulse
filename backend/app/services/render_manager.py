@@ -1834,6 +1834,7 @@ async def _refund_failed_render(project_id: str, *, reason: str) -> None:
         return
     try:
         await credits.refund_project(pool, project_id, note=f"render failed: {reason}"[:200])
+        await credits.release_preview(pool, project_id)
     except Exception:  # noqa: BLE001
         logger.exception(
             "Could not refund project %s after a failed render; the startup "
