@@ -9,7 +9,10 @@ can edit or press again.
 
 Variety comes from the request, not only the temperature: each call is
 given a random angle and a random twist, so ten presses are ten different
-stories rather than ten wordings of the likeliest one.
+stories rather than ten wordings of the likeliest one. About half the
+presses for a story start instead from something trending in the
+language's country right now (services/trends.idea_seeds, read from the
+analysis already kept for the trends section), told as fiction.
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ from pydantic import BaseModel, Field
 from app.core.config import get_settings
 from app.engines import script_engine
 from app.schemas.project import LLMConfig, LLMProvider
+from app.services import trends
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +64,12 @@ class IdeaRequest(BaseModel):
 
 class IdeaOut(BaseModel):
     topic: str
+    # The trend it started from, when it started from one.
+    trend: str | None = None
+
+
+# How often a story idea starts from a current trend rather than an angle.
+TREND_SHARE = 0.5
 
 
 @router.post("", response_model=IdeaOut)
@@ -75,8 +85,21 @@ async def random_idea(request: IdeaRequest) -> IdeaOut:
         "specific, with a hook (a person, a place, a strange detail). No hashtags, no quotes, "
         "no emoji. Nothing about real living people, gore, or children in danger."
     )
+    seeds = (
+        await trends.idea_seeds(lang)
+        if request.format in ("free", "story") and random.random() < TREND_SHARE
+        else []
+    )
+    seed = random.choice(seeds) if seeds else None
+    start = (
+        f"Start from what people in that country are watching right now: {seed}. Turn it "
+        "into an everyday fictional story of its own — invented people, no brands, no real "
+        "names"
+        if seed
+        else f"Start from {random.choice(ANGLES)}"
+    )
     prompt = (
-        f"Make it {_FORMAT_ASK[request.format]}.{flavour} Start from {random.choice(ANGLES)}, "
+        f"Make it {_FORMAT_ASK[request.format]}.{flavour} {start}, "
         f"with {random.choice(TWISTS)}."
     )
     config = LLMConfig(
@@ -94,4 +117,4 @@ async def random_idea(request: IdeaRequest) -> IdeaOut:
     topic = " ".join(str(parsed.get("topic") or "").split()).strip("\"'“”")[:200]
     if not topic:
         raise HTTPException(status_code=503, detail="Could not come up with an idea right now")
-    return IdeaOut(topic=topic)
+    return IdeaOut(topic=topic, trend=seed.split(" — ")[0] if seed else None)

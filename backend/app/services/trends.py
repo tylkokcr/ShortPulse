@@ -427,6 +427,34 @@ async def get_report(region: str, lang: str, settings) -> Report | None:
         return Report(region, lang, generated_at, fetched_at, report, snapshot.get("songs", []))
 
 
+# The studio's language, as the country whose trends its ✨ ideas draw on.
+_IDEA_REGION = {"tr": "TR", "pl": "PL", "de": "DE", "en": "US"}
+
+
+async def idea_seeds(lang: str) -> list[str]:
+    """Trends a new video could be about, from the analysis already kept for
+    the language's country — read only, never fetched or written here, so
+    a press of the ✨ button costs no YouTube quota and no extra analysis.
+    People are left out: an idea is never about a real person."""
+    lang = lang if lang in LANGS else "en"
+    try:
+        kept = await _store.report(_IDEA_REGION.get(lang, "US"), lang)
+    except Exception:  # noqa: BLE001 - no trends is a normal idea, not an error
+        logger.warning("Kept trends unreadable", exc_info=True)
+        return []
+    if kept is None or datetime.now(UTC) - kept[0] > timedelta(days=3):
+        return []
+    seeds = []
+    for t in kept[2].get("trends") or []:
+        if t.get("kind") == "person" or t.get("fits") == "edit" or t.get("status") == "fading":
+            continue
+        name = str(t.get("name") or "").strip()
+        if name:
+            why = str(t.get("why") or "").strip()
+            seeds.append(f"{name} — {why[:160]}" if why else name)
+    return seeds
+
+
 async def run_scheduler(settings, every_s: float = 3 * 3600) -> None:
     """Keep the regions people use fresh. Runs for the life of the API."""
     while True:

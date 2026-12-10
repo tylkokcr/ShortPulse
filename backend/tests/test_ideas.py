@@ -48,3 +48,44 @@ async def test_no_idea_is_a_503_not_an_empty_box(app, monkeypatch):
     async with _client(app) as client:
         r = await client.post("/api/ideas", json={})
     assert r.status_code == 503
+
+
+async def test_a_story_idea_can_start_from_a_kept_trend_never_a_person(app, monkeypatch):
+    from app.services import trends
+
+    trends.configure(None)
+    await trends._store.save_report("TR", "tr", 1, {"trends": [
+        {"name": "Ünlü Şarkıcı", "kind": "person", "fits": "both", "status": "rising", "why": "x"},
+        {"name": "Gece pazarları", "kind": "topic", "fits": "generate", "status": "rising",
+         "why": "Herkes gece pazarı videosu çekiyor"},
+    ]})
+    assert await trends.idea_seeds("tr") == ["Gece pazarları — Herkes gece pazarı videosu çekiyor"]
+
+    seen = {}
+
+    async def complete(config, system, prompt):
+        seen["prompt"] = prompt
+        return {"topic": "Gece pazarında kaybolan bir anahtar"}
+
+    monkeypatch.setattr(script_engine, "complete_json", complete)
+    monkeypatch.setattr(ideas, "TREND_SHARE", 1.0)
+    async with _client(app) as client:
+        r = await client.post("/api/ideas", json={"format": "story", "language": "tr"})
+    assert r.json()["trend"] == "Gece pazarları"
+    assert "Gece pazarları" in seen["prompt"] and "Ünlü" not in seen["prompt"]
+    trends.configure(None)
+
+
+async def test_without_kept_trends_an_idea_is_an_angle(app, monkeypatch):
+    from app.services import trends
+
+    trends.configure(None)
+    monkeypatch.setattr(ideas, "TREND_SHARE", 1.0)
+
+    async def complete(config, system, prompt):
+        return {"topic": "Bir fikir"}
+
+    monkeypatch.setattr(script_engine, "complete_json", complete)
+    async with _client(app) as client:
+        r = await client.post("/api/ideas", json={"format": "free", "language": "pl"})
+    assert r.status_code == 200 and r.json()["trend"] is None
