@@ -5,11 +5,12 @@ import s from "./ShortPulseDemoCarousel.module.css";
 import ShortPulseDemo, { SHORTPULSE_DEMO_LENGTH, type ShortPulseDemoAssets } from "./ShortPulseDemo";
 import CaptionDemo, { CAPTION_DEMO_LENGTH, type CaptionDemoAssets } from "./CaptionDemo";
 import EditDemo, { EDIT_DEMO_LENGTH, type EditDemoAssets } from "./EditDemo";
+import StoryDemo, { STORY_DEMO_LENGTH, type StoryDemoAssets } from "./StoryDemo";
 import { SHELL, type Locale } from "./kit";
 
 /**
- * The three Studio modes as one slider: Generate from a topic → Caption or
- * dub my video → Edit my clips. Each demo plays through once, then the next
+ * The Studio modes as one slider: Generate from a topic → Caption or dub
+ * my video → Edit my clips → Story mode. Each demo plays through once, then the next
  * slides in. Tabs jump, arrows step, and on touch screens you can swipe.
  */
 
@@ -17,6 +18,7 @@ export type ShortPulseCarouselAssets = {
   generate: ShortPulseDemoAssets;
   caption: CaptionDemoAssets;
   edit: EditDemoAssets;
+  story: StoryDemoAssets;
 };
 
 type Props = {
@@ -25,13 +27,14 @@ type Props = {
   accent?: string;
   className?: string;
   /** Which slide to open on. */
-  start?: 0 | 1 | 2;
+  start?: 0 | 1 | 2 | 3;
 };
 
-const LENGTHS = [SHORTPULSE_DEMO_LENGTH, CAPTION_DEMO_LENGTH, EDIT_DEMO_LENGTH];
+const LENGTHS = [SHORTPULSE_DEMO_LENGTH, CAPTION_DEMO_LENGTH, EDIT_DEMO_LENGTH, STORY_DEMO_LENGTH];
+const COUNT = LENGTHS.length;
 /** Frames shown while a slide is waiting off to the side, and for reduced motion. */
-const POSTER = [600, 600, 600];
-const STILL = [13300, 12400, 15000];
+const POSTER = [600, 600, 600, 600];
+const STILL = [13300, 12400, 15000, 16000];
 
 const ICONS = [
   <path key="w" d="m15 4 1.5 1.5M19.5 8.5 21 10M14 8l-11 11 2 2 11-11zM18 3v2M22 7h-2M20 2l-1 1" />,
@@ -41,6 +44,7 @@ const ICONS = [
     <circle cx="6" cy="18" r="3" />
     <path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" />
   </g>,
+  <path key="b" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />,
 ];
 
 function Svg({ children }: { children: React.ReactNode }) {
@@ -81,7 +85,7 @@ export default function ShortPulseDemoCarousel({ assets, locale = "en", accent =
 
   const go = useCallback(
     (i: number) => {
-      const n = ((i % 3) + 3) % 3;
+      const n = ((i % COUNT) + COUNT) % COUNT;
       if (n === activeRef.current) return;
       hold(activeRef.current, tRef.current); // the one leaving keeps its last frame
       activeRef.current = n;
@@ -116,7 +120,7 @@ export default function ShortPulseDemoCarousel({ assets, locale = "en", accent =
         const next = tRef.current + dt;
         if (next >= LENGTHS[activeRef.current]) {
           hold(activeRef.current, LENGTHS[activeRef.current] - 1);
-          const n = (activeRef.current + 1) % 3;
+          const n = (activeRef.current + 1) % COUNT;
           hold(n, POSTER[n]);
           activeRef.current = n;
           tRef.current = 0;
@@ -168,7 +172,7 @@ export default function ShortPulseDemoCarousel({ assets, locale = "en", accent =
         onKeyDown={(e) => {
           if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
           e.preventDefault();
-          const n = (active + (e.key === "ArrowRight" ? 1 : 2)) % 3;
+          const n = (active + (e.key === "ArrowRight" ? 1 : COUNT - 1)) % COUNT;
           go(n);
           (e.currentTarget.children[n] as HTMLElement | undefined)?.focus();
         }}
@@ -211,6 +215,9 @@ export default function ShortPulseDemoCarousel({ assets, locale = "en", accent =
           </div>
           <div id="sp-demo-2" role="tabpanel" aria-hidden={active !== 2} className={`${s.slide} ${active !== 2 ? s.slideOff : ""}`}>
             <EditDemo assets={assets.edit} locale={locale} accent={accent} time={timeFor(2)} fadeEdges={false} />
+          </div>
+          <div id="sp-demo-3" role="tabpanel" aria-hidden={active !== 3} className={`${s.slide} ${active !== 3 ? s.slideOff : ""}`}>
+            <StoryDemo assets={assets.story} locale={locale} accent={accent} time={timeFor(3)} fadeEdges={false} />
           </div>
         </div>
         )}

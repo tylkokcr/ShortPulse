@@ -6,7 +6,7 @@ import ShortPulseDemoCarousel from "./demo/ShortPulseDemoCarousel";
 import type { Locale } from "./demo/kit";
 
 /**
- * The three studio modes, each played through once, right under the hero.
+ * The studio modes, each played through once, right under the hero.
  *
  * Every image is footage we may show: the topic demo's scenes are Pexels
  * (matching its stock prompts), the talking head and the six edit clips
@@ -59,6 +59,10 @@ export function ProductDemo() {
           generate: { scenes: SCENES, library: LIBRARY },
           caption: { still: "/demo/talk.jpg" },
           edit: { clips: CLIPS },
+          story: {
+            frames: ["/demo/story0.jpg", "/demo/story1.jpg", "/demo/story2.jpg", "/demo/story3.jpg", "/demo/story4.jpg"],
+            faces: ["/demo/story-yusuf.jpg", "/demo/story-leyla.jpg"],
+          },
         }}
       />
     </section>

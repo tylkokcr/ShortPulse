@@ -105,6 +105,14 @@ export const PATHS: Record<string, ReactNode> = {
       <circle cx="18" cy="16" r="3" />
     </>
   ),
+  book: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />,
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />,
   chevron: <path d="m9 6 6 6-6 6" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   back: <path d="M19 12H5M11 6l-6 6 6 6" />,
@@ -316,28 +324,28 @@ export const SHELL = {
     headers: ["STÜDYO", "PROJE", "KÜTÜPHANE"],
     credits: "kredi",
     left: "kaldı",
-    modes: ["Konudan üret", "Videomu altyazıla veya seslendir", "Kliplerimle edit"],
+    modes: ["Konudan üret", "Videomu altyazıla veya seslendir", "Kliplerimle edit", "Hikâye modu"],
   },
   en: {
     nav: ["Studio", "Library", "My files", "Connections", "Credits"],
     headers: ["STUDIO", "PROJECT", "LIBRARY"],
     credits: "credits",
     left: "remaining",
-    modes: ["Generate from a topic", "Caption or dub my video", "Edit my clips"],
+    modes: ["Generate from a topic", "Caption or dub my video", "Edit my clips", "Story mode"],
   },
   pl: {
     nav: ["Studio", "Biblioteka", "Moje pliki", "Połączenia", "Kredyty"],
     headers: ["STUDIO", "PROJEKT", "BIBLIOTEKA"],
     credits: "kredytów",
     left: "pozostało",
-    modes: ["Wygeneruj z tematu", "Dodaj napisy lub dubbing", "Montaż z moich klipów"],
+    modes: ["Wygeneruj z tematu", "Dodaj napisy lub dubbing", "Montaż z moich klipów", "Tryb historii"],
   },
   de: {
     nav: ["Studio", "Bibliothek", "Meine Dateien", "Verbindungen", "Credits"],
     headers: ["STUDIO", "PROJEKT", "BIBLIOTHEK"],
     credits: "Credits",
     left: "übrig",
-    modes: ["Aus einem Thema erzeugen", "Mein Video untertiteln oder synchronisieren", "Meine Clips schneiden"],
+    modes: ["Aus einem Thema erzeugen", "Mein Video untertiteln oder synchronisieren", "Meine Clips schneiden", "Story-Modus"],
   },
 };
 
@@ -375,8 +383,8 @@ export function Shell({ locale, credits, pillY, activeNav, header }: { locale: L
   );
 }
 
-/** The Studio hero: title with one accent word, a subline, and the three mode tabs. */
-export function StudioHead({ locale, title, sub, mode }: { locale: Locale; title: [string, string, string]; sub: string; mode: 0 | 1 | 2 }) {
+/** The Studio hero: title with one accent word, a subline, and the mode tabs. */
+export function StudioHead({ locale, title, sub, mode }: { locale: Locale; title: [string, string, string]; sub: string; mode: 0 | 1 | 2 | 3 }) {
   const L = SHELL[locale];
   return (
     <>
@@ -389,7 +397,7 @@ export function StudioHead({ locale, title, sub, mode }: { locale: Locale; title
         {sub}
       </div>
       <div className={s.abs} style={{ left: 214, top: 136, display: "flex", gap: 6 }}>
-        {(["wand", "upload", "scissors"] as const).map((ic, i) => (
+        {(["wand", "upload", "scissors", "book"] as const).map((ic, i) => (
           <span key={ic} className={`${s.chip} ${i === mode ? s.chipOn : ""}`} style={{ height: 30 }}>
             <Icon name={ic} size={13} /> {L.modes[i]}
           </span>
