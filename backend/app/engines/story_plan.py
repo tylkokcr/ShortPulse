@@ -202,6 +202,12 @@ _FORMAT_BRIEF = {
         "we follow lives its consequences, each bigger and further in time than the last. Use "
         "only the verified facts given; never invent numbers."
     ),
+    "story": (
+        "The first episode of a fictional drama series told in the first person by its main "
+        "character: a strange everyday detail hooks the viewer, two to four people whose "
+        "relationships carry the tension, and an ending that stops on a cliffhanger the next "
+        "episode picks up. Suspense, never gore; no real people."
+    ),
 }
 
 PLAN_SYSTEM = """\

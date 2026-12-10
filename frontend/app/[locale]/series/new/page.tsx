@@ -110,9 +110,10 @@ function NewSeries() {
   }, [credits, format, mode, length, planned]);
   const shape = EPISODE_SHAPE[format][length];
 
-  // A planned What if? is shown as a plan first; a story series stops for
-  // its cast to be looked at once the people are drawn (review_cast).
-  const asksForPlan = format === "what_if" && planned;
+  // A story series and a planned What if? are shown as a plan first, and
+  // nothing is spent until it is approved. A story series then stops once
+  // more, for its cast to be looked at once the people are drawn.
+  const asksForPlan = format === "story" || planned;
 
   async function askForPlan() {
     setPlanning(true);
@@ -120,10 +121,11 @@ function NewSeries() {
     try {
       const { plan } = await makePlan({
         topic: topic.trim(),
-        format: "what_if",
+        format,
         language,
         video_length: length,
         art_style: style,
+        ...(format === "story" ? { genre, setting: setting.trim() || null } : {}),
       });
       setPlan(plan);
     } catch (err) {
@@ -300,7 +302,7 @@ function NewSeries() {
                   planning ? tc("planning") : t("creating")
                 ) : (
                   <>
-                    {asksForPlan ? tc("plan") : t(format === "story" ? "create" : "createWhatIf")}
+                    {asksForPlan ? tc("plan") : t("createWhatIf")}
                     {!asksForPlan && price !== undefined && (
                       <span className="flex items-center gap-1 rounded-full bg-black/15 px-2 py-0.5 text-xs">
                         <Coins size={12} />

@@ -479,10 +479,12 @@ export function randomIdea(
 /** The plan for a topic, shown for approval before anything is spent. */
 export function makePlan(body: {
   topic: string;
-  format: "free" | "what_if";
+  format: "free" | "what_if" | "story";
   language: string;
   video_length: string;
   art_style: string;
+  genre?: string;
+  setting?: string | null;
 }): Promise<{ plan: StoryPlan }> {
   return request<{ plan: StoryPlan }>("/plan", { method: "POST", body: JSON.stringify(body) });
 }

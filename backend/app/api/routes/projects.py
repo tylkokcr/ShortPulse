@@ -125,7 +125,14 @@ async def create_project(
     # An approved plan only means something to a planned story. It is read
     # by the writer, so it is held to the topic's rules — checked here, after
     # the topic's own check, because a plan is only kept for a planned story.
-    if not config.structured_story:
+    # A story series' first episode is planned too (routes/plans), and its
+    # writer reads the plan (script_engine.approved_plan).
+    planned_series = (
+        config.script_format == ScriptFormat.STORY
+        and not config.continues_from
+        and not config.raw_script
+    )
+    if not (config.structured_story or planned_series):
         config.story_plan = None
     if config.story_plan is not None:
         text = json.dumps(config.story_plan, ensure_ascii=False)

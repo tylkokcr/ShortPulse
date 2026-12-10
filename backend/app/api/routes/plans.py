@@ -34,10 +34,13 @@ router = APIRouter(prefix="/api/plan", tags=["plan"])
 
 class PlanRequest(BaseModel):
     topic: str = Field(min_length=3, max_length=2000)
-    format: Literal["free", "what_if"] = "free"
+    format: Literal["free", "what_if", "story"] = "free"
     language: str = Field(default="en", max_length=12)
     video_length: VideoLength = VideoLength.SHORT
     art_style: str = Field(default="", max_length=40)
+    # A story series' genre and setting, as typed on its form.
+    genre: str | None = Field(default=None, max_length=80)
+    setting: str | None = Field(default=None, max_length=80)
 
 
 class PlanOut(BaseModel):
@@ -50,7 +53,7 @@ async def make_plan(
     _user_id: str | None = Depends(current_user_id),
 ) -> PlanOut:
     try:
-        content_policy.check_topic(request.topic, "")
+        content_policy.check_topic(request.topic, request.setting or "")
     except content_policy.Refused as refusal:
         raise HTTPException(
             status_code=422, detail={"error": refusal.code, "reason": refusal.reason}
@@ -63,7 +66,13 @@ async def make_plan(
     try:
         facts = await script_engine.collect_facts(request.topic, llm) if factual else []
         plan = await story_plan.make_plan(
-            story_plan.plan_request(request.topic, facts=facts),
+            story_plan.plan_request(
+                request.topic,
+                brief=script_engine.series_brief(request.genre, request.setting)
+                if request.format == "story"
+                else None,
+                facts=facts,
+            ),
             llm,
             format_brief=story_plan.format_brief(request.format),
             language_name=script_engine.LANGUAGE_NAMES.get(lang, lang),

@@ -103,3 +103,62 @@ async def test_the_plan_is_kept_only_on_a_planned_story(projects_app):
     assert kept.json()["config"]["story_plan"]["title"] == PLAN["title"]
     assert dropped.json()["config"]["story_plan"] is None
     assert huge.status_code == 422
+
+
+async def test_a_story_series_is_planned_with_its_genre_and_setting(settings, monkeypatch):
+    prompts = []
+
+    async def fake_call_json(config, system, prompt, schema):
+        prompts.append((system, prompt))
+        return PLAN
+
+    monkeypatch.setattr(script_engine, "call_json", fake_call_json)
+    app = FastAPI()
+    app.include_router(plans.router)
+    async with _client(app) as c:
+        r = await c.post("/api/plan", json={
+            "topic": "Kocam her gece 3'te mutfağa iniyor", "format": "story",
+            "language": "tr", "genre": "thriller", "setting": "Kadıköy"})
+    assert r.status_code == 200
+    system, prompt = prompts[0]
+    assert "cliffhanger" in system
+    assert "Kadıköy" in prompt
+
+
+async def test_a_story_series_keeps_its_plan(projects_app):
+    async with _client(projects_app) as c:
+        first = await c.post("/api/projects", json={
+            "topic": "t", "script_format": "story", "story_plan": PLAN})
+    assert first.json()["config"]["story_plan"]["title"] == PLAN["title"]
+
+
+def test_the_writer_is_given_the_approved_cast_exactly():
+    renamed = {
+        **PLAN,
+        "characters": [{**PLAN["characters"][0], "name": "Zeynep"}, *PLAN["characters"][1:]],
+    }
+    text = script_engine.approved_plan(renamed)
+    assert "Zeynep" in text
+    assert PLAN["title"] in text
+    assert PLAN["story"]["turn"] in text
+
+
+async def test_the_story_writer_reads_the_plan_only_for_a_first_episode(monkeypatch):
+    prompts = []
+
+    async def fake_once(topic, config, raw, length, lang, mode, fmt, previous, brief, plan=None):
+        prompts.append(plan)
+        raise script_engine.ScriptGenerationError("stop")
+
+    monkeypatch.setattr(script_engine, "_generate_script_once", fake_once)
+    with pytest.raises(script_engine.ScriptGenerationError):
+        await script_engine.generate_script(
+            "t", LLMConfig(provider=LLMProvider.OPENAI, model="m"),
+            script_format="story", plan=PLAN, max_attempts=1,
+        )
+    with pytest.raises(script_engine.ScriptGenerationError):
+        await script_engine.generate_script(
+            "t", LLMConfig(provider=LLMProvider.OPENAI, model="m"),
+            script_format="free", plan=PLAN, max_attempts=1,
+        )
+    assert prompts == [PLAN, None]

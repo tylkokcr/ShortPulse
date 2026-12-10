@@ -769,7 +769,7 @@ async def generate_script(
                 )
             return await _generate_script_once(
                 topic, config, raw_script, video_length, language, visual_mode, script_format,
-                previous, brief,
+                previous, brief, plan if script_format == "story" else None,
             )
         except ScriptGenerationError as exc:
             last_error = exc
@@ -788,11 +788,14 @@ async def _generate_script_once(
     script_format: str = "free",
     previous: ScriptOutput | None = None,
     brief: str | None = None,
+    plan: dict | None = None,
 ) -> ScriptOutput:
     system_prompt = _build_system_prompt(video_length, language, visual_mode, script_format)
     user_prompt = _build_user_prompt(topic, raw_script)
     if brief and not raw_script:
         user_prompt += f"\n{brief}"
+    if plan and previous is None and not raw_script:
+        user_prompt += "\n\n" + approved_plan(plan)
     if previous is not None and not raw_script:
         user_prompt += "\n\n" + _previous_episode(previous)
     facts: list[str] = []
@@ -908,6 +911,38 @@ async def _plan_story(
         except Exception:
             logger.warning("No ElevenLabs voice for the narrator; using the project's", exc_info=True)
     return script
+
+
+def approved_plan(plan: dict) -> str:
+    """A story series' plan, as its owner approved it, for the writer: the
+    episode is written from it rather than invented again, and the cast is
+    exactly the people they saw (and may have renamed)."""
+    raw_story = plan.get("story")
+    story: dict = raw_story if isinstance(raw_story, dict) else {}
+    beats = [
+        str(story.get(k) or "").strip()
+        for k in ("setup", "conflict", "rising", "turn", "resolution")
+    ]
+    cast = [
+        {
+            "name": str(c.get("name") or "")[:30],
+            "role": str(c.get("role") or "")[:60],
+            "gender": str(c.get("gender") or ""),
+            "age": c.get("age"),
+            "look": str(c.get("look") or "")[:300],
+        }
+        for c in plan.get("characters") or []
+        if isinstance(c, dict) and c.get("name")
+    ][:4]
+    parts = [
+        "The owner approved this plan. Write the episode from it: the same events in "
+        "this order, the turn and the cliffhanger as given.",
+        f"Title: {str(plan.get('title') or '')[:120]}",
+        "Story: " + " ".join(b for b in beats if b),
+        'The cast, exactly — use these names, genders, ages and looks as the "cast": '
+        + json.dumps(cast, ensure_ascii=False),
+    ]
+    return "\n".join(parts)
 
 
 def _previous_episode(previous: ScriptOutput) -> str:
