@@ -153,6 +153,7 @@ def beats_schema() -> dict:
                 "type": "array",
                 "items": _strict({
                     "narration": {"type": "string"},
+                    "speaker": {"type": "string"},
                     "tone": {"type": "array", "items": {"type": "string", "enum": _tones()}},
                     "characters_on_screen": {"type": "array", "items": {"type": "string"}},
                     "location_id": _nullable("string"),
@@ -264,6 +265,13 @@ to be heard: plain words, short, rhythm, a pause (…) where a storyteller \
 would breathe. The first shot is the hook — the strangest or most \
 gripping moment, in medias res. Never repeat what the last shot said. \
 Never describe the picture; move the story on.
+- speaker: "narrator" for narration. When a character says something \
+out loud, give the words a shot of their own: speaker is that \
+character's id and narration is exactly what they say — no "she said", \
+no quotation marks. A spoken line is short (2-10 words) and the speaker \
+is usually in characters_on_screen. About one shot in four is a spoken \
+line; a story with nobody to talk to has none. The narrator never \
+repeats what a line just said.
 - tone: 1-2 delivery tags for how this line is acted (the voice reads them). \
 Vary them with the story: a calm setup, tension rising, a shocked turn.
 - characters_on_screen: ids of the plan's characters visible in the \
@@ -568,6 +576,7 @@ def to_script(
         if not line or not action:
             continue
         ids = [i for i in (_id(x) for x in raw.get("characters_on_screen") or []) if i in by_id]
+        said_by = by_id.get(_id(raw.get("speaker")) or "")
         people = [by_id[i] for i in dict.fromkeys(ids)][:2]
         place = places.get(_id(raw.get("location_id")) or "")
         label = _short(raw.get("overlay_label"), 32)
@@ -594,7 +603,9 @@ def to_script(
             visual=SceneVisual(prompt=prompt, negative_prompt=keep_out),
             audio=SceneAudio(voiceover_line=line, tone=_tone(raw.get("tone"))),
             graphic=graphic if (graphic.chapter or graphic.name_card or graphic.phone) else None,
-            speaker="narrator",
+            # A character's own line, in their own voice (render_manager.
+            # voice_for_scene); everything else is the narrator's.
+            speaker=said_by.name if said_by is not None else "narrator",
             cast=[m.name for m in people],
             location=place.id if place else None,
         ))
@@ -625,8 +636,9 @@ def to_script(
             post=_to_post_copy({"post": beats.get("post")}, topic, hook, cta),
             music_mood=_music_mood(plan.get("music_mood")),
             counter=_counter(plan.get("counter")),
-            # Only the people and places a shot shows are drawn.
-            cast=[m for m in cast if any(m.name in s.cast for s in scenes)],
+            # Only the people a shot shows are drawn; the people who speak
+            # are kept too, for their voices.
+            cast=[m for m in cast if any(m.name in s.cast or m.name == s.speaker for s in scenes)],
             locations=[loc for loc in places.values() if loc.id in used],
             recap=" ".join(
                 str(v) for v in (plan.get("story") or {}).values() if isinstance(v, str)

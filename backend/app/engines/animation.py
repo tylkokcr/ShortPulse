@@ -41,6 +41,9 @@ SEGMENT_MAX_BEATS = 4
 MIN_TAKE_S = 4
 MAX_TAKE_S = 15
 MAX_REFERENCES = 9
+# The model's own limits on audio references: three, 15 s between them.
+MAX_AUDIOS = 3
+MAX_AUDIO_S = 15.0
 # scene.visual.drawn_with on a clip cut from a take: the renderer leaves it
 # as it is (no punch-in at its start — that would jolt the middle of a take).
 TAKE_MARK = "animation-take"
@@ -92,8 +95,36 @@ def plan_segments(scenes: list[Scene], durations: dict[int, float]) -> list[Segm
 
 
 def _uri(path: Path) -> str:
-    kind = "jpeg" if path.suffix.lower() in (".jpg", ".jpeg") else "png"
-    return f"data:image/{kind};base64," + base64.b64encode(path.read_bytes()).decode()
+    suffix = path.suffix.lower()
+    if suffix in (".mp3", ".wav", ".m4a"):
+        kind = {".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4"}[suffix]
+    else:
+        kind = "image/jpeg" if suffix in (".jpg", ".jpeg") else "image/png"
+    return f"data:{kind};base64," + base64.b64encode(path.read_bytes()).decode()
+
+
+def speaking_lines(segment: Segment) -> dict[int, Path]:
+    """The take's spoken lines whose speaker is in the picture, by beat
+    index: each is given to the model as an audio reference so the lips
+    move with it (tested 2026-12-07). The model re-voices what it hears and
+    changes words, so its sound is never used — the clips are cut silent
+    and our own line plays over them at the same time."""
+    out: dict[int, Path] = {}
+    total = 0.0
+    for scene, length in zip(segment.scenes, segment.durations, strict=True):
+        path = Path(scene.audio.audio_path) if scene.audio.audio_path else None
+        if (
+            scene.speaker in (None, "narrator")
+            or scene.speaker not in scene.cast
+            or path is None
+            or not path.is_file()
+            or len(out) == MAX_AUDIOS
+            or total + length > MAX_AUDIO_S
+        ):
+            continue
+        out[scene.index] = path
+        total += length
+    return out
 
 
 def segment_request(
@@ -102,9 +133,13 @@ def segment_request(
     looks: dict[str, str],
     place_for,
     style_name: str,
-) -> tuple[str, list[Path]]:
-    """The prompt for one take and the reference images it names, in order:
-    the people in its shots, then the places."""
+    lines_spoken: dict[int, Path] | None = None,
+) -> tuple[str, list[Path], list[Path]]:
+    """The prompt for one take, the reference images it names, in order
+    (the people in its shots, then the places), and the spoken lines it
+    lip-syncs (speaking_lines)."""
+    lines_spoken = lines_spoken or {}
+    audios: list[Path] = []
     refs: list[Path] = []
     names: list[str] = []
     for scene in segment.scenes:
@@ -140,8 +175,15 @@ def segment_request(
             people = [f"[Image{names.index(n) + 1}]" for n in scene.cast if n in names]
             if people:
                 who = " With " + " and ".join(people) + "."
+        talk = ""
+        if scene.index in lines_spoken and scene.speaker in names:
+            audios.append(lines_spoken[scene.index])
+            talk = (
+                f" [Image{names.index(scene.speaker) + 1}] says the line in [Audio{len(audios)}], "
+                "facing the camera, lips moving exactly with it."
+            )
         lines.append(
-            f"Shot {k}, {start:.1f}-{end:.1f}s:{where}{who} {scene.visual.prompt.strip()}"
+            f"Shot {k}, {start:.1f}-{end:.1f}s:{where}{who} {scene.visual.prompt.strip()}{talk}"
         )
         start = end
     lines.append(
@@ -150,7 +192,7 @@ def segment_request(
         "clothes as the references in every shot, and nobody else unless a shot asks for them. "
         "No text, no captions, no speech bubbles, no watermark."
     )
-    return "\n".join(lines), refs
+    return "\n".join(lines), refs, audios
 
 
 async def animate_segment(
@@ -160,6 +202,7 @@ async def animate_segment(
     out_path: Path,
     settings,
     aspect_ratio: str = "9:16",
+    audios: list[Path] | None = None,
 ) -> Path:
     """One take, downloaded to `out_path`."""
     from app.engines.visual_engine import _download, _replicate_output_url, _replicate_predict
@@ -176,6 +219,7 @@ async def animate_segment(
                 # The voices are ours (ElevenLabs, acted line by line); the
                 # model's own Turkish was unintelligible in the test.
                 "generate_audio": False,
+                **({"reference_audios": [_uri(p) for p in audios]} if audios else {}),
             },
         },
         settings,

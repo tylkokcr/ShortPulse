@@ -138,12 +138,13 @@ async def voice_pool(language: str) -> dict[str, list[str]]:
     return pool
 
 
-def assign(cast, pool: dict[str, list[str]]) -> None:
+def assign(cast, pool: dict[str, list[str]], taken: set[str] | None = None) -> None:
     """Give every cast member without one an account voice of their kind,
-    each a different one where the pool allows."""
+    each a different one where the pool allows. `taken`: voices already
+    spoken for (a planned story's narrator)."""
     from app.services.voices import _cast_kind
 
-    used = {m.voice_id for m in cast if m.voice_id}
+    used = {m.voice_id for m in cast if m.voice_id} | (taken or set())
     for member in cast:
         if member.voice_id:
             continue

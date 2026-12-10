@@ -2504,11 +2504,13 @@ async def _animate_story(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     async def one(k: int, segment) -> None:
-        prompt, refs = animation.segment_request(segment, sheets, looks, place_for, style_name)
+        prompt, refs, audios = animation.segment_request(
+            segment, sheets, looks, place_for, style_name, animation.speaking_lines(segment)
+        )
         take = out_dir / f"take_{k:02d}.mp4"
         clips = [out_dir / f"scene_{s.index:02d}_take.mp4" for s in segment.scenes]
         try:
-            await animation.animate_segment(segment, prompt, refs, take, settings, aspect)
+            await animation.animate_segment(segment, prompt, refs, take, settings, aspect, audios)
             await animation.cut_take(take, segment, clips, settings.ffmpeg_binary)
         except Exception:
             logger.warning("Animated take %d failed; its beats are drawn shot by shot", k, exc_info=True)

@@ -908,9 +908,30 @@ async def _plan_story(
             choices = pool.get(kind) or pool.get(kind.removeprefix("older_")) or []
             if choices:
                 script.narrator_voice_id = f"elevenlabs:{choices[0]}"
+            give_speakers_voices(script, plan, pool)
         except Exception:
             logger.warning("No ElevenLabs voice for the narrator; using the project's", exc_info=True)
     return script
+
+
+def give_speakers_voices(script: ScriptOutput, plan: dict, pool: dict[str, list[str]]) -> None:
+    """The people who say a line out loud, each in a voice of their own and
+    none in the narrator's — except the "I" of a first-person story, who is
+    the narrator and speaks in the narrator's voice."""
+    from app.services import elevenlabs_voices
+
+    speakers = {s.speaker for s in script.scenes if s.speaker not in (None, "narrator")}
+    if not speakers:
+        return
+    first: dict = next(iter(plan.get("characters") or []), {})
+    me = str(first.get("name") or "") if plan.get("pov") == "first" else ""
+    for member in script.cast:
+        if member.name == me and script.narrator_voice_id:
+            member.voice_id = script.narrator_voice_id
+    taken = {script.narrator_voice_id} if script.narrator_voice_id else set()
+    elevenlabs_voices.assign(
+        [m for m in script.cast if m.name in speakers], pool, taken
+    )
 
 
 def approved_plan(plan: dict) -> str:

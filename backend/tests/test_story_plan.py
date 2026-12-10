@@ -435,7 +435,7 @@ def test_a_take_names_its_people_and_places_as_references(tmp_path):
     plate.write_bytes(b"x")
     scenes = [_shot(0, ["Elif"], "kitchen"), _shot(1, [], "kitchen"), _shot(2, ["Ghost"])]
     segment = animation.Segment(scenes, [3.0, 2.5, 3.0])
-    prompt, refs = animation.segment_request(
+    prompt, refs, _ = animation.segment_request(
         segment, {"Elif": sheet}, {"Elif": "34-year-old woman, black bob"},
         lambda s: plate if s.location == "kitchen" else None, "Flat cartoon",
     )
@@ -456,7 +456,7 @@ async def test_animated_beats_skip_the_per_shot_path_and_a_failed_take_falls_bac
     script = ScriptOutput(topic="t", hook="h", total_duration_s=18, scenes=scenes)
     calls = []
 
-    async def animate(segment, prompt, refs, out, settings, aspect):
+    async def animate(segment, prompt, refs, out, settings, aspect, audios=None):
         calls.append([s.index for s in segment.scenes])
         if segment.scenes[0].index == 4:
             raise RuntimeError("model down")
@@ -483,3 +483,56 @@ async def test_animated_beats_skip_the_per_shot_path_and_a_failed_take_falls_bac
     assert calls == [[0, 1, 2, 3], [4, 5]]
     taken = [s.index for s in scenes if s.visual.drawn_with == animation.TAKE_MARK]
     assert taken == [0, 1, 2, 3]  # 4 and 5 are left to be drawn shot by shot
+
+
+def test_a_character_says_their_own_line_and_is_kept_for_their_voice():
+    beats = _beats(10)
+    beats["beats"][3] = _beat(narration="Anne, ekmek yanıyor!", speaker="can",
+                              characters_on_screen=["can"])
+    beats["beats"][4] = _beat(narration="Kim o?", speaker="ghost", characters_on_screen=[])
+    beats["beats"][5] = _beat(speaker="nobody-here")
+    script = story_plan.to_script("fırın", PLAN, beats, VideoLength.SHORT, "free")
+    assert [s.speaker for s in script.scenes[3:6]] == ["Can", "Never Seen", "narrator"]
+    # Heard but never seen: kept for the voice.
+    assert "Never Seen" in [m.name for m in script.cast]
+
+
+def test_speakers_get_voices_of_their_own_and_the_first_person_i_the_narrators():
+    from app.engines import script_engine
+
+    beats = _beats(10)
+    beats["beats"][3] = _beat(narration="Anne!", speaker="can", characters_on_screen=["can"])
+    beats["beats"][4] = _beat(narration="Geliyorum.", speaker="elif")
+    script = story_plan.to_script("fırın", {**PLAN, "pov": "first"}, beats, VideoLength.SHORT, "free")
+    script.narrator_voice_id = "elevenlabs:n1"
+    pool = {"woman": ["n1", "w2"], "boy": ["b1"], "man": ["m1"]}
+    script_engine.give_speakers_voices(script, {**PLAN, "pov": "first"}, pool)
+    voices = {m.name: m.voice_id for m in script.cast}
+    assert voices["Elif"] == "elevenlabs:n1"  # the "I" is the narrator
+    assert voices["Can"] == "elevenlabs:b1"
+
+    third = story_plan.to_script("fırın", {**PLAN, "pov": "third"}, beats, VideoLength.SHORT, "free")
+    third.narrator_voice_id = "elevenlabs:n1"
+    script_engine.give_speakers_voices(third, {**PLAN, "pov": "third"}, pool)
+    assert {m.name: m.voice_id for m in third.cast}["Elif"] == "elevenlabs:w2"  # not the narrator's
+
+
+def test_a_line_spoken_in_the_picture_is_lip_synced_in_its_take(tmp_path):
+    from app.engines import animation
+
+    sheet = tmp_path / "elif.png"
+    sheet.write_bytes(b"x")
+    line = tmp_path / "line.mp3"
+    line.write_bytes(b"x")
+    talk = _shot(1, ["Elif"], speaker="Elif")
+    talk.audio.audio_path = str(line)
+    offscreen = _shot(2, [], speaker="Elif")
+    offscreen.audio.audio_path = str(line)
+    segment = animation.Segment([_shot(0, ["Elif"]), talk, offscreen], [3.0, 2.0, 2.0])
+    spoken = animation.speaking_lines(segment)
+    assert spoken == {1: line}  # the narrator and an unseen speaker are not lip-synced
+    prompt, _, audios = animation.segment_request(
+        segment, {"Elif": sheet}, {"Elif": "woman"}, lambda s: None, "Flat", spoken
+    )
+    assert audios == [line]
+    assert "Shot 2, 3.0-5.0s: With [Image1]. event 1 [Image1] says the line in [Audio1]" in prompt
