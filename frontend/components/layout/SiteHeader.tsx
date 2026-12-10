@@ -1,13 +1,10 @@
 import { useTranslations } from "next-intl";
-import { Github, Library } from "lucide-react";
+import { Library } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/ui/Logo";
-import { AccentSwitcher } from "@/components/ui/AccentSwitcher";
 import { ConnectionsLink } from "@/components/layout/ConnectionsLink";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
-
-const REPO_URL = "https://github.com/tylkokcr/ShortPulse";
 
 // Shared by every item in the bar. Hidden below `sm`, where the header is
 // at its width budget — MobileNav carries the same links behind one
@@ -37,7 +34,7 @@ export function SiteHeader({
     // `relative` so the mobile panel can hang off the bar rather than off
     // the page, which is what keeps it under the header when the page is
     // scrolled.
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-md">
+    <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md">
       <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-4 sm:gap-4">
         <Link href="/" className="transition-opacity hover:opacity-80">
           <Logo />
@@ -52,20 +49,7 @@ export function SiteHeader({
               <ConnectionsLink className={NAV_LINK} />
             </>
           )}
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className={NAV_LINK}
-          >
-            <Github size={16} />
-            {t("source")}
-          </a>
-          {/* Hidden on small screens: five dots is a lot of tap targets to
-              spend on a phone header, and the choice is a preference rather
-              than a control anyone needs on the way to a render. */}
           <LanguageSwitcher className="hidden sm:flex" />
-          <AccentSwitcher className="hidden md:flex" />
           {right}
           <MobileNav showLibrary={showLibrary} />
         </div>

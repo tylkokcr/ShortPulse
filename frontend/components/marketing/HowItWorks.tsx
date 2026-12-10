@@ -1,41 +1,28 @@
-import { PenLine, SlidersHorizontal, Download } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Card } from "@/components/ui/Card";
 
-// Icons stay here, copy lives in the catalogue — the icon is a property
-// of the step, the sentence is a property of the language.
-const STEPS = [
-  { key: "topic", icon: PenLine },
-  { key: "look", icon: SlidersHorizontal },
-  { key: "watch", icon: Download },
-] as const;
+// Copy lives in the catalogue. Three steps, as the studio now works since
+// December 2026: say what you want, approve the plan, post the video.
+const STEPS = ["topic", "look", "watch"] as const;
 
 export function HowItWorks() {
   const t = useTranslations("howItWorks");
 
   return (
     <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-16">
-      <div className="mb-8 flex flex-col gap-2">
-        <span className="text-xs text-accent font-medium">{t("eyebrow")}</span>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {t("title")}
-        </h2>
-      </div>
+      <span className="text-sm font-medium text-accent">{t("eyebrow")}</span>
+      <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.02em] sm:text-4xl">{t("title")}</h2>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <ol className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3">
         {STEPS.map((step, i) => (
-          <Card key={step.key} interactive className="relative flex flex-col gap-3 overflow-hidden">
-            {/* Oversized step numeral as texture rather than a label — the
-                heading already says what the step is. */}
-            <span className="pointer-events-none absolute -right-2 -top-6 font-mono text-7xl font-bold text-white/[0.04]">
+          <li key={step} className="flex flex-col gap-3 rounded-3xl bg-surface p-6">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent font-display text-lg font-bold text-black">
               {i + 1}
             </span>
-            <step.icon size={20} className="text-accent" />
-            <h3 className="text-sm font-semibold">{t(`${step.key}.title`)}</h3>
-            <p className="text-xs leading-relaxed text-white/50">{t(`${step.key}.detail`)}</p>
-          </Card>
+            <h3 className="mt-1 text-lg font-semibold">{t(`${step}.title`)}</h3>
+            <p className="text-sm leading-relaxed text-white/55">{t(`${step}.detail`)}</p>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

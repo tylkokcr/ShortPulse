@@ -28,18 +28,18 @@
   },
   "howItWorks": {
     "eyebrow": "Jak to działa",
-    "title": "Trzy decyzje, resztę robi samo",
+    "title": "Napisz, zatwierdź, opublikuj",
     "topic": {
-      "title": "Podaj temat",
-      "detail": "Wystarczy jedno zdanie — model językowy napisze podział na sceny, hak i wezwanie do działania. Masz już scenariusz? Wklej go, a AI tylko podzieli go na sceny."
+      "title": "Napisz, czego chcesz",
+      "detail": "Wystarczy jedno zdanie — albo weź gotowy pomysł przez ✨. Masz własny tekst? Wklej go."
     },
     "look": {
-      "title": "Wybierz, jak ma wyglądać",
-      "detail": "Język, długość, silnik obrazu i styl napisów. Dokładny koszt w kredytach i szacowany czas renderowania widzisz, zanim cokolwiek zatwierdzisz."
+      "title": "Zatwierdź plan",
+      "detail": "AI pokazuje tytuł, postacie, narratora i cenę. Zmień imiona albo zaplanuj ponownie; nic nie jest pobierane przed zatwierdzeniem."
     },
     "watch": {
-      "title": "Patrz, jak powstaje, i publikuj",
-      "detail": "Postęp płynie na żywo przez WebSocket, etap po etapie. Dostajesz plik MP4 1080x1920 z wypalonymi napisami i przyciszoną muzyką — do pobrania, bez znaku wodnego."
+      "title": "Pobierz, opublikuj",
+      "detail": "1080×1920 z wtopionymi napisami i wyrównanym dźwiękiem. Bez znaku wodnego; pobierz albo wyślij prosto na YouTube."
     }
   },
   "builtOn": {
@@ -224,6 +224,25 @@
       },
       "examples": "Przykłady:",
       "cta": "Spróbuj własnego pytania"
+    },
+    "v2": {
+      "headline": "Napisz jedno zdanie, dostań <mark>historię</mark>.",
+      "sub": "AI planuje postacie, głosy i sceny; ty zatwierdzasz, a wraca pionowy film gotowy do publikacji.",
+      "watch": "Zobacz przykłady",
+      "free": "{credits} darmowych kredytów · bez karty · bez subskrypcji",
+      "phoneCaption": "Nieznany numer",
+      "reelTitle": "Wszystko to <mark>prawdziwe</mark> wyniki",
+      "reelSub": "Z pomysłu w jednym zdaniu, bez ręcznych poprawek.",
+      "reel": {
+        "story": "Historia",
+        "whatIf": "Co by było, gdyby?",
+        "series": "Serial",
+        "anime": "Styl anime",
+        "clay": "Animacja plastelinowa",
+        "comic": "Komiks"
+      },
+      "extrasTitle": "Potrafi też",
+      "ctaTitle": "Twój pierwszy film jest <mark>jedno zdanie</mark> stąd."
     }
   },
   "examples": {

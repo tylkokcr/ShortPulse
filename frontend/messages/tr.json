@@ -28,18 +28,18 @@
   },
   "howItWorks": {
     "eyebrow": "Nasıl çalışır",
-    "title": "Üç karar, gerisi kendiliğinden",
+    "title": "Yaz, onayla, paylaş",
     "topic": {
-      "title": "Bir konu ver",
-      "detail": "Tek cümle yeter — sahne dökümünü, açılışı ve kapanış çağrısını dil modeli yazar. Metnin hazırsa yapıştır, yapay zekâ yalnızca sahnelere böler."
+      "title": "Ne istediğini yaz",
+      "detail": "Bir cümle yeter — ya da ✨ ile hazır bir fikir al. Kendi metnin varsa onu da yapıştırabilirsin."
     },
     "look": {
-      "title": "Görünümünü seç",
-      "detail": "Dil, uzunluk, görsel motor ve altyazı stili. Başlamadan önce tam kredi maliyetini ve tahmini süreyi görürsün."
+      "title": "Planı onayla",
+      "detail": "Yapay zekâ başlığı, karakterleri, anlatıcıyı ve fiyatı gösterir. İsimleri değiştir ya da yeniden planlat; onaylamadan kredi harcanmaz."
     },
     "watch": {
-      "title": "Oluşmasını izle, sonra paylaş",
-      "detail": "İlerleme WebSocket üzerinden aşama aşama akar. Elinde altyazısı gömülü, müziği kısılmış 1080x1920 MP4 kalır — filigransız, indirip istediğini yaparsın."
+      "title": "İndir, paylaş",
+      "detail": "Altyazısı gömülü, sesi dengelenmiş 1080×1920 video. Filigran yok; indir ya da doğrudan YouTube'a gönder."
     }
   },
   "builtOn": {
@@ -224,6 +224,25 @@
       },
       "examples": "Örnekler:",
       "cta": "Kendi sorunu dene"
+    },
+    "v2": {
+      "headline": "Bir cümle yaz, <mark>hikâyesi</mark> çıksın.",
+      "sub": "Karakterleri, sesleri ve sahneleri yapay zekâ planlar; sen onaylarsın, paylaşmaya hazır dikey video gelir.",
+      "watch": "Örnekleri izle",
+      "free": "{credits} ücretsiz kredi · kart gerekmez · abonelik yok",
+      "phoneCaption": "Bilinmeyen numara",
+      "reelTitle": "Hepsi <mark>gerçek</mark> çıktı",
+      "reelSub": "Tek cümlelik bir fikirden, elle hiçbir düzeltme yapılmadan.",
+      "reel": {
+        "story": "Hikâye",
+        "whatIf": "Ne olurdu?",
+        "series": "Hikâye dizisi",
+        "anime": "Anime stili",
+        "clay": "Kil animasyon",
+        "comic": "Çizgi roman"
+      },
+      "extrasTitle": "Bunlar da var",
+      "ctaTitle": "İlk videon <mark>bir cümle</mark> uzağında."
     }
   },
   "examples": {

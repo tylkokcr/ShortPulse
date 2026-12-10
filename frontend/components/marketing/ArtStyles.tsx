@@ -56,8 +56,8 @@ export function ArtStyles() {
   return (
     <section id="styles" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-16">
       <div className="mb-8 flex flex-col gap-2">
-        <span className="text-xs text-accent font-medium">{t("eyebrow")}</span>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        <span className="text-sm font-medium text-accent">{t("eyebrow")}</span>
+        <h2 className="font-display text-3xl font-bold tracking-[-0.02em] sm:text-4xl">
           {t("title")}
         </h2>
         <p className="max-w-xl text-sm text-white/50">
@@ -65,7 +65,7 @@ export function ArtStyles() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
         {styles.map((style) => (
           <StyleCard key={style.id} style={style} />
         ))}
@@ -107,7 +107,7 @@ function StyleCard({ style }: { style: ArtStyle }) {
       onMouseEnter={play}
       onMouseLeave={stop}
     >
-      <div className="overflow-hidden rounded-md border border-border transition-all duration-300 group-hover:border-border-strong group-hover:shadow-xl group-hover:shadow-black/40">
+      <div className="overflow-hidden rounded-3xl transition-all duration-300 group-hover:border-border-strong group-hover:shadow-xl group-hover:shadow-black/40">
         <video
           ref={videoRef}
           src={`/art-styles/${style.id}.mp4`}

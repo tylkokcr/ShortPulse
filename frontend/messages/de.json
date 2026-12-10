@@ -27,19 +27,19 @@
     "creditsCount": "{count} Credits"
   },
   "howItWorks": {
-    "eyebrow": "So funktioniert es",
-    "title": "Drei Entscheidungen, den Rest macht es selbst",
+    "eyebrow": "So funktioniert's",
+    "title": "Schreiben, freigeben, teilen",
     "topic": {
-      "title": "Gib ihm ein Thema",
-      "detail": "Eine Zeile genügt — das Sprachmodell schreibt die Szenenaufteilung, den Einstieg und den Call-to-Action. Skript schon fertig? Einfügen, und die KI teilt es nur in Szenen auf."
+      "title": "Sag, was du willst",
+      "detail": "Ein Satz reicht — oder hol dir mit ✨ eine fertige Idee. Eigener Text? Einfach einfügen."
     },
     "look": {
-      "title": "Wähle, wie es aussieht",
-      "detail": "Sprache, Länge, Bildengine und Untertitelstil. Die genauen Credit-Kosten und eine geschätzte Renderzeit stehen fest, bevor du dich festlegst."
+      "title": "Plan freigeben",
+      "detail": "Die KI zeigt Titel, Figuren, Erzähler und Preis. Namen ändern oder neu planen; vor der Freigabe wird nichts abgebucht."
     },
     "watch": {
-      "title": "Zusehen, dann posten",
-      "detail": "Der Fortschritt läuft live über einen WebSocket, Stufe für Stufe. Heraus kommt ein 1080x1920-MP4 mit eingebrannten Untertiteln und abgesenkter Musik — zum Herunterladen, ohne Wasserzeichen."
+      "title": "Laden, teilen",
+      "detail": "1080×1920 mit eingebrannten Untertiteln und ausgeglichenem Ton. Kein Wasserzeichen; herunterladen oder direkt zu YouTube senden."
     }
   },
   "builtOn": {
@@ -224,6 +224,25 @@
       },
       "examples": "Beispiele:",
       "cta": "Eigene Frage ausprobieren"
+    },
+    "v2": {
+      "headline": "Schreib einen Satz, bekomm die <mark>Geschichte</mark>.",
+      "sub": "Die KI plant Figuren, Stimmen und Szenen; du gibst frei, und ein fertiges Hochformat-Video kommt zurück.",
+      "watch": "Beispiele ansehen",
+      "free": "{credits} Gratis-Credits · keine Karte · kein Abo",
+      "phoneCaption": "Unbekannte Nummer",
+      "reelTitle": "Alles <mark>echte</mark> Ergebnisse",
+      "reelSub": "Aus einer Idee in einem Satz, ohne Nacharbeit von Hand.",
+      "reel": {
+        "story": "Geschichte",
+        "whatIf": "Was wäre, wenn?",
+        "series": "Serie",
+        "anime": "Anime-Stil",
+        "clay": "Knetanimation",
+        "comic": "Comic"
+      },
+      "extrasTitle": "Außerdem kann es",
+      "ctaTitle": "Dein erstes Video ist <mark>einen Satz</mark> entfernt."
     }
   },
   "examples": {

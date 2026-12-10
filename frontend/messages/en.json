@@ -28,18 +28,18 @@
   },
   "howItWorks": {
     "eyebrow": "How it works",
-    "title": "Three decisions, then it runs itself",
+    "title": "Write, approve, share",
     "topic": {
-      "title": "Give it a topic",
-      "detail": "One line is enough — the LLM writes the scene breakdown, the hook and the call to action. Already have a script? Paste it and the AI only splits it into scenes."
+      "title": "Say what you want",
+      "detail": "One sentence is enough — or take a ready idea with ✨. Have your own script? Paste that instead."
     },
     "look": {
-      "title": "Pick how it looks",
-      "detail": "Language, length, visual engine and caption style. The exact credit cost and an estimated render time are shown before you commit to anything."
+      "title": "Approve the plan",
+      "detail": "The AI shows the title, the characters, the narrator and the price. Rename people or plan again; no credits are spent until you approve."
     },
     "watch": {
-      "title": "Watch it build, then post it",
-      "detail": "Progress streams live over a WebSocket, stage by stage. You get a 1080x1920 MP4 with burned-in captions and ducked music — yours to download, no watermark."
+      "title": "Download, post",
+      "detail": "1080×1920 with burned-in captions and balanced sound. No watermark; download it or send it straight to YouTube."
     }
   },
   "builtOn": {
@@ -224,6 +224,25 @@
       },
       "examples": "Examples:",
       "cta": "Try your own question"
+    },
+    "v2": {
+      "headline": "Write one sentence, get the <mark>story</mark>.",
+      "sub": "AI plans the characters, voices and scenes; you approve, and a vertical video ready to post comes back.",
+      "watch": "Watch examples",
+      "free": "{credits} free credits · no card · no subscription",
+      "phoneCaption": "Unknown number",
+      "reelTitle": "All <mark>real</mark> output",
+      "reelSub": "From a one-sentence idea, with nothing fixed by hand.",
+      "reel": {
+        "story": "Story",
+        "whatIf": "What if?",
+        "series": "Story series",
+        "anime": "Anime style",
+        "clay": "Claymation",
+        "comic": "Comic"
+      },
+      "extrasTitle": "It also does",
+      "ctaTitle": "Your first video is <mark>one sentence</mark> away."
     }
   },
   "examples": {

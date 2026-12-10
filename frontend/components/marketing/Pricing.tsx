@@ -117,10 +117,10 @@ export function Pricing() {
   return (
     <section id="pricing" className="mx-auto max-w-6xl px-6 py-16">
       <div className="mb-8 flex flex-col gap-2">
-        <span className="text-xs text-accent font-medium">
+        <span className="text-sm font-medium text-accent">
           {t("eyebrow")}
         </span>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h2>
+        <h2 className="font-display text-3xl font-bold tracking-[-0.02em] sm:text-4xl">{t("title")}</h2>
         <p className="max-w-xl text-sm text-white/50">{t("intro")}</p>
       </div>
 
@@ -269,7 +269,7 @@ export function Pricing() {
           fragments onto a sentence: " · 3 = AI stills" concatenated mid-line
           assumes an English word order that three of the four languages
           here do not share. */}
-      <p className="mt-4 font-mono text-[11px] text-white/30">
+      <p className="mt-4 tabular-nums text-[11px] text-white/30">
         {t("tariff.note", {
           rates: [
             t("tariff.stock", { n: rates.stock }),
@@ -295,7 +295,7 @@ export function Pricing() {
           Only alongside real prices: with no Stripe there is nothing here
           to be in a currency at all. */}
       {sold && (
-        <p className="mt-1 font-mono text-[11px] text-white/30">
+        <p className="mt-1 tabular-nums text-[11px] text-white/30">
           {t("currencyNote", { currency: currency.toUpperCase() })}
         </p>
       )}

@@ -23,10 +23,10 @@ export function Faq({ signupCredits }: { signupCredits: number }) {
   return (
     <section id="faq" className="mx-auto max-w-4xl scroll-mt-20 px-6 py-16">
       <div className="mb-8 flex flex-col gap-2">
-        <span className="text-xs text-accent font-medium">
+        <span className="text-sm font-medium text-accent">
           {t("eyebrow")}
         </span>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h2>
+        <h2 className="font-display text-3xl font-bold tracking-[-0.02em] sm:text-4xl">{t("title")}</h2>
       </div>
 
       <div className="flex flex-col gap-8">
@@ -41,7 +41,7 @@ export function Faq({ signupCredits }: { signupCredits: number }) {
               // search even while collapsed.
               <details
                 key={item}
-                className="group rounded-lg border border-border bg-surface transition-colors hover:border-border-strong"
+                className="group rounded-3xl bg-surface transition-colors hover:border-border-strong"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-medium marker:hidden">
                   {t(`items.${item}.q`)}
