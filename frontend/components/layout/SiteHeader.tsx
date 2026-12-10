@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Library } from "lucide-react";
+import { AccentSwitcher } from "@/components/ui/AccentSwitcher";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { ConnectionsLink } from "@/components/layout/ConnectionsLink";
@@ -49,6 +50,7 @@ export function SiteHeader({
               <ConnectionsLink className={NAV_LINK} />
             </>
           )}
+          <AccentSwitcher className="hidden md:flex" />
           <LanguageSwitcher className="hidden sm:flex" />
           {right}
           <MobileNav showLibrary={showLibrary} />

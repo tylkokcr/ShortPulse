@@ -8,7 +8,6 @@ import {
   Film,
   Music,
   Globe,
-  Server,
   Lock,
   Check,
   X,
@@ -32,6 +31,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { WaveFloor } from "./WaveFloor";
+import { BackToTop } from "./BackToTop";
 import { WordReveal } from "@/components/ui/WordReveal";
 import { CountUp } from "@/components/ui/CountUp";
 import { PhoneFrame } from "./PhoneFrame";
@@ -39,7 +39,6 @@ import { NewShowcase } from "@/components/marketing/NewShowcase";
 import { Examples } from "./Examples";
 import { Pricing } from "./Pricing";
 import { BuiltOn } from "./BuiltOn";
-import { CaptionStyles } from "./CaptionStyles";
 import { ArtStyles } from "./ArtStyles";
 import { HowItWorks } from "./HowItWorks";
 import { ClipShowcase } from "@/components/marketing/ClipShowcase";
@@ -96,8 +95,6 @@ const FEATURE_KEYS = [
 const COMPARISON_KEYS = [
   "price", "idle", "source", "where", "custom", "credits",
 ] as const;
-
-const LIMITATION_KEYS = ["stills", "aiVideo", "llm", "stock"] as const;
 
 export function Landing() {
   const signupCredits = useSignupCredits();
@@ -261,10 +258,6 @@ export function Landing() {
       </Reveal>
 
       <Reveal>
-        <CaptionStyles />
-      </Reveal>
-
-      <Reveal>
         <EditorShowcase />
       </Reveal>
 
@@ -385,31 +378,6 @@ export function Landing() {
         <Pricing />
       </Reveal>
 
-      {/* Honesty / limitations */}
-      <Reveal>
-        <section className="mx-auto max-w-6xl px-6 py-16">
-          <Card className="flex flex-col gap-5 rounded-3xl bg-surface-raised sm:flex-row sm:items-start sm:gap-8">
-            <div className="flex shrink-0 items-center gap-2 sm:w-56">
-              <Server size={18} className="text-white/40" />
-              <h3 className="text-sm font-semibold text-white/80">{t("limits.title")}</h3>
-            </div>
-            <div className="flex flex-col gap-2.5">
-              <p className="text-sm text-white/50">
-                {t("limits.intro")}
-              </p>
-              <ul className="flex flex-col gap-1.5">
-                {LIMITATION_KEYS.map((key) => (
-                  <li key={key} className="flex gap-2 text-sm text-white/50">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-white/30" />
-                    {t(`limits.${key}`)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Card>
-        </section>
-      </Reveal>
-
       <Reveal>
         <Faq signupCredits={signupCredits} />
       </Reveal>
@@ -488,6 +456,7 @@ export function Landing() {
           ShortPulse
         </p>
       </footer>
+      <BackToTop />
     </div>
   );
 }
