@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, HelpCircle, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Folder, HelpCircle, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { listProjects } from "@/lib/api";
-import { groupSeries, type FormatChoice, type Series } from "@/lib/series";
+import { groupFolders, groupSeries, hasVideo, type FormatChoice, type Series } from "@/lib/series";
 import { AppShell } from "@/components/layout/AppShell";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
-import { SeriesCard } from "@/components/series/SeriesCard";
+import { FolderCard, SeriesCard } from "@/components/series/SeriesCard";
 
 /**
  * Formats: the kinds of video with rules and a look of their own — a one-off
@@ -154,14 +154,81 @@ function SeriesHub() {
           </Link>
         </div>
       ) : (
-        <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
-          {series.map((s, i) => (
+        <MySeries series={series} />
+      )}
+    </AppShell>
+  );
+}
+
+const GRID = "mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5";
+
+/**
+ * The account's series, tidied: series of one idea in a folder, and the
+ * ones that never got a finished episode (failed, abandoned) folded away
+ * at the bottom — still there, just not between the ones that worked.
+ */
+function MySeries({ series }: { series: Series[] }) {
+  const t = useTranslations("app.series");
+  const [open, setOpen] = useState<string | null>(null);
+  const made = series.filter(hasVideo);
+  const unfinished = series.filter((s) => !hasVideo(s));
+  const folders = groupFolders(made);
+  const folder = folders.find((f) => f.key === open);
+
+  if (folder) {
+    return (
+      <div className="animate-fade-up">
+        <button
+          type="button"
+          onClick={() => setOpen(null)}
+          className="mt-4 flex items-center gap-1.5 text-sm text-white/55 transition-colors hover:text-white"
+        >
+          <ArrowLeft size={14} />
+          {t("allSeries")}
+        </button>
+        <p className="mt-3 flex items-center gap-2 text-lg font-semibold">
+          <Folder size={18} className="text-accent" />
+          {folder.topic}
+        </p>
+        <div className={GRID}>
+          {folder.series.map((s, i) => (
             <Reveal key={s.id} delay={(i % 5) * 55}>
               <SeriesCard series={s} />
             </Reveal>
           ))}
         </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {folders.length > 0 && (
+        <div className={GRID}>
+          {folders.map((f, i) => (
+            <Reveal key={f.key} delay={(i % 5) * 55}>
+              {f.series.length > 1 ? (
+                <FolderCard folder={f} onOpen={() => setOpen(f.key)} />
+              ) : (
+                <SeriesCard series={f.series[0]} />
+              )}
+            </Reveal>
+          ))}
+        </div>
       )}
-    </AppShell>
+      {unfinished.length > 0 && (
+        <details className="group mt-10">
+          <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm text-white/50 transition-colors hover:text-white">
+            <ChevronDown size={15} className="transition-transform group-open:rotate-180" />
+            {t("unfinished", { count: unfinished.length })}
+          </summary>
+          <div className={GRID}>
+            {unfinished.map((s) => (
+              <SeriesCard key={s.id} series={s} />
+            ))}
+          </div>
+        </details>
+      )}
+    </>
   );
 }

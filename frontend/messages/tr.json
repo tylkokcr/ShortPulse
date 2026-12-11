@@ -1419,7 +1419,10 @@
       "newWhatIfIntro": "Bir varsayım seç; senaryoyu gerçek bilgilerle yapay zekâ yazar, grafikler ve anlatıcı sesiyle videoya döner.",
       "newTitleRich": "Yeni bir <mark>dizi</mark> başlat",
       "newWhatIfTitleRich": "Bir <mark>“Ne olurdu?”</mark> sor",
-      "titleRich": "Hazır <mark>formatlar</mark>"
+      "titleRich": "Hazır <mark>formatlar</mark>",
+      "folderCount": "{count, plural, one {# dizi} other {# dizi}}",
+      "allSeries": "Tüm diziler",
+      "unfinished": "Bitmemiş diziler ({count})"
     },
     "castReview": {
       "title": "Oyuncu kadrosu",

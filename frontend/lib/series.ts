@@ -47,6 +47,42 @@ export function groupSeries(projects: Project[]): Series[] {
     );
 }
 
+/** A series' name: the title its plan was approved under, else its topic. */
+export function seriesTitle(series: Series): string {
+  const first = series.episodes[0];
+  return first.config.story_plan?.title?.trim() || first.config.topic.split(" · ")[0];
+}
+
+/** Whether any episode of it was finished. */
+export function hasVideo(series: Series): boolean {
+  return series.episodes.some((e) => e.status === "complete");
+}
+
+/** Series started from the same idea, together. */
+export interface SeriesFolder {
+  key: string;
+  topic: string;
+  series: Series[];
+}
+
+/**
+ * The hub's folders: every series started from the same topic in one,
+ * because trying an idea again (another style, a better cast) is how
+ * series get made — and five posters of one idea side by side was the
+ * mess on the hub. Made, not kept: no folder record to look after.
+ */
+export function groupFolders(all: Series[]): SeriesFolder[] {
+  const folders = new Map<string, SeriesFolder>();
+  for (const s of all) {
+    const topic = s.episodes[0].config.topic.split(" · ")[0].trim();
+    const key = topic.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const folder = folders.get(key) ?? { key, topic, series: [] };
+    folder.series.push(s);
+    folders.set(key, folder);
+  }
+  return [...folders.values()];
+}
+
 /** The series an episode belongs to, by any of its episodes' ids. */
 export function seriesOf(all: Series[], projectId: string): Series | undefined {
   return all.find((s) => s.episodes.some((e) => e.config.id === projectId));

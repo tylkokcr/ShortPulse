@@ -6,7 +6,6 @@ import {
   Frame,
   FileText,
   Palette,
-  Clock,
   Music as MusicIcon,
   Wand2,
   Upload,
@@ -21,7 +20,6 @@ import { PlanCard } from "@/components/studio/PlanCard";
 import { useShortPulseStore } from "@/lib/store";
 import { Button } from "@/components/ui/Button";
 import { AppShell } from "@/components/layout/AppShell";
-import { DurationSelector } from "@/components/editor/DurationSelector";
 import { LanguageSelector } from "@/components/editor/LanguageSelector";
 import { OutroToggle } from "@/components/editor/OutroToggle";
 import { CensorToggle } from "@/components/editor/CensorToggle";
@@ -31,6 +29,7 @@ import { VisualSelector } from "@/components/visual/VisualSelector";
 import { CaptionStyleSelector } from "@/components/editor/CaptionStyleSelector";
 import { CaptionPlacement } from "@/components/editor/CaptionPlacement";
 import { presetById } from "@/lib/captionStyles";
+import { useCaptionPresetText } from "@/lib/captionPresetText";
 import { ArtStyleSelector } from "@/components/editor/ArtStyleSelector";
 import { NegativePrompt } from "@/components/editor/NegativePrompt";
 import { AspectRatioSelector } from "@/components/editor/AspectRatioSelector";
@@ -87,7 +86,6 @@ const mark = (chunks: React.ReactNode) => <span className="mark">{chunks}</span>
 const GROUPS = [
   { id: "format", icon: Frame },
   { id: "look", icon: Palette },
-  { id: "length", icon: Clock },
   { id: "audio", icon: MusicIcon },
   { id: "finishing", icon: Wand2 },
 ] as const;
@@ -114,6 +112,7 @@ function CreateVideo() {
   const [uploadAsideOpen, setUploadAsideOpen] = useState(false);
 
   const artStyleText = useArtStyleText();
+  const captionName = useCaptionPresetText()(presetById(draft.captionPreset)).name;
   const [planning, setPlanning] = useState(false);
   // The plan on screen, waiting for a yes; null while the box is showing.
   const [plan, setPlan] = useState<StoryPlan | null>(null);
@@ -174,24 +173,10 @@ function CreateVideo() {
         <Field label={t("fields.language")}>
           <LanguageSelector />
         </Field>
-      </>
-    ),
-    look: (
-      <>
-        <Field label={t("fields.visualStyle")}>
-          <VisualSelector />
-        </Field>
-        <Field label={t("fields.artStyle")}>
-          <ArtStyleSelector />
-        </Field>
-        <Field label={t("fields.negativePrompt")}>
-          <NegativePrompt />
-        </Field>
-        {/* The same treatment as the audio catalogues, and for the same
-            reason: eleven preset tiles plus a placement control is the
-            single biggest block in this panel, and it already has an
-            answer. */}
-        <FieldDisclosure label={t("fields.captionStyle")} value={draft.captionPreset}>
+        {/* Captions sit with the format, not at the foot of the look
+            panel, where nobody found them. Folded: eleven preset tiles
+            plus placement is a big block with an answer already. */}
+        <FieldDisclosure label={t("fields.captionStyle")} value={captionName}>
           <CaptionStyleSelector />
           {/* Placement below the looks rather than beside them: you pick a
               style, then decide where it sits — and it survives changing
@@ -207,7 +192,19 @@ function CreateVideo() {
         </FieldDisclosure>
       </>
     ),
-    length: <DurationSelector />,
+    look: (
+      <>
+        <Field label={t("fields.visualStyle")}>
+          <VisualSelector />
+        </Field>
+        <Field label={t("fields.artStyle")}>
+          <ArtStyleSelector />
+        </Field>
+        <Field label={t("fields.negativePrompt")}>
+          <NegativePrompt />
+        </Field>
+      </>
+    ),
     audio: (
       <>
         {/* Both already have an answer, and both answers are usually the
@@ -247,9 +244,8 @@ function CreateVideo() {
   };
 
   const summaries: Record<GroupId, string> = {
-    format: `${draft.aspectRatio} · ${draft.language.toUpperCase()}`,
-    look: `${draft.visualMode.replace("_", " ")} · ${draft.artStyle} · ${draft.captionPreset}`,
-    length: lengthLabel,
+    format: `${draft.aspectRatio} · ${draft.language.toUpperCase()} · ${captionName}`,
+    look: `${draft.visualMode.replace("_", " ")} · ${draft.artStyle}`,
     audio: t("summary.audio", { voice: voiceLabel, music: musicLabel }),
     finishing: [
       draft.outroEnabled ? t("summary.outroOn") : t("summary.outroOff"),

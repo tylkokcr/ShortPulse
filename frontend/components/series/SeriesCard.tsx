@@ -1,47 +1,59 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen, Biohazard, Loader2 } from "lucide-react";
+import { BookOpen, Biohazard, Folder, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { getMediaUrl, type MediaUrl } from "@/lib/api";
-import type { Series } from "@/lib/series";
+import { getMediaUrl } from "@/lib/api";
+import { seriesTitle, type Series, type SeriesFolder } from "@/lib/series";
+
+/** The poster of a series' latest finished episode, once it is fetched. */
+function usePoster(series: Series): string | null {
+  const shown = [...series.episodes].reverse().find((e) => e.status === "complete");
+  const id = shown?.config.id;
+  const [poster, setPoster] = useState<string | null>(null);
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    getMediaUrl(id)
+      .then((m) => live && setPoster(m.poster_url ?? null))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  return poster;
+}
+
+function Poster({ series, className = "" }: { series: Series; className?: string }) {
+  const poster = usePoster(series);
+  const Icon = series.format === "story" ? BookOpen : Biohazard;
+  return (
+    <div className={`overflow-hidden rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] ${className}`}>
+      {poster ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={poster} alt="" className="h-full w-full object-cover" />
+      ) : (
+        <div className="flex h-full items-center justify-center bg-gradient-to-b from-surface-raised to-background">
+          <Icon size={26} className="text-white/20" />
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** One series on the hub: its latest episode's poster, its name, how many
  *  episodes, and whether one is still being made. */
 export function SeriesCard({ series }: { series: Series }) {
   const t = useTranslations("app.series");
-  const first = series.episodes[0];
-  const last = series.episodes.at(-1) ?? first;
-  const shown = [...series.episodes].reverse().find((e) => e.status === "complete");
+  const last = series.episodes.at(-1) ?? series.episodes[0];
   const working = last.status === "rendering" || last.status === "draft";
-  const [media, setMedia] = useState<MediaUrl | null>(null);
-
-  useEffect(() => {
-    if (!shown) return;
-    let live = true;
-    getMediaUrl(shown.config.id)
-      .then((m) => live && setMedia(m))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [shown]);
-
   const Icon = series.format === "story" ? BookOpen : Biohazard;
-  const title = first.config.topic.split(" · ")[0];
 
   return (
     <Link href={`/series/${series.id}`} className="group flex flex-col gap-2">
-      <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] transition-colors group-hover:border-border-strong">
-        {media?.poster_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={media.poster_url} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full items-center justify-center bg-gradient-to-b from-surface-raised to-background">
-            <Icon size={26} className="text-white/20" />
-          </div>
-        )}
+      <div className="relative aspect-[9/16]">
+        <Poster series={series} className="h-full transition-opacity group-hover:opacity-90" />
         <span className="absolute left-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white/80 backdrop-blur">
           {t("episodes", { count: series.episodes.length })}
         </span>
@@ -54,8 +66,43 @@ export function SeriesCard({ series }: { series: Series }) {
       </div>
       <div className="flex items-start gap-1.5">
         <Icon size={12} className="mt-0.5 shrink-0 text-accent" />
-        <span className="line-clamp-2 text-xs font-medium leading-snug">{title}</span>
+        <span className="line-clamp-2 text-xs font-medium leading-snug">{seriesTitle(series)}</span>
       </div>
     </Link>
+  );
+}
+
+/** Several series from one idea: their posters stacked like a folder's
+ *  pages, the idea, and how many. Opens on the hub itself. */
+export function FolderCard({ folder, onOpen }: { folder: SeriesFolder; onOpen: () => void }) {
+  const t = useTranslations("app.series");
+  const [front, ...rest] = folder.series;
+  const behind = rest.slice(0, 2);
+
+  return (
+    <button type="button" onClick={onOpen} className="group flex flex-col gap-2 text-left">
+      <div className="relative aspect-[9/16]">
+        {behind.map((s, i) => (
+          <Poster
+            key={s.id}
+            series={s}
+            className={`absolute inset-0 opacity-50 transition-transform duration-300 ${
+              i === 0
+                ? "translate-x-[6%] -translate-y-[3%] rotate-[4deg] group-hover:rotate-[6deg]"
+                : "-translate-x-[6%] -translate-y-[2%] -rotate-[4deg] group-hover:-rotate-[6deg]"
+            }`}
+          />
+        ))}
+        <Poster series={front} className="absolute inset-0 shadow-[0_8px_24px_rgba(0,0,0,.5)]" />
+        <span className="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white/80 backdrop-blur">
+          <Folder size={10} />
+          {t("folderCount", { count: folder.series.length })}
+        </span>
+      </div>
+      <div className="flex items-start gap-1.5">
+        <Folder size={12} className="mt-0.5 shrink-0 text-accent" />
+        <span className="line-clamp-2 text-xs font-medium leading-snug">{folder.topic}</span>
+      </div>
+    </button>
   );
 }

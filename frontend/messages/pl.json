@@ -1419,7 +1419,10 @@
       "newWhatIfIntro": "Wybierz założenie; AI napisze je z prawdziwych faktów i zrobi z niego film z grafikami i narratorem.",
       "newTitleRich": "Zacznij <mark>serial</mark>",
       "newWhatIfTitleRich": "Zadaj pytanie <mark>„Co by było, gdyby?”</mark>",
-      "titleRich": "Gotowe <mark>formaty</mark>"
+      "titleRich": "Gotowe <mark>formaty</mark>",
+      "folderCount": "{count, plural, one {# serial} few {# seriale} many {# seriali} other {# seriali}}",
+      "allSeries": "Wszystkie seriale",
+      "unfinished": "Nieukończone seriale ({count})"
     },
     "castReview": {
       "title": "Obsada",

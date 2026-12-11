@@ -38,6 +38,7 @@ export function Composer({
 }) {
   const t = useTranslations("studio.compose");
   const tl = useTranslations("studio.length");
+  const td = useTranslations("studio.duration");
   const { draft, setDraft } = useShortPulseStore();
   const [script, setScript] = useState(draft.rawScript.trim().length > 0);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -85,6 +86,7 @@ export function Composer({
                 type="button"
                 onClick={() => setDraft({ videoLength: length })}
                 aria-pressed={draft.videoLength === length}
+                title={td(length)}
                 className={clsx(
                   "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
                   draft.videoLength === length ? "bg-white text-black" : "text-white/55 hover:text-white"

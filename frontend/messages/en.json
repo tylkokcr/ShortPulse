@@ -1419,7 +1419,10 @@
       "newWhatIfIntro": "Pick a hypothetical; the AI writes it from real facts and turns it into a video with graphics and a narrator.",
       "newTitleRich": "Start a <mark>series</mark>",
       "newWhatIfTitleRich": "Ask a <mark>“What if?”</mark>",
-      "titleRich": "Ready-made <mark>formats</mark>"
+      "titleRich": "Ready-made <mark>formats</mark>",
+      "folderCount": "{count, plural, one {# series} other {# series}}",
+      "allSeries": "All series",
+      "unfinished": "Unfinished series ({count})"
     },
     "castReview": {
       "title": "The cast",

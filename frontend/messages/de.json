@@ -1419,7 +1419,10 @@
       "newWhatIfIntro": "Wähle eine Annahme; die KI schreibt sie aus echten Fakten und macht daraus ein Video mit Grafiken und Erzähler.",
       "newTitleRich": "Starte eine <mark>Serie</mark>",
       "newWhatIfTitleRich": "Frag <mark>„Was wäre, wenn?“</mark>",
-      "titleRich": "Fertige <mark>Formate</mark>"
+      "titleRich": "Fertige <mark>Formate</mark>",
+      "folderCount": "{count, plural, one {# Serie} other {# Serien}}",
+      "allSeries": "Alle Serien",
+      "unfinished": "Unfertige Serien ({count})"
     },
     "castReview": {
       "title": "Die Besetzung",
