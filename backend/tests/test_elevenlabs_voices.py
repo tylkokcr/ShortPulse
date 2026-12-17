@@ -18,6 +18,7 @@ class FakeEleven:
     def __init__(self):
         self.added: list[str] = []
         self.spoken: list[dict] = []
+        self.designed: list[dict] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         assert request.headers["xi-api-key"] == "xi-test"
@@ -40,6 +41,11 @@ class FakeEleven:
             new = "Added" + str(len(self.added)).zfill(15)
             self.added.append(path)
             return httpx.Response(200, json={"voice_id": new})
+        if path == "/v1/text-to-voice/design":
+            self.designed.append(json.loads(request.content))
+            return httpx.Response(200, json={"previews": [{"generated_voice_id": "gen1"}], "text": "x"})
+        if path == "/v1/text-to-voice":
+            return httpx.Response(200, json={"voice_id": json.loads(request.content)["voice_name"]})
         if path.startswith("/v1/text-to-speech/"):
             self.spoken.append({"voice": path.rsplit("/", 1)[1], **json.loads(request.content)})
             return httpx.Response(200, content=b"ID3 mp3")
@@ -134,3 +140,19 @@ async def test_an_unpaid_account_is_not_used(monkeypatch, status, body, expected
     )
     monkeypatch.setattr(elevenlabs_voices, "_usable_cache", [])
     assert await elevenlabs_voices.usable() is expected
+
+
+async def test_a_child_gets_a_designed_childs_voice(eleven):
+    """No child in the account or the library: one is designed, in the
+    story's language, and kept on the account under a known name."""
+    pool = await elevenlabs_voices.voice_pool("tr")
+    assert pool["boy"] == ["ShortPulse tr boy"] and pool["girl"] == ["ShortPulse tr girl"]
+    assert [d["model_id"] for d in eleven.designed] == ["eleven_ttv_v3", "eleven_ttv_v3"]
+    assert 100 <= len(eleven.designed[0]["text"]) <= 1000
+
+
+def test_a_designed_childs_voice_is_a_child_not_a_man():
+    voices = [{"voice_id": "kid", "name": "ShortPulse tr boy",
+               "labels": {"language": "tr", "gender": "male", "age": "child"}}]
+    pool = elevenlabs_voices._account_pool(voices, "tr")
+    assert pool["boy"] == ["kid"] and pool["man"] == []

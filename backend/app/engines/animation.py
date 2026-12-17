@@ -170,20 +170,27 @@ def segment_request(
         end = start + length
         plate = place_for(scene)
         where = f" In {place_tag[plate]}." if plate in place_tag else ""
+        if scene.index in lines_spoken and scene.speaker in names:
+            # A spoken line is a close-up of the speaker alone. With two
+            # faces in the shot the model moved whichever faced the camera
+            # — the listener's lips on the speaker's line (2026-12-17).
+            audios.append(lines_spoken[scene.index])
+            me = f"[Image{names.index(scene.speaker) + 1}]"
+            lines.append(
+                f"Shot {k}, {start:.1f}-{end:.1f}s:{where} Close-up of {me} alone in the frame, "
+                f"face turned to the camera, saying the line in [Audio{len(audios)}] with the "
+                f"lips moving exactly with it from the first frame of the shot; no other face "
+                f"in view. The moment: {scene.visual.prompt.strip()}"
+            )
+            start = end
+            continue
         who = ""
         if scene.cast:
             people = [f"[Image{names.index(n) + 1}]" for n in scene.cast if n in names]
             if people:
                 who = " With " + " and ".join(people) + "."
-        talk = ""
-        if scene.index in lines_spoken and scene.speaker in names:
-            audios.append(lines_spoken[scene.index])
-            talk = (
-                f" [Image{names.index(scene.speaker) + 1}] says the line in [Audio{len(audios)}], "
-                "facing the camera, lips moving exactly with it."
-            )
         lines.append(
-            f"Shot {k}, {start:.1f}-{end:.1f}s:{where}{who} {scene.visual.prompt.strip()}{talk}"
+            f"Shot {k}, {start:.1f}-{end:.1f}s:{where}{who} {scene.visual.prompt.strip()}"
         )
         start = end
     lines.append(

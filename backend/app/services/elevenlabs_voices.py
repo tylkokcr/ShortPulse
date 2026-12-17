@@ -76,6 +76,8 @@ def _kind(gender: str, age: str) -> str | None:
     gender, age = (gender or "").lower(), (age or "").lower().replace("-", "_")
     if gender not in ("female", "male"):
         return None
+    if age in ("child", "kid"):
+        return "girl" if gender == "female" else "boy"
     old = age in ("old", "senior")
     if gender == "female":
         return "older_woman" if old else "woman"
@@ -92,7 +94,7 @@ def _speaks(voice: dict, language: str) -> bool:
     )
 
 
-async def _account_pool(client: httpx.AsyncClient, language: str) -> dict[str, list[str]]:
+async def _account_voices(client: httpx.AsyncClient) -> list[dict]:
     response = await client.get(f"{API}/voices")
     if response.status_code >= 400:
         # Say why — a key without Voices permission answers 401 and the
@@ -100,8 +102,12 @@ async def _account_pool(client: httpx.AsyncClient, language: str) -> dict[str, l
         raise RuntimeError(
             f"ElevenLabs refused the voice list ({response.status_code}): {response.text[:300]}"
         )
+    return list(response.json().get("voices", []))
+
+
+def _account_pool(voices: list[dict], language: str) -> dict[str, list[str]]:
     pool: dict[str, list[str]] = {k: [] for k in _KINDS}
-    for voice in response.json().get("voices", []):
+    for voice in voices:
         if not _speaks(voice, language):
             continue
         labels = voice.get("labels") or {}
@@ -159,18 +165,86 @@ async def voice_pool(language: str) -> dict[str, list[str]]:
     if cached and time.monotonic() < cached[0]:
         return cached[1]
     key = get_settings().elevenlabs_api_key
-    async with httpx.AsyncClient(timeout=30, headers={"xi-api-key": key or ""}) as client:
-        pool = await _account_pool(client, language)
+    async with httpx.AsyncClient(timeout=90, headers={"xi-api-key": key or ""}) as client:
+        voices = await _account_voices(client)
+        pool = _account_pool(voices, language)
         for kind, wanted in _WANTED.items():
             missing = wanted - len(pool[kind])
             if missing > 0:
                 pool[kind] += await _add_from_library(client, language, kind, missing)
-    # A child is voiced by the youngest-sounding adult voice of their sex,
-    # acted down by the line's tags; the library has very few children.
+        for kind in ("girl", "boy"):
+            if not pool[kind]:
+                child = await _child_voice(client, voices, language, kind)
+                if child:
+                    pool[kind] = [child]
+    # Without one (design refused, no slot left): the youngest-sounding
+    # adult voice of their sex, acted down by the line's tags.
     pool["girl"] = pool["girl"] or pool["woman"][-1:]
     pool["boy"] = pool["boy"] or pool["man"][-1:]
     _pool_cache[language] = (time.monotonic() + 3600, pool)
     return pool
+
+
+# A line to design a child's voice on (the API wants 100-1000 characters),
+# in the story's language so the voice is made speaking it.
+_CHILD_TEXT = {
+    "tr": "Anneciğim, bak ne buldum! Bahçede küçük bir kedi yavrusu var, çok üşümüş. "
+          "Onu eve alabilir miyiz? Söz veriyorum, her gün ben bakacağım ona.",
+    "pl": "Mamo, zobacz, co znalazłem! W ogrodzie jest mały kotek, strasznie zmarznięty. "
+          "Możemy go wziąć do domu? Obiecuję, że będę się nim codziennie opiekować.",
+    "de": "Mama, schau mal, was ich gefunden habe! Im Garten sitzt ein kleines Kätzchen, "
+          "es friert ganz schrecklich. Dürfen wir es mitnehmen? Ich kümmere mich jeden Tag darum.",
+    "en": "Mum, look what I found! There's a tiny kitten in the garden and it's freezing. "
+          "Can we take it home? I promise I'll look after it every single day.",
+}
+_LANGUAGE_NAME = {"tr": "Turkish", "pl": "Polish", "de": "German", "en": "English"}
+
+
+async def _child_voice(
+    client: httpx.AsyncClient, voices: list[dict], language: str, kind: str
+) -> str | None:
+    """A child's voice for this language: the one designed for it before,
+    or a new one designed now and kept on the account. The Voice Library
+    has almost no children, and a 10-year-old voiced by a young man's
+    voice was the first thing noticed in the animated test (2026-12-17)."""
+    name = f"ShortPulse {language} {kind}"
+    for voice in voices:
+        if voice.get("name") == name:
+            return str(voice["voice_id"])
+    who = "boy" if kind == "boy" else "girl"
+    spoken = _LANGUAGE_NAME.get(language, "English")
+    description = (
+        f"A real 9-year-old {who}, a native {spoken} speaker: a small, high, light child's "
+        "voice, lively and natural, clear close-up studio recording, not an adult imitating a child."
+    )
+    try:
+        designed = await client.post(
+            f"{API}/text-to-voice/design",
+            json={
+                "voice_description": description,
+                "model_id": "eleven_ttv_v3",
+                "text": _CHILD_TEXT.get(language, _CHILD_TEXT["en"]),
+            },
+        )
+        designed.raise_for_status()
+        previews = designed.json().get("previews") or []
+        if not previews:
+            return None
+        made = await client.post(
+            f"{API}/text-to-voice",
+            json={
+                "voice_name": name,
+                "voice_description": description,
+                "generated_voice_id": previews[0]["generated_voice_id"],
+                "labels": {"language": language, "gender": "female" if kind == "girl" else "male",
+                           "age": "child"},
+            },
+        )
+        made.raise_for_status()
+        return str(made.json()["voice_id"])
+    except (httpx.HTTPError, KeyError, ValueError):
+        logger.warning("Could not design a %s voice for %s", kind, language, exc_info=True)
+        return None
 
 
 def assign(cast, pool: dict[str, list[str]], taken: set[str] | None = None) -> None:

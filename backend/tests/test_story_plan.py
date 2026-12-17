@@ -539,4 +539,6 @@ def test_a_line_spoken_in_the_picture_is_lip_synced_in_its_take(tmp_path):
         segment, {"Elif": sheet}, {"Elif": "woman"}, lambda s: None, "Flat", spoken
     )
     assert audios == [line]
-    assert "Shot 2, 3.0-5.0s: With [Image1]. event 1 [Image1] says the line in [Audio1]" in prompt
+    assert "Shot 2, 3.0-5.0s: Close-up of [Image1] alone in the frame" in prompt
+    assert "saying the line in [Audio1]" in prompt and "The moment: event 1" in prompt
+    assert "Shot 1, 0.0-3.0s: With [Image1]." in prompt
