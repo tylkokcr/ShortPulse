@@ -48,7 +48,7 @@ export function Logo({ className }: { className?: string }) {
       {/* Carries the same class the rail's other labels do, so a
           collapsed rail keeps the mark and drops the word without this
           component needing to know a rail exists. */}
-      <span className="rail-label">ShortPulse</span>
+      <span className="rail-label" translate="no">ShortPulse</span>
     </span>
   );
 }

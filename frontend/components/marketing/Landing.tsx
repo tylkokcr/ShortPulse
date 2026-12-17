@@ -107,7 +107,11 @@ export function Landing() {
   const reel = [
     { src: `/series/story-${lang}`, label: tv("reel.story") },
     { src: `/showcase/whatif-${lang}`, label: tv("reel.whatIf") },
-    { src: "/series/outbreak", label: tv("reel.series") },
+    // The outbreak sample is a Turkish render (its captions and badges are
+    // burned in), so other languages get a clip with no words in it.
+    lang === "tr"
+      ? { src: "/series/outbreak", label: tv("reel.series") }
+      : { src: "/art-styles/toon3d", label: tv("reel.toon3d") },
     { src: "/art-styles/anime", label: tv("reel.anime") },
     { src: "/art-styles/clay", label: tv("reel.clay") },
     { src: "/art-styles/comic", label: tv("reel.comic") },
@@ -342,7 +346,7 @@ export function Landing() {
                 <tr className="border-b border-white/[0.06] text-left text-xs text-white/40">
                   <th className="px-5 py-3 font-medium"></th>
                   <th className="px-5 py-3 font-medium text-white/70">
-                    <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1.5" translate="no">
                       <LogoMark className="h-4 w-4" /> ShortPulse
                     </span>
                   </th>
