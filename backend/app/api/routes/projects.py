@@ -741,9 +741,12 @@ class FeedbackRequest(BaseModel):
     """
 
     scene_index: int | None = Field(default=None, ge=0)
-    rating: Literal["up", "down"]
+    rating: Literal["up", "down"] | None = None
     reason: str | None = None
     note: str | None = Field(default=None, max_length=1000)
+    # The whole video rated 1-5 (the card under a finished video); its
+    # up/down is derived: 4 and 5 are up.
+    stars: int | None = Field(default=None, ge=1, le=5)
 
 
 class PostCopyRequest(BaseModel):
@@ -806,6 +809,11 @@ async def submit_feedback(
         # Not an error — there is simply no product team to tell.
         return _with_regeneration_state(project)
 
+    if body.stars is not None and body.scene_index is not None:
+        raise HTTPException(status_code=422, detail={"error": "stars_are_for_the_video"})
+    rating = body.rating or ("up" if (body.stars or 0) >= 4 else "down" if body.stars else None)
+    if rating is None:
+        raise HTTPException(status_code=422, detail={"error": "rating_or_stars_required"})
     if body.reason is not None and body.reason not in feedback.REASONS:
         raise HTTPException(
             status_code=422,
@@ -821,7 +829,7 @@ async def submit_feedback(
         pool,
         project_id=project_id,
         user_id=user_id,
-        entry=feedback.Feedback(**body.model_dump()),
+        entry=feedback.Feedback(**{**body.model_dump(), "rating": rating}),
         # Denormalised on purpose — see migration 0006. The point of the
         # table is "which mode and style produce bad scenes", and a join
         # cannot answer that once the user deletes the render they

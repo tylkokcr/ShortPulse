@@ -269,6 +269,9 @@ class Settings(BaseSettings):
     # unset and one is generated per process: fine for a single local
     # instance, but links then break on restart and across replicas.
     media_url_secret: str | None = None
+    # Who may read the site's numbers (GET /api/admin/stats): sign-in
+    # emails, comma-separated. Unset, nobody can.
+    admin_emails: str = ""
     media_url_ttl_s: int = 900
 
     # Payments (hosted deployment only)

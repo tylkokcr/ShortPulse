@@ -1451,6 +1451,17 @@
       },
       "notSeen": "W tym odcinku tylko słychać tę postać",
       "saveLook": "Zapisz"
+    },
+    "rating": {
+      "ask": "Jak wyszedł film?",
+      "starLabel": "{n} gwiazdek",
+      "given": "Twoja ocena: {stars} gwiazdek",
+      "thanks": "Dzięki, dostaliśmy Twoją opinię.",
+      "change": "Zmień",
+      "placeholderGood": "Co podobało Ci się najbardziej? (opcjonalnie)",
+      "placeholderBad": "Co mogło być lepsze? (opcjonalnie)",
+      "send": "Wyślij",
+      "sending": "Wysyłanie…"
     }
   },
   "tour": {

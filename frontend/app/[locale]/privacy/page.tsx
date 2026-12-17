@@ -6,7 +6,7 @@ export const metadata = { title: "Privacy — ShortPulse" };
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy" updated="October 2026">
+    <LegalPage title="Privacy" updated="December 2026">
       <Section title="What is stored">
         <p>
           Your email address, because that is how you sign in. If you sign in with Google, also
@@ -16,8 +16,22 @@ export default function Privacy() {
           A ledger of credits bought, spent and refunded.
         </p>
         <p>
-          No analytics, no tracking pixels, no advertising identifiers, no third-party scripts
-          on the page
+          Visits are counted by the site itself, and only counted: the page you open, the site
+          that linked you here (its name, not the full address), whether you are on a phone or a
+          computer, the language, and a few steps such as asking for a plan or starting a
+          purchase. You are recognised for one day only, by a one-way code made from that day,
+          your IP address and your browser — the address itself is never stored, and the next
+          day the code is different, so no visit can be linked to another day, to your account
+          or to you. No cookie is set for it and nothing is sent to anyone else. If your browser
+          sends Do Not Track or Global Privacy Control, nothing is counted at all.
+        </p>
+        <p>
+          When you rate a video, the stars and anything you write are stored with it, so we can
+          see what to fix.
+        </p>
+        <p>
+          No third-party analytics, no tracking pixels, no advertising identifiers, no
+          third-party scripts on the page
           {TURNSTILE_SITE_KEY ? (
             <>
               {" "}

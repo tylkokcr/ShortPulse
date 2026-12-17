@@ -1,3 +1,4 @@
+import { VisitCounter } from "@/components/layout/VisitCounter";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -129,6 +130,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <AuthProvider>
             <ReferralCapture />
+            <VisitCounter />
             {children}
           </AuthProvider>
         </NextIntlClientProvider>

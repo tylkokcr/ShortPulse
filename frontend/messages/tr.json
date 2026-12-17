@@ -1451,6 +1451,17 @@
       },
       "notSeen": "Bu bölümde görünmüyor, yalnızca sesi var",
       "saveLook": "Kaydet"
+    },
+    "rating": {
+      "ask": "Video nasıl olmuş?",
+      "starLabel": "{n} yıldız",
+      "given": "{stars} yıldız verdin",
+      "thanks": "Teşekkürler, yorumun bize ulaştı.",
+      "change": "Değiştir",
+      "placeholderGood": "En çok neyi beğendin? (isteğe bağlı)",
+      "placeholderBad": "Ne daha iyi olabilirdi? (isteğe bağlı)",
+      "send": "Gönder",
+      "sending": "Gönderiliyor…"
     }
   },
   "tour": {

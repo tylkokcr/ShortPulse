@@ -1451,6 +1451,17 @@
       },
       "notSeen": "In dieser Folge nur zu hören",
       "saveLook": "Speichern"
+    },
+    "rating": {
+      "ask": "Wie ist das Video geworden?",
+      "starLabel": "{n} Sterne",
+      "given": "Du hast {stars} Sterne gegeben",
+      "thanks": "Danke, dein Feedback ist angekommen.",
+      "change": "Ändern",
+      "placeholderGood": "Was hat dir am besten gefallen? (optional)",
+      "placeholderBad": "Was könnte besser sein? (optional)",
+      "send": "Senden",
+      "sending": "Wird gesendet…"
     }
   },
   "tour": {

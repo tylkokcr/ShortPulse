@@ -353,6 +353,7 @@ export interface SceneFeedback {
   rating: "up" | "down";
   reason?: string | null;
   note?: string | null;
+  stars?: number | null;
 }
 
 export interface Project {

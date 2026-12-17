@@ -86,6 +86,9 @@ _UNAUTHENTICATED_PATHS = _PUBLIC_PATHS | {
     "/api/visual-modes",
     "/api/voices/preview",
     "/api/music/preview",
+    # The visit counter: a visitor has no account, and it takes no more
+    # than a page path (routes/analytics.py).
+    "/api/t",
 }
 
 # The media bytes, which carry their own credential in the URL.

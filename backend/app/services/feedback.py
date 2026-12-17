@@ -39,6 +39,7 @@ class Feedback(BaseModel):
     rating: str
     reason: str | None = None
     note: str | None = Field(default=None, max_length=1000)
+    stars: int | None = Field(default=None, ge=1, le=5)
 
 
 async def record(
@@ -61,14 +62,14 @@ async def record(
     if entry.scene_index is None:
         sql = """
             insert into feedback (project_id, user_id, scene_index, rating, reason, note,
-                                  visual_mode, art_style)
-            values ($1, $2, null, $3, $4, $5, $6, $7)
+                                  visual_mode, art_style, stars)
+            values ($1, $2, null, $3, $4, $5, $6, $7, $8)
             on conflict (project_id, user_id) where scene_index is null
             do update set rating = excluded.rating, reason = excluded.reason,
-                          note = excluded.note, updated_at = now()
+                          note = excluded.note, stars = excluded.stars, updated_at = now()
         """
         args: tuple[Any, ...] = (project_id, user_id, entry.rating, entry.reason, entry.note,
-                                 visual_mode, art_style)
+                                 visual_mode, art_style, entry.stars)
     else:
         sql = """
             insert into feedback (project_id, user_id, scene_index, rating, reason, note,
@@ -93,7 +94,7 @@ async def for_project(
     other people read.
     """
     rows = await conn.fetch(
-        "select scene_index, rating, reason, note from feedback "
+        "select scene_index, rating, reason, note, stars from feedback "
         "where project_id = $1 and user_id = $2",
         project_id,
         user_id,

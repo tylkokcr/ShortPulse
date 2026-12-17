@@ -1451,6 +1451,17 @@
       },
       "notSeen": "Heard, not seen this episode",
       "saveLook": "Save"
+    },
+    "rating": {
+      "ask": "How did the video turn out?",
+      "starLabel": "{n} stars",
+      "given": "You gave {stars} stars",
+      "thanks": "Thanks, we got your feedback.",
+      "change": "Change",
+      "placeholderGood": "What did you like most? (optional)",
+      "placeholderBad": "What could be better? (optional)",
+      "send": "Send",
+      "sending": "Sending…"
     }
   },
   "tour": {

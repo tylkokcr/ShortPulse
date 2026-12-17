@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { AppShell } from "@/components/layout/AppShell";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { NextEpisode } from "@/components/series/NextEpisode";
+import { RatingCard } from "@/components/render/RatingCard";
 import { FullFromPreview } from "@/components/studio/FullFromPreview";
 import { CastReview } from "@/components/series/CastReview";
 import { RenderPreview } from "@/components/render/RenderPreview";
@@ -112,13 +113,8 @@ function Project({ id }: { id: string }) {
     }
   }
 
-  async function handleVerdict(rating: "up" | "down") {
-    try {
-      setProject(await submitFeedback(id, { rating }));
-    } catch {
-      // Same reasoning as a scene flag: a failed opinion is not worth an
-      // error on top of whatever prompted it.
-    }
+  async function handleRating(stars: number, note: string | null) {
+    setProject(await submitFeedback(id, { stars, note }));
   }
 
   async function handleRegenerate(index: number, prompt: string, negativePrompt: string) {
@@ -295,8 +291,10 @@ function Project({ id }: { id: string }) {
               videoRef={videoRef}
               onTimeUpdate={setCurrentTime}
               onDuration={setVideoDurationS}
-              verdict={{ current: videoVerdict, onSubmit: handleVerdict }}
             />
+            {project?.status === "complete" && (
+              <RatingCard current={videoVerdict} onSubmit={handleRating} />
+            )}
             {/* Only once there is a file to publish. Before that the panel
                 would be offering to post a video that does not exist. */}
             {project?.status === "complete" &&

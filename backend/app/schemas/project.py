@@ -812,6 +812,8 @@ class SceneFeedback(BaseModel):
     rating: str
     reason: str | None = None
     note: str | None = None
+    # The whole video's 1-5 rating, when it was given as stars.
+    stars: int | None = None
 
 
 class Project(BaseModel):

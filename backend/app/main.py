@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.middleware import RateLimitMiddleware, SupabaseAuthMiddleware
 from app.api.routes import (
+    analytics,
     art_styles,
     beat_edits,
     credits,
@@ -166,6 +167,7 @@ app.include_router(trends.router)
 app.include_router(ideas.router)
 app.include_router(plans.router)
 app.include_router(social.router)
+app.include_router(analytics.router)
 
 
 @app.get("/api/health")

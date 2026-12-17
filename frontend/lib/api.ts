@@ -1,3 +1,4 @@
+import { track } from "./analytics";
 import { supabase } from "./supabase";
 import type {
   AspectRatio,
@@ -127,6 +128,7 @@ function serverReason(body: string): string | null {
 }
 
 export function createProject(config: Partial<ProjectConfig> & { topic: string }): Promise<Project> {
+  track("render_started");
   return request<Project>("/projects", {
     method: "POST",
     body: JSON.stringify(config),
@@ -311,7 +313,8 @@ export function submitFeedback(
   projectId: string,
   body: {
     scene_index?: number | null;
-    rating: "up" | "down";
+    rating?: "up" | "down";
+    stars?: number;
     reason?: string | null;
     note?: string | null;
   }
@@ -486,6 +489,7 @@ export function makePlan(body: {
   genre?: string;
   setting?: string | null;
 }): Promise<{ plan: StoryPlan }> {
+  track("plan_requested");
   return request<{ plan: StoryPlan }>("/plan", { method: "POST", body: JSON.stringify(body) });
 }
 
@@ -529,6 +533,7 @@ export function getMediaUrl(projectId: string): Promise<MediaUrl> {
  * where the customer sets their own price.
  */
 export function startCheckout(packId: string): Promise<{ url: string }> {
+  track("checkout_start");
   return request<{ url: string }>("/credits/checkout", {
     method: "POST",
     body: JSON.stringify({ pack_id: packId }),
@@ -799,4 +804,26 @@ export function suggestPostCopy(
     method: "POST",
     body: JSON.stringify({ lang }),
   });
+}
+
+/** The site's numbers, for the people who run it (backend routes/analytics). */
+export function getAdminStats(days = 14): Promise<AdminStats> {
+  return request<AdminStats>(`/admin/stats?days=${days}`);
+}
+
+export interface AdminStats {
+  days: number;
+  visitors: number;
+  views: number;
+  login_visitors: number;
+  daily: { day: string; visitors: number; views: number }[];
+  pages: { path: string; views: number; visitors: number }[];
+  referrers: { host: string; visitors: number }[];
+  sources: { source: string; visitors: number }[];
+  devices: { device: string; visitors: number }[];
+  locales: { locale: string | null; visitors: number }[];
+  events: { name: string; count: number; visitors: number }[];
+  funnel: { signups: number; made_a_project: number; got_a_video: number; bought: number };
+  ratings: { count: number; average: string | null };
+  comments: { stars: number | null; note: string | null; visual_mode: string | null; format: string | null; created_at: string }[];
 }
