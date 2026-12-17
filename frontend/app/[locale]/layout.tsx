@@ -9,6 +9,7 @@ import { ReferralCapture } from "@/components/referral/ReferralCapture";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ACCENT_BOOT_SCRIPT } from "@/components/ui/accentBoot";
 import { SESSION_BOOT_SCRIPT } from "@/components/auth/sessionBoot";
+import { TRANSLATE_GUARD_SCRIPT } from "@/components/ui/translateGuard";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/siteUrl";
 
@@ -101,6 +102,7 @@ export default async function LocaleLayout({
   for (const [name, script] of [
     ["ACCENT_BOOT_SCRIPT", ACCENT_BOOT_SCRIPT],
     ["SESSION_BOOT_SCRIPT", SESSION_BOOT_SCRIPT],
+    ["TRANSLATE_GUARD_SCRIPT", TRANSLATE_GUARD_SCRIPT],
   ] as const) {
     if (typeof script !== "string") {
       throw new Error(`${name} did not reach the server as a string — is its module a client module?`);
@@ -124,7 +126,7 @@ export default async function LocaleLayout({
         {/* Applies the stored accent before the first paint. Inline and
             synchronous on purpose: anything deferred shows one frame of
             the default colour on every navigation. */}
-        <script dangerouslySetInnerHTML={{ __html: `${ACCENT_BOOT_SCRIPT}\n${SESSION_BOOT_SCRIPT}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `${TRANSLATE_GUARD_SCRIPT}\n${ACCENT_BOOT_SCRIPT}\n${SESSION_BOOT_SCRIPT}` }} />
       </head>
       <body className="font-sans">
         <NextIntlClientProvider>
