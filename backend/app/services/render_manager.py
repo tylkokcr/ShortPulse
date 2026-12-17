@@ -635,8 +635,12 @@ async def run_pipeline(project: Project, settings: Settings) -> None:
             raise
 
         # 3. Visual generation per scene -----------------------------------------
-        if config.visual_mode == VisualMode.AI_VIDEO and not visual_engine.is_model_fully_cached(
-            settings.ltx_video_model_id
+        # Only the local LTX model is downloaded; a hosted render (Replicate)
+        # showed this to every animated story on the server.
+        if (
+            config.visual_mode == VisualMode.AI_VIDEO
+            and visual_engine.image_backend(settings) is not visual_engine.ImageBackend.REPLICATE
+            and not visual_engine.is_model_fully_cached(settings.ltx_video_model_id)
         ):
             await _emit(
                 project_id,
