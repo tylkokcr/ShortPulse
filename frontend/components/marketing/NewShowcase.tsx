@@ -22,9 +22,9 @@ import { Badge } from "@/components/ui/Badge";
  *   visitor reads "OHNE GRENZEN", not an English title on a German page.
  * - The caption demo is a Piper narration over stock octopus footage, run
  *   through the upload pipeline once per language with caption
- *   translation. English, German and Spanish were made locally; Turkish
- *   on the live service, because the local model's Turkish was not good
- *   enough to put on a landing page and the hosted one's is.
+ *   translation. English was made locally; Turkish, Polish and German
+ *   on the live service (Polish and German 2026-12-17), because the local
+ *   model's translations had errors a native speaker sees at once.
  *
  * Videos live in public/showcase and, like public/examples, are not in git
  * (see public/examples/README.md for getting them onto the server).
@@ -45,10 +45,10 @@ const SOURCES = [
   "09_skateboard",
 ];
 
-// Only renders whose translation reads right. German and Spanish were
-// first made with the local model and came out wrong in ways a native
-// speaker sees at once ("cuando un pulpo nata"), so they wait for renders
-// from the live service, as Turkish was made.
+// Only renders whose translation reads right. The local model's German
+// and Spanish came out wrong in ways a native speaker sees at once
+// ("cuando un pulpo nata"); Turkish, Polish and German are live-service
+// renders. Spanish waits for one.
 const LANGUAGES = [
   {
     code: "en",
@@ -59,6 +59,16 @@ const LANGUAGES = [
     code: "tr",
     label: "Türkçe",
     text: "Bir ahtapotun üç kalbi vardır. İkisi, kanı solungaçlarından pompalıyor. Üçüncü kalp ise vücudunun geri kalanını canlı tutuyor. Ama bir ahtapot yüzdüğünde, o üçüncü kalp atmayı durdurur. Bu yüzden sürünmeyi tercih eder.",
+  },
+  {
+    code: "pl",
+    label: "Polski",
+    text: "Ośmiornica ma trzy serca. Dwa pompują krew przez skrzela. Trzecie utrzymuje przy życiu resztę ciała. Ale gdy ośmiornica płynie, to trzecie serce przestaje bić. Dlatego woli raczej się czołgać.",
+  },
+  {
+    code: "de",
+    label: "Deutsch",
+    text: "Ein Oktopus hat drei Herzen. Zwei davon pumpen Blut durch seine Kiemen. Das dritte hält den Rest seines Körpers am Leben. Aber wenn ein Oktopus schwimmt, hört dieses dritte Herz auf zu schlagen. Deshalb kriecht er lieber.",
   },
 ] as const;
 type Language = (typeof LANGUAGES)[number]["code"];
