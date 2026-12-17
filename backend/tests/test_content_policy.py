@@ -215,3 +215,19 @@ async def test_the_api_refuses_a_blocked_topic_without_creating_anything():
     assert response.json()["detail"]["error"] == "content_refused"
     assert queue.submitted == [], "nothing may be queued for a refused topic"
     assert await project_store.list_projects(None) == [], "no row may be left behind"
+
+
+def test_a_plans_keep_out_list_is_not_read_as_a_request():
+    # The planner writes what must never be drawn, in the very words the
+    # minors check looks for. A Christmas Eve plan was refused for it.
+    plan = {
+        "title": "Puste miejsce przy wigilijnym stole",
+        "story": {"setup": "Babcia Helena nakrywa puste miejsce; wnuki się śmieją."},
+        "characters": [{"name": "Kuba", "gender": "boy", "age": 16}],
+        "style": {"keep_out": "gore, weapons, children in danger, sexual content"},
+    }
+    check_topic("Wigilia", content_policy.plan_text(plan))
+    # The rest of the plan is still read.
+    plan["story"]["setup"] = "sexual content with children"
+    with pytest.raises(Refused):
+        check_topic("Wigilia", content_policy.plan_text(plan))

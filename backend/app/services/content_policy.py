@@ -45,6 +45,7 @@ determined to get around it.
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 
@@ -140,6 +141,27 @@ def _contains_word(haystack: str, needle: str) -> bool:
 def _starts_with_stem(haystack: str) -> bool:
     """Any word beginning with one of the unambiguous stems."""
     return any(word.startswith(stem) for word in haystack.split() for stem in _STEMS)
+
+
+# A plan's own list of what must never be drawn (engines/story_plan,
+# "keep_out"). It only ever becomes a negative prompt, and the planner
+# fills it with exactly the words the check below looks for — "children
+# in danger, sexual content" — so read as part of the plan it refused a
+# grandmother's Christmas Eve as abuse material (2026-12-17).
+_NEGATIVE_KEYS = frozenset({"keep_out"})
+
+
+def plan_text(plan: object) -> str:
+    """A plan's words for `check_topic`, without its negative list."""
+
+    def strip(node: object) -> object:
+        if isinstance(node, dict):
+            return {k: strip(v) for k, v in node.items() if k not in _NEGATIVE_KEYS}
+        if isinstance(node, list):
+            return [strip(v) for v in node]
+        return node
+
+    return json.dumps(strip(plan), ensure_ascii=False)
 
 
 def check_topic(topic: str, raw_script: str = "") -> None:

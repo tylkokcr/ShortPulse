@@ -142,7 +142,7 @@ async def create_project(
                 detail={"error": "plan_too_large", "reason": "The plan is too long."},
             )
         try:
-            content_policy.check_topic(config.topic, text)
+            content_policy.check_topic(config.topic, content_policy.plan_text(config.story_plan))
         except content_policy.Refused as refusal:
             raise HTTPException(
                 status_code=422,
