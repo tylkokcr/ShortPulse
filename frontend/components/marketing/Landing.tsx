@@ -105,6 +105,10 @@ export function Landing() {
 
   const statValues = STAT_VALUES(signupCredits);
   const reel = [
+    // Made 2026-12-17 with the live service, one per language and each on
+    // its own country's custom: a New Year lottery ticket, a swapped
+    // Christmas present, the empty place at Wigilia, a Weihnachtsmarkt.
+    { src: `/series/xmas-${lang}`, label: tv("reel.xmas") },
     { src: `/series/story-${lang}`, label: tv("reel.story") },
     { src: `/showcase/whatif-${lang}`, label: tv("reel.whatIf") },
     // The outbreak sample is a Turkish render (its captions and badges are
