@@ -420,6 +420,8 @@ class Settings(BaseSettings):
     # everyone else. Counted per authenticated user, or per client address
     # when there is no user.
     render_submissions_per_hour: int = 30
+    # Ideas, plans and post copy: free to the user, a model call to us.
+    model_calls_per_hour: int = 40
     api_requests_per_minute: int = 120  # 15 minutes: long enough to watch, short enough to leak harmlessly
 
     # Server

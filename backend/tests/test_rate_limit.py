@@ -80,12 +80,13 @@ def test_idle_callers_are_forgotten(monkeypatch):
 # --- wired into the app --------------------------------------------------
 
 
-def _app(*, renders_per_hour=3, requests_per_minute=5, user_id=None):
+def _app(*, renders_per_hour=3, requests_per_minute=5, model_calls_per_hour=40, user_id=None):
     app = FastAPI()
     app.add_middleware(
         RateLimitMiddleware,
         renders_per_hour=renders_per_hour,
         requests_per_minute=requests_per_minute,
+        model_calls_per_hour=model_calls_per_hour,
     )
 
     @app.middleware("http")
@@ -107,6 +108,18 @@ def _app(*, renders_per_hour=3, requests_per_minute=5, user_id=None):
 
     @app.post("/api/projects/{project_id}/edit")
     async def edit(project_id: str):
+        return {"ok": True}
+
+    @app.post("/api/ideas")
+    async def idea():
+        return {"ok": True}
+
+    @app.post("/api/plan")
+    async def plan():
+        return {"ok": True}
+
+    @app.post("/api/projects/{project_id}/post-copy")
+    async def post_copy(project_id: str):
         return {"ok": True}
 
     @app.get("/api/health")
@@ -233,3 +246,23 @@ async def test_reads_have_a_larger_allowance_than_writes():
 
     assert reads == [200] * 20
     assert writes == [200] * 4 + [429] * 2
+
+
+async def test_free_model_calls_have_their_own_hourly_budget():
+    # An idea, a plan and a post's copy each run a model for nothing; they
+    # share a budget far below the general one, and using it up leaves
+    # ordinary requests alone.
+    app = _app(requests_per_minute=100, model_calls_per_hour=3, user_id="u1")
+    async with _client(app) as client:
+        codes = [
+            (await client.post("/api/ideas")).status_code,
+            (await client.post("/api/plan")).status_code,
+            (await client.post("/api/projects/p1/post-copy")).status_code,
+        ]
+        refused = await client.post("/api/ideas")
+        edit = await client.post("/api/projects/p1/edit")
+
+    assert codes == [200, 200, 200]
+    assert refused.status_code == 429
+    assert "suggestions" in refused.json()["detail"]
+    assert edit.status_code == 200

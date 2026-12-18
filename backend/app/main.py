@@ -141,6 +141,7 @@ app.add_middleware(
     RateLimitMiddleware,
     renders_per_hour=settings.render_submissions_per_hour,
     requests_per_minute=settings.api_requests_per_minute,
+    model_calls_per_hour=settings.model_calls_per_hour,
 )
 
 # Runs before the routes, so request.state.user_id is populated by the time

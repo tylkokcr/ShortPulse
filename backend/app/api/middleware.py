@@ -35,6 +35,10 @@ logger = logging.getLogger(__name__)
 # and uptime checks don't need credentials.
 _PUBLIC_PATHS = {"/api/health", "/docs", "/openapi.json", "/redoc"}
 
+# Free calls that run a language model (RateLimitMiddleware); a post's
+# suggested copy, /api/projects/{id}/post-copy, is matched by its ending.
+_MODEL_CALL_PATHS = {"/api/ideas", "/api/plan"}
+
 # Callers that legitimately have no user behind them.
 #
 # Stripe is the one that matters. It calls the webhook with a signed
@@ -175,9 +179,22 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     everyone behind one NAT would share a bucket.
     """
 
-    def __init__(self, app, *, renders_per_hour: int, requests_per_minute: int) -> None:
+    def __init__(
+        self,
+        app,
+        *,
+        renders_per_hour: int,
+        requests_per_minute: int,
+        model_calls_per_hour: int = 40,
+    ) -> None:
         super().__init__(app)
         self._renders = TokenBucketLimiter(capacity=renders_per_hour, per_seconds=3600)
+        # The free calls that run a language model: an idea, a plan, a
+        # post's title. Free to the user and not to us, and a button that
+        # can be pressed 120 times a minute on the general budget is a way
+        # to spend our OpenAI account without buying anything. Forty an
+        # hour is far more than anyone trying topics needs.
+        self._model_calls = TokenBucketLimiter(capacity=model_calls_per_hour, per_seconds=3600)
         self._general = TokenBucketLimiter(capacity=requests_per_minute, per_seconds=60)
         # Reads get five times the allowance: a library page asks for one
         # signed poster per card, and a library of forty videos plus a
@@ -200,8 +217,13 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         submitting_render = request.method == "POST" and (
             path == "/api/projects" or path.endswith("/regenerate")
         )
+        calling_a_model = request.method == "POST" and (
+            path in _MODEL_CALL_PATHS or path.endswith("/post-copy")
+        )
         if submitting_render:
             limiter = self._renders
+        elif calling_a_model:
+            limiter = self._model_calls
         elif request.method in ("GET", "HEAD"):
             limiter = self._reads
         else:
@@ -216,6 +238,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                     "detail": (
                         "Too many renders started. Try again shortly."
                         if submitting_render
+                        else "That's a lot of suggestions for one hour. Try again in a few minutes."
+                        if calling_a_model
                         else "Too many requests. Slow down."
                     )
                 },

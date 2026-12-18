@@ -96,7 +96,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     // A 422 here is a refusal with a sentence attached — an unavailable
     // visual mode, a topic the service will not generate. Showing the
     // sentence beats showing the JSON it arrived in.
-    const reason = response.status === 422 ? serverReason(body) : null;
+    // A 429 likewise: "too many suggestions this hour", not its JSON.
+    const reason = response.status === 422 || response.status === 429 ? serverReason(body) : null;
     throw new Error(reason ?? `${response.status} ${response.statusText}: ${body}`);
   }
   if (response.status === 204) return undefined as T;
