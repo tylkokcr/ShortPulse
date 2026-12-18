@@ -1,0 +1,22 @@
+{
+  "name": "shortpulse-promo",
+  "private": true,
+  "description": "The ShortPulse ad, drawn in code with Remotion. See README.md.",
+  "scripts": {
+    "sync": "node sync-assets.mjs",
+    "studio": "npm run sync && remotion studio src/index.ts",
+    "render": "npm run sync && node render.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "@remotion/google-fonts": "^4.0.550",
+    "@remotion/media-utils": "^4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  }
+}

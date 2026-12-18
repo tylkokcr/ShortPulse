@@ -1,0 +1,5 @@
+node_modules/
+out/
+.env.local
+# Copied from frontend/public by sync-assets.mjs
+public/*.mp4
