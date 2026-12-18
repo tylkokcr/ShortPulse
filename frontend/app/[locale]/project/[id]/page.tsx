@@ -291,10 +291,8 @@ function Project({ id }: { id: string }) {
               videoRef={videoRef}
               onTimeUpdate={setCurrentTime}
               onDuration={setVideoDurationS}
+              rating={<RatingCard current={videoVerdict} onSubmit={handleRating} />}
             />
-            {project?.status === "complete" && (
-              <RatingCard current={videoVerdict} onSubmit={handleRating} />
-            )}
             {/* Only once there is a file to publish. Before that the panel
                 would be offering to post a video that does not exist. */}
             {project?.status === "complete" &&

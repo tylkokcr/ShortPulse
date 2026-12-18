@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
-import { Card } from "@/components/ui/Card";
 import { track } from "@/lib/analytics";
 import type { SceneFeedback } from "@/lib/types";
 
@@ -12,8 +11,9 @@ import type { SceneFeedback } from "@/lib/types";
  * Under a finished video: how was it, 1-5, and a word if they have one.
  *
  * Replaces the two small thumbs under the player, which nobody noticed.
- * A card of its own, right under the video, asked once — and once it is
- * answered it says thanks and keeps the answer, so it can be changed.
+ * Sits inside the player's card, straight under the video and above the
+ * download, so it is on screen the moment the video is; once answered it
+ * says thanks and keeps the answer, so it can be changed.
  */
 export function RatingCard({
   current,
@@ -45,7 +45,7 @@ export function RatingCard({
 
   if (sent && !editing) {
     return (
-      <Card className="flex items-center gap-3 p-4">
+      <div className="flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5">
         <div className="flex" aria-label={t("given", { stars })}>
           {[1, 2, 3, 4, 5].map((n) => (
             <Star key={n} size={15} className={n <= stars ? "fill-accent text-accent" : "text-white/20"} />
@@ -59,13 +59,13 @@ export function RatingCard({
         >
           {t("change")}
         </button>
-      </Card>
+      </div>
     );
   }
 
   const shown = hover || stars;
   return (
-    <Card className="flex flex-col gap-3 p-4">
+    <div className="flex flex-col gap-3 rounded-xl bg-accent/[0.06] p-3 ring-1 ring-inset ring-accent/25">
       <p className="text-sm font-semibold">{t("ask")}</p>
       <div className="flex gap-1" onMouseLeave={() => setHover(0)} role="radiogroup" aria-label={t("ask")}>
         {[1, 2, 3, 4, 5].map((n) => (
@@ -108,6 +108,6 @@ export function RatingCard({
           </button>
         </>
       )}
-    </Card>
+    </div>
   );
 }

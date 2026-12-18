@@ -995,10 +995,6 @@
       }
     },
     "feedback": {
-      "videoAsk": "Jak wyszedł ten film?",
-      "videoThanks": "Dzięki — to pomaga bardziej, niż myślisz.",
-      "videoUp": "Wyszedł dobrze",
-      "videoDown": "Wyszedł źle",
       "flagged": "zgłoszone",
       "wrong": "coś nie tak?",
       "sceneAsk": "co jest nie tak z tą sceną?",
@@ -1098,7 +1094,8 @@
         "review": "Czeka na zatwierdzenie obsady."
       },
       "awaitingCast": "Czeka na zatwierdzenie obsady — zobacz karty po lewej.",
-      "awaitingLabel": "Czeka na zatwierdzenie"
+      "awaitingLabel": "Czeka na zatwierdzenie",
+      "rateIt": "Oceń"
     },
     "timeline": {
       "script_generation": "Scenariusz",

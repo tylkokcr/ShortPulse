@@ -995,10 +995,6 @@
       }
     },
     "feedback": {
-      "videoAsk": "Wie ist das geworden?",
-      "videoThanks": "Danke — das hilft mehr, als du denkst.",
-      "videoUp": "Gut geworden",
-      "videoDown": "Schlecht geworden",
       "flagged": "markiert",
       "wrong": "falsch?",
       "sceneAsk": "was stimmt hier nicht?",
@@ -1098,7 +1094,8 @@
         "review": "Wartet auf die Bestätigung der Besetzung."
       },
       "awaitingCast": "Wartet auf deine Bestätigung der Besetzung — siehe die Karten links.",
-      "awaitingLabel": "Wartet auf Bestätigung"
+      "awaitingLabel": "Wartet auf Bestätigung",
+      "rateIt": "Bewerten"
     },
     "timeline": {
       "script_generation": "Skript",

@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Loader2 } from "lucide-react";
+import { Download, Loader2, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Timeline } from "./Timeline";
 import { RenderReport } from "./RenderReport";
-import { VideoVerdict } from "./VideoVerdict";
+
+const RATING_ID = "rate-this-video";
 
 interface RenderPreviewProps {
   projectId: string;
@@ -23,12 +24,10 @@ interface RenderPreviewProps {
    *  The only measurement of it anywhere on this page — the script's
    *  total is what was asked of the model, not what the audio became. */
   onDuration?: (seconds: number) => void;
-  /** Asked once the video exists and can be watched. Omitted on a
-   *  self-hosted install, where there is nobody to tell. */
-  verdict?: {
-    current?: import("@/lib/types").SceneFeedback;
-    onSubmit: (rating: "up" | "down") => Promise<void>;
-  };
+  /** Asked once the video exists: shown right under it, above the
+   *  download, because below the report it was off the bottom of the
+   *  column and nobody saw it (2026-12-18). */
+  rating?: import("react").ReactNode;
 }
 
 /**
@@ -96,7 +95,7 @@ export function RenderPreview({
   videoRef,
   onTimeUpdate,
   onDuration,
-  verdict,
+  rating,
 }: RenderPreviewProps) {
   const t = useTranslations("app.preview");
   const { activeProject, setActiveProject, renderProgress, setRenderProgress, videoVersion } =
@@ -186,6 +185,16 @@ export function RenderPreview({
     }
   }
 
+  // The rating sits under the video, which on a laptop is just below the
+  // fold. Brought into view once, when the video has played through (it
+  // loops, so "ended" never fires: the wrap from its end to its start is
+  // the end), and from the link beside "ready".
+  const lastTime = useRef(0);
+  const askedAfterWatching = useRef(false);
+  function showRating() {
+    document.getElementById(RATING_ID)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
   return (
     <Card className="flex flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
@@ -193,9 +202,21 @@ export function RenderPreview({
           {isDone ? t("output") : isFailed ? t("failed") : status === "review" ? t("awaitingLabel") : t("rendering")}
         </span>
         {isDone ? (
-          <span className="flex items-center gap-1.5 tabular-nums text-[10px] text-live">
-            <span className="h-1.5 w-1.5 bg-live" />
-            {t("ready")}
+          <span className="flex items-center gap-3">
+            {rating && (
+              <button
+                type="button"
+                onClick={showRating}
+                className="flex items-center gap-1 text-[10px] text-white/50 transition-colors hover:text-accent"
+              >
+                <Star size={11} />
+                {t("rateIt")}
+              </button>
+            )}
+            <span className="flex items-center gap-1.5 tabular-nums text-[10px] text-live">
+              <span className="h-1.5 w-1.5 bg-live" />
+              {t("ready")}
+            </span>
           </span>
         ) : !isFailed && renderProgress && status !== "review" ? (
           <span className="flex items-center gap-1.5 tabular-nums text-[10px] text-white/50">
@@ -216,7 +237,21 @@ export function RenderPreview({
             controls
             autoPlay
             loop
-            onTimeUpdate={(e) => onTimeUpdate?.(e.currentTarget.currentTime)}
+            onTimeUpdate={(e) => {
+              const { currentTime, duration } = e.currentTarget;
+              onTimeUpdate?.(currentTime);
+              if (
+                rating &&
+                !askedAfterWatching.current &&
+                Number.isFinite(duration) &&
+                lastTime.current > duration - 1.5 &&
+                currentTime < 1
+              ) {
+                askedAfterWatching.current = true;
+                showRating();
+              }
+              lastTime.current = currentTime;
+            }}
             onLoadedMetadata={(e) => {
               // Infinity on a stream and NaN before the header is parsed;
               // neither is a length, and both would make a timeline of
@@ -261,17 +296,14 @@ export function RenderPreview({
 
       {isDone && (
         <>
+          <div id={RATING_ID} className="scroll-mt-24">
+            {rating}
+          </div>
           <Button variant="secondary" onClick={download}>
             <Download size={16} />
             {t("download")}
           </Button>
           <RenderReport projectId={projectId} />
-          {/* Under the report, not above the download: the video is what
-              they came for, and the question is worth asking only once
-              they have it. */}
-          {verdict && (
-            <VideoVerdict verdict={verdict.current} onSubmit={verdict.onSubmit} />
-          )}
         </>
       )}
     </Card>

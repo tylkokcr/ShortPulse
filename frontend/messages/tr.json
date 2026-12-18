@@ -995,10 +995,6 @@
       }
     },
     "feedback": {
-      "videoAsk": "Bu nasıl çıktı?",
-      "videoThanks": "Teşekkürler — sandığından çok işe yarıyor.",
-      "videoUp": "İyi çıktı",
-      "videoDown": "Kötü çıktı",
       "flagged": "işaretlendi",
       "wrong": "yanlış mı?",
       "sceneAsk": "bunun nesi yanlış?",
@@ -1098,7 +1094,8 @@
         "review": "Kadro onayını bekliyor."
       },
       "awaitingCast": "Kadro onayını bekliyor — soldaki kartlara bak.",
-      "awaitingLabel": "Onay bekliyor"
+      "awaitingLabel": "Onay bekliyor",
+      "rateIt": "Puan ver"
     },
     "timeline": {
       "script_generation": "Metin",

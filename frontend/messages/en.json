@@ -995,10 +995,6 @@
       }
     },
     "feedback": {
-      "videoAsk": "How did this one come out?",
-      "videoThanks": "Thanks — that helps more than you'd think.",
-      "videoUp": "Came out well",
-      "videoDown": "Came out badly",
       "flagged": "flagged",
       "wrong": "wrong?",
       "sceneAsk": "what's wrong with this one?",
@@ -1098,7 +1094,8 @@
         "review": "Waiting for the cast approval."
       },
       "awaitingCast": "Waiting for you to approve the cast — see the cards on the left.",
-      "awaitingLabel": "Awaiting approval"
+      "awaitingLabel": "Awaiting approval",
+      "rateIt": "Rate it"
     },
     "timeline": {
       "script_generation": "Script",
