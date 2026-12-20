@@ -362,3 +362,53 @@ async def test_direct_posting_needs_the_scope_and_own_footage_is_not_ai(monkeypa
     social_route, request, created = _direct_post_setup(monkeypatch, source="beat_edit")
     await social_route.publish_now(body, request, user_id="u1")
     assert created[0]["options"]["is_aigc"] is False
+
+
+# --- planning a post for later ---------------------------------------------
+
+
+async def test_a_planned_post_is_stored_for_its_time_and_not_sent_now(monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    social_route, request, created = _direct_post_setup(monkeypatch)
+    submitted: list[str] = []
+
+    async def submit(post_id):
+        submitted.append(post_id)
+
+    async def nothing_pending(pool, project_id, connection_id):
+        return False
+
+    request.app.state.publish_queue.submit = submit
+    monkeypatch.setattr(social_route.social_store, "has_pending_post", nothing_pending)
+
+    when = datetime.now(UTC) + timedelta(days=1)
+    body = social_route.PublishRequest(
+        project_id="p", connection_id="c1", title="t", scheduled_at=when
+    )
+    await social_route.publish_now(body, request, user_id="u1")
+
+    assert created[0]["status"] == "scheduled"
+    assert created[0]["scheduled_at"] == when
+    assert submitted == []
+
+
+async def test_planning_a_video_already_on_its_way_there_is_refused(monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    from fastapi import HTTPException
+
+    social_route, request, created = _direct_post_setup(monkeypatch)
+
+    async def pending(pool, project_id, connection_id):
+        return True
+
+    monkeypatch.setattr(social_route.social_store, "has_pending_post", pending)
+    body = social_route.PublishRequest(
+        project_id="p", connection_id="c1", title="t",
+        scheduled_at=datetime.now(UTC) + timedelta(hours=3),
+    )
+    with pytest.raises(HTTPException) as exc:
+        await social_route.publish_now(body, request, user_id="u1")
+    assert exc.value.status_code == 409
+    assert created == []

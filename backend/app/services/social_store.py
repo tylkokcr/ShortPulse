@@ -258,12 +258,17 @@ class Post:
     # Platform-specific choices made for this post (see 0015). Empty for
     # most posts.
     options: dict = field(default_factory=dict)
+    # When a planned post goes out (0020). None for anything posted now.
+    scheduled_at: datetime | None = None
+    # The account's name, for the planner, which lists posts across all of
+    # a user's accounts and has to say which one each is going to.
+    account_name: str | None = None
 
 
 _POST_COLUMNS = """
     p.id, p.project_id, p.connection_id, c.platform, p.status, p.title,
     p.description, p.hashtags, p.privacy, p.platform_url, p.error,
-    p.created_at, p.published_at, p.options
+    p.created_at, p.published_at, p.options, p.scheduled_at, c.display_name
 """
 
 
@@ -283,6 +288,8 @@ def _to_post(row: asyncpg.Record) -> Post:
         created_at=row["created_at"],
         published_at=row["published_at"],
         options=_options(row["options"]),
+        scheduled_at=row["scheduled_at"],
+        account_name=row["display_name"],
     )
 
 
@@ -311,6 +318,7 @@ async def create_post(
     privacy: str,
     status: str,
     options: dict | None = None,
+    scheduled_at: datetime | None = None,
 ) -> str | None:
     """Record an intent to publish.
 
@@ -324,9 +332,9 @@ async def create_post(
         """
         insert into social_posts (
             project_id, connection_id, user_id, title, description,
-            hashtags, privacy, status, options
+            hashtags, privacy, status, options, scheduled_at
         )
-        values ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)
+        values ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10)
         on conflict do nothing
         returning id
         """,
@@ -339,6 +347,7 @@ async def create_post(
         privacy,
         status,
         json.dumps(options) if options else None,
+        scheduled_at,
     )
     return str(row["id"]) if row else None
 
@@ -356,6 +365,109 @@ async def list_posts_for_project(pool: asyncpg.Pool, project_id: str, user_id: s
         user_id,
     )
     return [_to_post(r) for r in rows]
+
+
+async def list_posts_for_user(
+    pool: asyncpg.Pool, user_id: str, *, since: datetime, limit: int = 200
+) -> list[Post]:
+    """Everything a user has planned, plus what went out since `since`.
+
+    What the planner shows. A planned post is listed however far ahead it
+    is; the rest only from `since`, because a year of history is not what
+    somebody opening their schedule came to read.
+    """
+    rows = await pool.fetch(
+        f"""
+        select {_POST_COLUMNS}
+        from social_posts p
+        join social_connections c on c.id = p.connection_id
+        where p.user_id = $1
+          and (p.status in ('scheduled', 'awaiting_review', 'queued', 'uploading')
+               or coalesce(p.published_at, p.scheduled_at, p.created_at) >= $2)
+        order by coalesce(p.scheduled_at, p.published_at, p.created_at)
+        limit $3
+        """,
+        user_id,
+        since,
+        limit,
+    )
+    return [_to_post(r) for r in rows]
+
+
+async def has_pending_post(pool: asyncpg.Pool, project_id: str, connection_id: str) -> bool:
+    """Whether this video is already on its way to this account.
+
+    The unique index in 0008 only covers posts that went out, so two
+    planned posts of one video to one account would both be accepted, and
+    the second would fail at the last moment on that index. Asked before
+    planning, so the user hears it while they can still change their mind.
+    """
+    return bool(
+        await pool.fetchval(
+            """
+            select 1 from social_posts
+             where project_id = $1 and connection_id = $2
+               and status in ('scheduled', 'awaiting_review', 'queued', 'uploading',
+                              'published')
+             limit 1
+            """,
+            project_id,
+            connection_id,
+        )
+    )
+
+
+async def release_due(pool: asyncpg.Pool, now: datetime) -> list[str]:
+    """Move planned posts whose time has come onto the queue.
+
+    One statement, so two processes polling at once cannot both release
+    the same post: the second finds it already 'queued' and skips it.
+    """
+    rows = await pool.fetch(
+        """
+        update social_posts
+           set status = 'queued', updated_at = now()
+         where status = 'scheduled' and scheduled_at <= $1
+        returning id
+        """,
+        now,
+    )
+    return [str(r["id"]) for r in rows]
+
+
+async def reschedule_post(
+    pool: asyncpg.Pool, post_id: str, user_id: str, scheduled_at: datetime
+) -> bool:
+    """Move a planned post to another time. Only one still waiting."""
+    result = await pool.execute(
+        """
+        update social_posts set scheduled_at = $3, updated_at = now()
+         where id = $1 and user_id = $2 and status = 'scheduled'
+        """,
+        post_id,
+        user_id,
+        scheduled_at,
+    )
+    return result.endswith(" 1")
+
+
+async def cancel_post(pool: asyncpg.Pool, post_id: str, user_id: str) -> bool:
+    """Drop a post that has not gone out, or one that failed.
+
+    Deleted rather than marked: nothing was sent, so there is nothing to
+    keep a record of. A post a worker has already picked up is out of
+    reach, which is why 'queued' and 'uploading' are not in the list.
+    """
+    result = await pool.execute(
+        """
+        delete from social_posts
+         where id = $1 and user_id = $2
+           and status in ('scheduled', 'awaiting_review', 'failed')
+        """,
+        post_id,
+        user_id,
+    )
+    return result.endswith(" 1")
 
 
 async def get_post(pool: asyncpg.Pool, post_id: str) -> Post | None:

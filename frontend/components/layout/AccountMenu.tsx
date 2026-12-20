@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Coins, FolderOpen, Github, LogOut, Share2 } from "lucide-react";
+import { CalendarClock, Coins, FolderOpen, Github, LogOut, Share2 } from "lucide-react";
 import clsx from "clsx";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -92,6 +92,12 @@ export function AccountMenuBody({ onNavigate }: { onNavigate?: () => void }) {
         <Link href="/connections" className={row} onClick={onNavigate}>
           <Share2 size={17} className="text-white/50" />
           {t("connections")}
+        </Link>
+      )}
+      {publishes && (
+        <Link href="/planner" className={row} onClick={onNavigate}>
+          <CalendarClock size={17} className="text-white/50" />
+          {t("planner")}
         </Link>
       )}
       <div className="mt-2 flex items-center justify-between rounded-xl bg-surface-raised px-3 py-3">

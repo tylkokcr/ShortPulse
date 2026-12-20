@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
+  CalendarClock,
   CheckCircle2,
   ExternalLink,
   Eye,
@@ -20,6 +21,7 @@ import {
   suggestPostCopy,
 } from "@/lib/api";
 import { Link } from "@/i18n/navigation";
+import { defaultPlanTime, formatPlanTime, fromLocalInput, isFutureEnough, minPlanTime } from "@/lib/planTime";
 import type { Project, SocialConnection, SocialPost, TikTokChoices } from "@/lib/types";
 import { TikTokComposer } from "@/components/render/TikTokComposer";
 import { PLATFORM_ICONS as ICONS, PLATFORM_LABELS as LABELS, isComingSoon } from "@/lib/platforms";
@@ -69,6 +71,10 @@ export function PublishPanel({ project }: { project: Project }) {
   const [copied, setCopied] = useState(false);
   // The TikTok account whose direct-post form is open, if any.
   const [composing, setComposing] = useState<string | null>(null);
+  // Post now, or at a time: the planner. The time is the browser's local
+  // time, sent with its zone (see lib/planTime).
+  const [later, setLater] = useState(false);
+  const [planAt, setPlanAt] = useState(defaultPlanTime);
 
   const projectId = project.config.id;
 
@@ -150,10 +156,17 @@ export function PublishPanel({ project }: { project: Project }) {
   })();
 
   async function post(connection: SocialConnection, tiktok?: TikTokChoices) {
-    setBusy(connection.id);
     setError(null);
     setCopied(false);
-    if (connection.platform === "tiktok" && !tiktok) {
+    const scheduledAt = later ? fromLocalInput(planAt) : null;
+    if (later && !isFutureEnough(scheduledAt)) {
+      setError(t("plan.pickFuture"));
+      return;
+    }
+    setBusy(connection.id);
+    // A planned draft lands in TikTok's inbox at its time; the clipboard
+    // would be long overwritten by then, so it is only filled for now.
+    if (connection.platform === "tiktok" && !tiktok && !later) {
       // TikTok takes the video as a draft in the app's inbox and no text
       // with it (see backend social/tiktok.py), so the words go to the
       // clipboard — written now, while the click still counts as one.
@@ -173,6 +186,7 @@ export function PublishPanel({ project }: { project: Project }) {
         description: description.trim(),
         hashtags,
         tiktok,
+        scheduled_at: scheduledAt ?? undefined,
       });
       setComposing(null);
       await refresh();
@@ -254,6 +268,49 @@ export function PublishPanel({ project }: { project: Project }) {
         />
       </div>
 
+      <div className="flex flex-col gap-2">
+        <div
+          role="radiogroup"
+          aria-label={t("plan.when")}
+          className="grid grid-cols-2 gap-1 rounded-2xl bg-black p-1 ring-1 ring-inset ring-white/[0.06]"
+        >
+          {[false, true].map((value) => (
+            <button
+              key={String(value)}
+              type="button"
+              role="radio"
+              aria-checked={later === value}
+              onClick={() => setLater(value)}
+              className={clsx(
+                "flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors",
+                later === value ? "bg-surface-raised text-white" : "text-white/45 hover:text-white/70"
+              )}
+            >
+              {value ? <CalendarClock size={13} /> : <Send size={13} />}
+              {value ? t("plan.later") : t("plan.now")}
+            </button>
+          ))}
+        </div>
+        {later && (
+          <>
+            <input
+              type="datetime-local"
+              aria-label={t("plan.time")}
+              value={planAt}
+              min={minPlanTime()}
+              onChange={(e) => setPlanAt(e.target.value)}
+              className="rounded-2xl bg-black px-3 py-2 text-sm text-white ring-1 ring-inset ring-white/[0.06] [color-scheme:dark] focus:outline-none focus:ring-accent"
+            />
+            <p className="text-xs text-white/35">
+              {t("plan.hint")}{" "}
+              <Link href="/planner" className="underline underline-offset-2 hover:text-white/70">
+                {t("plan.open")}
+              </Link>
+            </p>
+          </>
+        )}
+      </div>
+
       {error && <p className="text-xs text-red-400">{error}</p>}
       {copied && <p className="text-xs text-live">{t("tiktokCopied")}</p>}
 
@@ -291,10 +348,12 @@ export function PublishPanel({ project }: { project: Project }) {
                 >
                   {busy === connection.id ? (
                     <Loader2 size={13} className="animate-spin" />
+                  ) : later ? (
+                    <CalendarClock size={13} />
                   ) : (
                     <Send size={13} />
                   )}
-                  {t("post")}
+                  {later ? t("plan.schedule") : t("post")}
                 </Button>
               )}
             </div>
@@ -327,6 +386,19 @@ function PostState({
   onApprove: () => void;
 }) {
   const t = useTranslations("app.publish");
+  const locale = useLocale();
+
+  if (post.status === "scheduled" && post.scheduled_at) {
+    return (
+      <Link
+        href="/planner"
+        className="flex items-center gap-1.5 text-xs text-white/55 hover:text-white"
+      >
+        <CalendarClock size={13} className="shrink-0 text-accent" />
+        {formatPlanTime(post.scheduled_at, locale)}
+      </Link>
+    );
+  }
 
   if (post.status === "awaiting_review") {
     return (

@@ -24,7 +24,8 @@
     "create": "Create",
     "videos": "My videos",
     "account": "Account",
-    "creditsCount": "{count} credits"
+    "creditsCount": "{count} credits",
+    "planner": "Planner"
   },
   "howItWorks": {
     "eyebrow": "How it works",
@@ -973,7 +974,8 @@
         "start": "Couldn't start connecting"
       },
       "comingSoon": "In progress",
-      "comingSoonHint": "Publishing here is being finished — it will be switched on soon."
+      "comingSoonHint": "Publishing here is being finished — it will be switched on soon.",
+      "openPlanner": "Planned posts"
     },
     "credits": {
       "balance": "{count, plural, one {# credit} other {# credits}}",
@@ -1174,6 +1176,16 @@
         "loading": "Reading your TikTok account…",
         "loadFailed": "TikTok didn't answer for this account just now: {reason}",
         "processing": "Posted — it can take a few minutes to appear on your profile."
+      },
+      "plan": {
+        "when": "When to post",
+        "now": "Now",
+        "later": "Schedule",
+        "time": "Post time",
+        "schedule": "Schedule",
+        "hint": "Posts at that time in this device's time zone.",
+        "open": "See planned posts",
+        "pickFuture": "Pick a time in the future."
       }
     },
     "edit": {
@@ -1461,6 +1473,36 @@
       "placeholderBad": "What could be better? (optional)",
       "send": "Send",
       "sending": "Sending…"
+    },
+    "planner": {
+      "eyebrow": "Publishing",
+      "title": "Planner",
+      "intro": "Every post you've planned is here. Move it or cancel it; when its time comes, ShortPulse posts it for you.",
+      "loading": "Loading…",
+      "unavailable": "Publishing isn't available on this install.",
+      "upcoming": "Coming up",
+      "recent": "Last 30 days",
+      "empty": "Nothing planned yet. Open a video and choose “Schedule” under “Publish this video”.",
+      "pickVideo": "Pick a video",
+      "untitled": "Untitled",
+      "video": "Video",
+      "move": "Change time",
+      "save": "Save",
+      "cancel": "Cancel",
+      "dismiss": "Remove from list",
+      "open": "Open",
+      "pickFuture": "Pick a time in the future.",
+      "errors": {
+        "move": "Couldn't change the time.",
+        "cancel": "Couldn't cancel it."
+      },
+      "status": {
+        "scheduled": "Scheduled",
+        "review": "Waiting for your OK: open the video to approve",
+        "sending": "Posting",
+        "failed": "Couldn't post",
+        "published": "Posted"
+      }
     }
   },
   "tour": {

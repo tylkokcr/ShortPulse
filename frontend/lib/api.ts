@@ -667,8 +667,23 @@ export const publishProject = (body: {
   hashtags: string[];
   /** Present to post to TikTok directly; absent sends it a draft. */
   tiktok?: TikTokChoices;
+  /** ISO time with offset to post later; absent posts now. */
+  scheduled_at?: string;
 }) =>
   request<SocialPost>("/social/posts", { method: "POST", body: JSON.stringify(body) });
+
+/** The planner: everything waiting to go out, and what went out lately. */
+export const getMyPosts = () => request<SocialPost[]>("/social/posts");
+
+export const reschedulePost = (postId: string, scheduledAt: string) =>
+  request<SocialPost>(`/social/posts/${postId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ scheduled_at: scheduledAt }),
+  });
+
+/** Drop a planned post, one held for review, or a failed one. */
+export const cancelPost = (postId: string) =>
+  request<void>(`/social/posts/${postId}`, { method: "DELETE" });
 
 export const getTikTokCreator = (connectionId: string) =>
   request<TikTokCreator>(`/social/connections/${connectionId}/tiktok`);

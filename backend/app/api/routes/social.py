@@ -20,6 +20,7 @@ import logging
 import secrets
 import time
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 
 import asyncpg
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -335,6 +336,12 @@ class PostOut(BaseModel):
     privacy: str
     url: str | None
     error: str | None
+    # For the planner, which lists posts from every project and account.
+    project_id: str | None = None
+    account_name: str | None = None
+    description: str | None = None
+    scheduled_at: datetime | None = None
+    published_at: datetime | None = None
 
 
 def _to_out(post: social_store.Post) -> PostOut:
@@ -346,6 +353,11 @@ def _to_out(post: social_store.Post) -> PostOut:
         privacy=post.privacy,
         url=post.platform_url,
         error=post.error,
+        project_id=post.project_id,
+        account_name=post.account_name,
+        description=post.description,
+        scheduled_at=post.scheduled_at,
+        published_at=post.published_at,
     )
 
 
@@ -392,6 +404,32 @@ class PublishRequest(BaseModel):
     hashtags: list[str] = Field(default_factory=list, max_length=15)
     # Present to post to TikTok directly; absent sends a draft there.
     tiktok: TikTokChoices | None = None
+    # Absent means now. A time with its offset, so "19:00" means the
+    # user's 19:00 and not the server's.
+    scheduled_at: datetime | None = None
+
+
+# How far ahead a post can be planned. Past this a platform token is
+# likely to have lapsed and the video to be stale, and a typo in the year
+# is more likely than a real plan.
+_MAX_PLAN_AHEAD = timedelta(days=90)
+
+
+def _plan_time(value: datetime | None) -> datetime | None:
+    """The time a post is planned for, checked, in UTC; None for now."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        raise HTTPException(status_code=422, detail="Say which time zone the time is in.")
+    when = value.astimezone(UTC)
+    now = datetime.now(UTC)
+    if when <= now + timedelta(minutes=1):
+        raise HTTPException(status_code=422, detail="Pick a time in the future.")
+    if when > now + _MAX_PLAN_AHEAD:
+        raise HTTPException(
+            status_code=422, detail="Posts can be planned up to 90 days ahead."
+        )
+    return when
 
 
 @router.post("/posts", response_model=PostOut, status_code=202)
@@ -408,6 +446,7 @@ async def publish_now(
     queue = _queue(request)
     if queue is None or not queue.enabled:
         raise HTTPException(status_code=503, detail="Publishing is not available here")
+    scheduled_at = _plan_time(body.scheduled_at)
 
     # Ownership is checked against the project row rather than trusted from
     # the body — the same rule projects.py follows, and the reason a
@@ -468,6 +507,14 @@ async def publish_now(
         }
         privacy = PRIVACY_LEVELS[choice.privacy_level]
 
+    if scheduled_at is not None and await social_store.has_pending_post(
+        pool, body.project_id, body.connection_id
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="This video is already planned or posted for that account.",
+        )
+
     post_id = await social_store.create_post(
         pool,
         project_id=body.project_id,
@@ -481,16 +528,55 @@ async def publish_now(
         description=compose_description(project, body.description),
         hashtags=body.hashtags,
         privacy=privacy,
-        status="queued",
+        status="scheduled" if scheduled_at else "queued",
         options=options,
+        scheduled_at=scheduled_at,
     )
     if post_id is None:
         raise HTTPException(
             status_code=409, detail="This video has already been published to that account"
         )
 
-    await queue.submit(post_id)
+    if scheduled_at is None:
+        await queue.submit(post_id)
     return await _reload_out(pool, post_id)
+
+
+@router.get("/posts", response_model=list[PostOut])
+async def list_my_posts(
+    request: Request, user_id: str = Depends(require_user_id), days: int = 30
+) -> list[PostOut]:
+    """The planner: everything waiting to go out, and what went out lately."""
+    since = datetime.now(UTC) - timedelta(days=max(0, min(days, 365)))
+    posts = await social_store.list_posts_for_user(_require_pool(request), user_id, since=since)
+    return [_to_out(p) for p in posts]
+
+
+class RescheduleRequest(BaseModel):
+    scheduled_at: datetime
+
+
+@router.patch("/posts/{post_id}", response_model=PostOut)
+async def reschedule(
+    post_id: str,
+    body: RescheduleRequest,
+    request: Request,
+    user_id: str = Depends(require_user_id),
+) -> PostOut:
+    pool = _require_pool(request)
+    when = _plan_time(body.scheduled_at)
+    assert when is not None  # the body requires a time
+    if not await social_store.reschedule_post(pool, post_id, user_id, when):
+        raise HTTPException(status_code=404, detail="That post can no longer be moved.")
+    return await _reload_out(pool, post_id)
+
+
+@router.delete("/posts/{post_id}", status_code=204)
+async def cancel(
+    post_id: str, request: Request, user_id: str = Depends(require_user_id)
+) -> None:
+    if not await social_store.cancel_post(_require_pool(request), post_id, user_id):
+        raise HTTPException(status_code=404, detail="That post can no longer be cancelled.")
 
 
 @router.post("/posts/{post_id}/approve", response_model=PostOut)

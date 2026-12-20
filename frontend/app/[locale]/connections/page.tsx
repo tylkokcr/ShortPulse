@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Hammer, Loader2, Plus, Trash2 } from "lucide-react";
+import { CalendarClock, Hammer, Loader2, Plus, Trash2 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
 import {
@@ -127,6 +128,13 @@ function Connections() {
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/50">
           {t("intro")}
         </p>
+        <Link
+          href="/planner"
+          className="mt-4 inline-flex items-center gap-1.5 text-sm text-white/60 underline-offset-2 hover:text-white hover:underline"
+        >
+          <CalendarClock size={15} className="text-accent" />
+          {t("openPlanner")}
+        </Link>
 
         {notice && (
           <div className="mt-6 rounded-2xl bg-surface ring-1 ring-inset ring-white/[0.05] px-4 py-3 text-sm text-white/70">

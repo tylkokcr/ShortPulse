@@ -24,7 +24,8 @@
     "create": "Twórz",
     "videos": "Moje filmy",
     "account": "Konto",
-    "creditsCount": "{count} kredytów"
+    "creditsCount": "{count} kredytów",
+    "planner": "Harmonogram"
   },
   "howItWorks": {
     "eyebrow": "Jak to działa",
@@ -973,7 +974,8 @@
         "start": "Nie udało się rozpocząć łączenia"
       },
       "comingSoon": "W przygotowaniu",
-      "comingSoonHint": "Publikowanie tutaj jest na ukończeniu — wkrótce zostanie włączone."
+      "comingSoonHint": "Publikowanie tutaj jest na ukończeniu — wkrótce zostanie włączone.",
+      "openPlanner": "Zaplanowane posty"
     },
     "credits": {
       "balance": "{count, plural, one {# kredyt} few {# kredyty} many {# kredytów} other {# kredytów}}",
@@ -1174,6 +1176,16 @@
         "loading": "Odczytywanie konta TikTok…",
         "loadFailed": "TikTok nie odpowiedział teraz dla tego konta: {reason}",
         "processing": "Opublikowano — pojawienie się na profilu może potrwać kilka minut."
+      },
+      "plan": {
+        "when": "Kiedy opublikować",
+        "now": "Teraz",
+        "later": "Zaplanuj",
+        "time": "Czas publikacji",
+        "schedule": "Zaplanuj",
+        "hint": "Publikacja o tej godzinie w strefie czasowej tego urządzenia.",
+        "open": "Zobacz zaplanowane",
+        "pickFuture": "Wybierz przyszły termin."
       }
     },
     "edit": {
@@ -1461,6 +1473,36 @@
       "placeholderBad": "Co mogło być lepsze? (opcjonalnie)",
       "send": "Wyślij",
       "sending": "Wysyłanie…"
+    },
+    "planner": {
+      "eyebrow": "Publikowanie",
+      "title": "Harmonogram",
+      "intro": "Tu są wszystkie zaplanowane posty. Możesz zmienić godzinę albo anulować; gdy nadejdzie czas, ShortPulse opublikuje je sam.",
+      "loading": "Ładowanie…",
+      "unavailable": "Publikowanie nie jest dostępne w tej instalacji.",
+      "upcoming": "Nadchodzące",
+      "recent": "Ostatnie 30 dni",
+      "empty": "Nic jeszcze nie zaplanowano. Otwórz film i wybierz „Zaplanuj” w sekcji „Opublikuj ten film”.",
+      "pickVideo": "Wybierz film",
+      "untitled": "Bez tytułu",
+      "video": "Film",
+      "move": "Zmień godzinę",
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "dismiss": "Usuń z listy",
+      "open": "Otwórz",
+      "pickFuture": "Wybierz przyszły termin.",
+      "errors": {
+        "move": "Nie udało się zmienić godziny.",
+        "cancel": "Nie udało się anulować."
+      },
+      "status": {
+        "scheduled": "Zaplanowano",
+        "review": "Czeka na twoją zgodę: otwórz film i zatwierdź",
+        "sending": "Publikowanie",
+        "failed": "Nie udało się opublikować",
+        "published": "Opublikowano"
+      }
     }
   },
   "tour": {

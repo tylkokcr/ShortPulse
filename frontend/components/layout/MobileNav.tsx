@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clapperboard, Coins, FolderOpen, Github, Library, Menu, Share2, Wand2, X } from "lucide-react";
+import { CalendarClock, Clapperboard, Coins, FolderOpen, Github, Library, Menu, Share2, Wand2, X } from "lucide-react";
 import clsx from "clsx";
 import { useTranslations } from "next-intl";
 import { AccentSwitcher } from "@/components/ui/AccentSwitcher";
@@ -117,6 +117,15 @@ export function MobileNav({ showLibrary }: { showLibrary: boolean }) {
                   icon={Share2}
                   label={t("connections")}
                   active={here("/connections")}
+                  onNavigate={() => setOpen(false)}
+                />
+              )}
+              {showLibrary && publishes && (
+                <MobileLink
+                  href="/planner"
+                  icon={CalendarClock}
+                  label={t("planner")}
+                  active={here("/planner")}
                   onNavigate={() => setOpen(false)}
                 />
               )}

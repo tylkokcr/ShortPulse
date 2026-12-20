@@ -24,7 +24,8 @@
     "create": "Oluştur",
     "videos": "Videolarım",
     "account": "Hesap",
-    "creditsCount": "{count} kredi"
+    "creditsCount": "{count} kredi",
+    "planner": "Planlanan"
   },
   "howItWorks": {
     "eyebrow": "Nasıl çalışır",
@@ -973,7 +974,8 @@
         "start": "Bağlama başlatılamadı"
       },
       "comingSoon": "Üzerinde çalışılıyor",
-      "comingSoonHint": "Buraya paylaşım hazırlanıyor — yakında açılacak."
+      "comingSoonHint": "Buraya paylaşım hazırlanıyor — yakında açılacak.",
+      "openPlanner": "Planlanan gönderiler"
     },
     "credits": {
       "balance": "{count, plural, other {# kredi}}",
@@ -1174,6 +1176,16 @@
         "loading": "TikTok hesabın okunuyor…",
         "loadFailed": "TikTok şu an bu hesap için yanıt vermedi: {reason}",
         "processing": "Paylaşıldı — profilinde görünmesi birkaç dakika sürebilir."
+      },
+      "plan": {
+        "when": "Ne zaman paylaşılsın",
+        "now": "Şimdi",
+        "later": "Planla",
+        "time": "Paylaşım zamanı",
+        "schedule": "Planla",
+        "hint": "Seçtiğin saatte, bu cihazın saat dilimine göre paylaşılır.",
+        "open": "Planlananları gör",
+        "pickFuture": "İleri bir zaman seç."
       }
     },
     "edit": {
@@ -1461,6 +1473,36 @@
       "placeholderBad": "Ne daha iyi olabilirdi? (isteğe bağlı)",
       "send": "Gönder",
       "sending": "Gönderiliyor…"
+    },
+    "planner": {
+      "eyebrow": "Paylaşım",
+      "title": "Planlanan",
+      "intro": "Planladığın her gönderi burada. Saatini değiştirebilir ya da iptal edebilirsin; zamanı gelince ShortPulse kendisi paylaşır.",
+      "loading": "Yükleniyor…",
+      "unavailable": "Paylaşım bu kurulumda açık değil.",
+      "upcoming": "Sıradakiler",
+      "recent": "Son 30 gün",
+      "empty": "Planlanmış gönderi yok. Bir videoyu açıp “Bu videoyu yayınla” bölümünde “Planla”yı seç.",
+      "pickVideo": "Video seç",
+      "untitled": "Başlıksız",
+      "video": "Video",
+      "move": "Saati değiştir",
+      "save": "Kaydet",
+      "cancel": "İptal et",
+      "dismiss": "Listeden kaldır",
+      "open": "Aç",
+      "pickFuture": "İleri bir zaman seç.",
+      "errors": {
+        "move": "Saat değiştirilemedi.",
+        "cancel": "İptal edilemedi."
+      },
+      "status": {
+        "scheduled": "Planlandı",
+        "review": "Onayını bekliyor: videoyu açıp onayla",
+        "sending": "Paylaşılıyor",
+        "failed": "Paylaşılamadı",
+        "published": "Paylaşıldı"
+      }
     }
   },
   "tour": {

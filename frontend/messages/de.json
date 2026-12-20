@@ -24,7 +24,8 @@
     "create": "Erstellen",
     "videos": "Meine Videos",
     "account": "Konto",
-    "creditsCount": "{count} Credits"
+    "creditsCount": "{count} Credits",
+    "planner": "Planer"
   },
   "howItWorks": {
     "eyebrow": "So funktioniert's",
@@ -973,7 +974,8 @@
         "start": "Das Verbinden konnte nicht gestartet werden"
       },
       "comingSoon": "In Arbeit",
-      "comingSoonHint": "Das Posten hierhin wird gerade fertiggestellt — es wird bald freigeschaltet."
+      "comingSoonHint": "Das Posten hierhin wird gerade fertiggestellt — es wird bald freigeschaltet.",
+      "openPlanner": "Geplante Beiträge"
     },
     "credits": {
       "balance": "{count, plural, one {# Credit} other {# Credits}}",
@@ -1174,6 +1176,16 @@
         "loading": "TikTok-Konto wird gelesen…",
         "loadFailed": "TikTok hat für dieses Konto gerade nicht geantwortet: {reason}",
         "processing": "Gepostet — es kann ein paar Minuten dauern, bis es auf deinem Profil erscheint."
+      },
+      "plan": {
+        "when": "Wann posten",
+        "now": "Jetzt",
+        "later": "Planen",
+        "time": "Zeitpunkt",
+        "schedule": "Planen",
+        "hint": "Wird zu dieser Zeit in der Zeitzone dieses Geräts gepostet.",
+        "open": "Geplante ansehen",
+        "pickFuture": "Wähle einen Zeitpunkt in der Zukunft."
       }
     },
     "edit": {
@@ -1461,6 +1473,36 @@
       "placeholderBad": "Was könnte besser sein? (optional)",
       "send": "Senden",
       "sending": "Wird gesendet…"
+    },
+    "planner": {
+      "eyebrow": "Veröffentlichen",
+      "title": "Planer",
+      "intro": "Alle geplanten Beiträge an einem Ort. Verschieben oder absagen; zur geplanten Zeit postet ShortPulse selbst.",
+      "loading": "Lädt…",
+      "unavailable": "Veröffentlichen ist in dieser Installation nicht verfügbar.",
+      "upcoming": "Demnächst",
+      "recent": "Letzte 30 Tage",
+      "empty": "Noch nichts geplant. Öffne ein Video und wähle „Planen“ unter „Dieses Video veröffentlichen“.",
+      "pickVideo": "Video wählen",
+      "untitled": "Ohne Titel",
+      "video": "Video",
+      "move": "Zeit ändern",
+      "save": "Speichern",
+      "cancel": "Absagen",
+      "dismiss": "Aus der Liste entfernen",
+      "open": "Öffnen",
+      "pickFuture": "Wähle einen Zeitpunkt in der Zukunft.",
+      "errors": {
+        "move": "Zeit konnte nicht geändert werden.",
+        "cancel": "Konnte nicht abgesagt werden."
+      },
+      "status": {
+        "scheduled": "Geplant",
+        "review": "Wartet auf deine Freigabe: Video öffnen und bestätigen",
+        "sending": "Wird gepostet",
+        "failed": "Posten fehlgeschlagen",
+        "published": "Gepostet"
+      }
     }
   },
   "tour": {

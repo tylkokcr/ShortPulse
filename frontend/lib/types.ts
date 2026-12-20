@@ -614,6 +614,7 @@ export interface TikTokChoices {
 }
 
 export type SocialPostStatus =
+  | "scheduled"
   | "awaiting_review"
   | "queued"
   | "uploading"
@@ -630,6 +631,13 @@ export interface SocialPost {
   privacy: string;
   url: string | null;
   error: string | null;
+  /** For the planner, which lists posts across projects and accounts. */
+  project_id?: string | null;
+  account_name?: string | null;
+  description?: string | null;
+  /** ISO time a planned post goes out; null for one posted straight away. */
+  scheduled_at?: string | null;
+  published_at?: string | null;
 }
 
 /** A file kept in My files. */

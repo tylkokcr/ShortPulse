@@ -44,6 +44,10 @@ from app.services.social_tokens import TokenCipher, TokenDecryptionError
 
 logger = logging.getLogger(__name__)
 
+# How often planned posts are checked for being due. A post goes out up
+# to this late, which nobody planning a time of day will notice.
+_SCHEDULE_POLL_S = 30.0
+
 # Renew a token that is close to expiring rather than one that already
 # has. An upload takes minutes, and a token with thirty seconds left is a
 # 401 halfway through the bytes.
@@ -109,6 +113,7 @@ class PublishQueue:
             return
         for _ in range(max(1, self._settings.max_concurrent_publishes)):
             self._workers.append(asyncio.create_task(self._worker_loop()))
+        self._workers.append(asyncio.create_task(self._schedule_loop()))
 
     async def stop(self) -> None:
         for worker in self._workers:
@@ -134,6 +139,31 @@ class PublishQueue:
 
         for post_id in await social_store.queued_post_ids(pool):
             await self._queue.put(post_id)
+
+    async def release_due(self, now: datetime | None = None) -> list[str]:
+        """Queue the planned posts whose time has come.
+
+        The database flips them from 'scheduled' to 'queued' in one
+        statement and this hands them to the workers. A restart between
+        the two is covered by resume_after_restart, which reloads 'queued'.
+        """
+        pool = db.optional_pool()
+        if pool is None:
+            return []
+        due = await social_store.release_due(pool, now or datetime.now(UTC))
+        for post_id in due:
+            await self._queue.put(post_id)
+        if due:
+            logger.info("Released %d planned post(s)", len(due))
+        return due
+
+    async def _schedule_loop(self) -> None:
+        while True:
+            try:
+                await self.release_due()
+            except Exception:  # pragma: no cover - the loop must not die
+                logger.exception("Releasing planned posts failed")
+            await asyncio.sleep(_SCHEDULE_POLL_S)
 
     async def _worker_loop(self) -> None:
         while True:
