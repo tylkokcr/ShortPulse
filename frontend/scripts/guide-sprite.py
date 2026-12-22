@@ -67,6 +67,21 @@ SMILE = {
     17: m("..KHHKSSSSSSKK"),
 }
 
+# Sad, eyes brimming: a tear on each cheek, then lower down.
+TEARY = {
+    12: full(".KHHSEWWESSSSSSSSSSEWWESHHK."),
+    13: full(".KHHSEIWESSSSSSSSSSEWIESHHK."),
+    14: m(".KHHSKTTKSSSSS"),
+    15: m(".KHHSppTSSSSSS"),
+    16: m("..KHHSSSSSSSKK"),
+    17: m("..KHHKSSSSSKSS"),
+}
+TEARY2 = {
+    **TEARY,
+    15: m(".KHHSppSSSSSSS"),
+    16: m("..KHHSSTSSSSKK"),
+}
+
 # ---------------------------------------------------------------- body ----
 # Hoodie (C, c shade), accent drawstrings (A), hair falling behind (H).
 TORSO = [
@@ -106,6 +121,14 @@ ARMS = {
     "run2": [(2, 5, "KCCK"), (3, 6, "KCCK"), (4, 7, "KSSK"), (2, 23, "KCCK"), (3, 22, "KCCK"), (4, 21, "KSSK")],
 }
 PAD = 2
+
+# Sitting on the floor, legs out in front: the body drops by SIT_DROP rows.
+SIT_DROP = 3
+SIT_LEGS = [
+    m("....KKPPPPPPPP"),
+    m("...KBBKPPPPPPP"),
+    m("...KKKKKKKKKKK"),
+]
 
 LEGS = {
     "stand": [
@@ -147,6 +170,7 @@ PALETTE = {
     "E": "#1b1426",  # eye
     "I": "#7c5cff",  # iris
     "W": "#ffffff",  # eye shine
+    "T": "#8fd8ff",  # tears
     "M": "#c2405a",  # mouth
     "C": "#e8e4f3",  # hoodie
     "c": "#c3bdd6",  # hoodie shade
@@ -158,11 +182,18 @@ PALETTE = {
 
 def compose(face: str = "open", arms: str = "down", legs: str = "stand") -> list[str]:
     head = list(HEAD)
-    for patch in ({"blink": BLINK, "talk": TALK, "smile": SMILE}.get(face) or {}).items():
+    faces = {"blink": BLINK, "talk": TALK, "smile": SMILE, "teary": TEARY, "teary2": TEARY2}
+    for patch in (faces.get(face) or {}).items():
         head[patch[0]] = patch[1]
     pad = "." * PAD
-    rows = [list(pad + r + pad) for r in head + TORSO + LEGS[legs]]
-    top = len(head)
+    if legs == "sit":
+        blank = "." * W
+        body = [blank] * SIT_DROP + head + TORSO[:-1] + SIT_LEGS
+        top = SIT_DROP + len(head)
+    else:
+        body = head + TORSO + LEGS[legs]
+        top = len(head)
+    rows = [list(pad + r + pad) for r in body]
     for dy, x, pixels in ARMS[arms]:
         y = top + dy
         for i, ch in enumerate(pixels):
@@ -183,6 +214,8 @@ FRAMES = {
     "run1": compose("smile", "run1", "run1"),
     "run2": compose("smile", "run2", "run2"),
     "run3": compose("smile", "run1", "run3"),
+    "sad1": compose("teary", "down", "sit"),
+    "sad2": compose("teary2", "down", "sit"),
 }
 
 

@@ -128,6 +128,9 @@ export function Tour() {
   const [shown, setShown] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [viewport, setViewport] = useState(800);
+  // The pointer is resting on "Skip": she sits down and tears up, and
+  // gets back up when it moves away.
+  const [sad, setSad] = useState(false);
 
   const step = STEPS[index];
   const text = t(`steps.${step.id}`, {
@@ -282,7 +285,7 @@ export function Tour() {
 
   const scale = phone ? 3 : 5;
   const pose: GuidePose =
-    phase === "enter" || phase === "leave" ? "run" : step.pose;
+    phase === "enter" || phase === "leave" ? "run" : sad ? "sad" : step.pose;
   const pad = 8;
   // On a phone the bubble sits above the guide and covers the lower half.
   // When what it points at is down there too, the bubble moves to the top.
@@ -320,7 +323,7 @@ export function Tour() {
           animation: phase === "enter" && !reduced ? "guide-enter 1000ms ease-out both" : undefined,
         }}
       >
-        <PixelGuide pose={pose} speaking={typing} scale={scale} />
+        <PixelGuide pose={pose} speaking={typing && !sad} scale={scale} />
       </div>
 
       {/* What she says. */}
@@ -376,7 +379,14 @@ export function Tour() {
             {index < STEPS.length - 1 && (
               <button
                 type="button"
-                onClick={finish}
+                onClick={() => {
+                  setSad(false);
+                  finish();
+                }}
+                onMouseEnter={() => setSad(true)}
+                onMouseLeave={() => setSad(false)}
+                onFocus={() => setSad(true)}
+                onBlur={() => setSad(false)}
                 className="rounded-full px-2 py-1 text-xs text-white/40 hover:text-white/70"
               >
                 {t("skip")}

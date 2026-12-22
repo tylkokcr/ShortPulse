@@ -722,3 +722,7 @@ html[data-rail="collapsed"] .rail-foot {
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -2px; }
 }
+@keyframes guide-sob {
+  0%, 100% { translate: 0 0; }
+  40% { translate: 0 1px; }
+}

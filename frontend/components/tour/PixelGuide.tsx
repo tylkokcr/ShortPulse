@@ -16,13 +16,15 @@ import {
  * time a frame is drawn, so changing the theme mid-tour recolours her.
  */
 
-export type GuidePose = "idle" | "talk" | "wave" | "point" | "run";
+export type GuidePose = "idle" | "talk" | "wave" | "point" | "run" | "sad";
 
 // Each pose is a loop of frames and how long each one stays up.
 const LOOPS: Record<Exclude<GuidePose, "idle" | "talk">, { frames: GuideFrame[]; ms: number }> = {
   wave: { frames: ["wave1", "wave2"], ms: 260 },
   point: { frames: ["point", "pointQuiet"], ms: 170 },
   run: { frames: ["run1", "run2", "run3", "run2"], ms: 110 },
+  // Sat on the floor, a tear rolling down: the mouse is on "Skip".
+  sad: { frames: ["sad1", "sad1", "sad2"], ms: 420 },
 };
 
 function accent(): string {
@@ -93,7 +95,12 @@ export function PixelGuide({
         height: GUIDE_HEIGHT * scale,
         imageRendering: "pixelated",
         // A little bounce while running, a slow breath otherwise.
-        animation: pose === "run" ? "guide-hop 220ms steps(2) infinite" : "guide-breathe 2.4s ease-in-out infinite",
+        animation:
+          pose === "run"
+            ? "guide-hop 220ms steps(2) infinite"
+            : pose === "sad"
+              ? "guide-sob 900ms ease-in-out infinite"
+              : "guide-breathe 2.4s ease-in-out infinite",
       }}
     />
   );
