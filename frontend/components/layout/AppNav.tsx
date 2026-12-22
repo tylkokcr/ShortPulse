@@ -47,6 +47,7 @@ export function CreditsPill() {
   return (
     <Link
       href="/credits"
+      data-tour="credits"
       title={t("creditsRemaining")}
       className="rounded-full bg-accent px-3 py-1.5 text-xs font-bold tabular-nums text-black transition-colors hover:bg-accent-hover"
     >
@@ -74,6 +75,7 @@ export function TopBar({ wide = false }: { wide?: boolean }) {
             <Link
               key={p.href}
               href={p.href}
+              data-tour={`nav-${p.key}`}
               aria-current={here(p.href) ? "page" : undefined}
               className={clsx(
                 "rail-item flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors",
@@ -91,7 +93,7 @@ export function TopBar({ wide = false }: { wide?: boolean }) {
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <CreditsPill />
-          <div className="hidden lg:block">
+          <div className="hidden lg:block" data-tour="account">
             <AccountMenu />
           </div>
         </div>
@@ -133,6 +135,7 @@ export function BottomTabs() {
           <Link
             key={p.href}
             href={p.href}
+            data-tour={`nav-${p.key}`}
             aria-current={here(p.href) ? "page" : undefined}
             className={clsx(tab, "h-16", here(p.href) ? "text-white" : "text-white/40")}
           >
@@ -142,7 +145,7 @@ export function BottomTabs() {
             {t(p.key)}
           </Link>
         ))}
-        <button type="button" onClick={() => setSheet(true)} className={clsx(tab, "h-16", sheet ? "text-white" : "text-white/40")}>
+        <button type="button" data-tour="account" onClick={() => setSheet(true)} className={clsx(tab, "h-16", sheet ? "text-white" : "text-white/40")}>
           <span className="flex h-7 w-12 items-center justify-center">
             <UserRound size={18} />
           </span>

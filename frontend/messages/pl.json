@@ -25,7 +25,8 @@
     "videos": "Moje filmy",
     "account": "Konto",
     "creditsCount": "{count} kredytów",
-    "planner": "Harmonogram"
+    "planner": "Harmonogram",
+    "tour": "Przewodnik"
   },
   "howItWorks": {
     "eyebrow": "Jak to działa",
@@ -1707,6 +1708,28 @@
     "marker": {
       "name": "Marker",
       "description": "Pismo flamastrem. Bez tureckiego — nie ma ğ, ş ani ı."
+    }
+  },
+  "guide": {
+    "label": "Przewodnik",
+    "name": "Lumi",
+    "skip": "Pomiń",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "finish": "Pa!",
+    "themeLabel": "Kolor",
+    "steps": {
+      "hello": "Cześć! Jestem Lumi 👋 Pokażę ci ShortPulse w kilku krokach. Najpierw powiedz: w jakim języku mam mówić?",
+      "theme": "Super! Teraz wybierz kolor, a strona się w niego ubierze. Zmienisz go kiedy chcesz w menu konta.",
+      "write": "Wszystko zaczyna się tutaj: opisz film, jaki chcesz, jednym zdaniem. ShortPulse zaplanuje historię, postacie, głosy i cenę. Plan jest darmowy, a nic nie powstaje bez twojej zgody.",
+      "idea": "Nie wiesz, co napisać? Naciśnij ten przycisk ✨, a napiszę ci pomysł.",
+      "upload": "Masz własny film? Dodaj tu napisy albo nagraj go w innym języku.",
+      "beat": "Wgraj swoje klipy, a potniemy je w rytm wybranej piosenki.",
+      "formats": "W Formatach są gotowe przepisy, np. serie opowieści. Wybierz jeden i zacznij od razu.",
+      "videos": "Tu są wszystkie twoje filmy. Pobierz je, opublikuj na YouTube i TikToku albo zaplanuj na później.",
+      "credits": "A to twoje kredyty: {count} czeka na koncie. Filmy je zużywają; gdy się skończą, doładujesz je tutaj.",
+      "invite": "Mały sekret: zaproś znajomych! Dostaniesz {reward} kredytów, gdy każdy z nich zrobi swój pierwszy film, maksymalnie za {cap} osób. Link z zaproszeniem jest na stronie Kredyty.",
+      "bye": "Och! Ktoś właśnie zaczął robić mój film, muszę lecieć! Czekam na twoje pierwsze zdanie. Pa!"
     }
   }
 }

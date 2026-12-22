@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarClock, Coins, FolderOpen, Github, LogOut, Share2 } from "lucide-react";
+import { CalendarClock, Coins, Compass, FolderOpen, Github, LogOut, Share2 } from "lucide-react";
 import clsx from "clsx";
 import { useTranslations } from "next-intl";
+import { restartTour } from "@/components/tour/Tour";
 import { Link } from "@/i18n/navigation";
 import { AccentSwitcher } from "@/components/ui/AccentSwitcher";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
@@ -100,6 +101,17 @@ export function AccountMenuBody({ onNavigate }: { onNavigate?: () => void }) {
           {t("planner")}
         </Link>
       )}
+      <Link
+        href="/"
+        className={row}
+        onClick={() => {
+          restartTour();
+          onNavigate?.();
+        }}
+      >
+        <Compass size={17} className="text-white/50" />
+        {t("tour")}
+      </Link>
       <div className="mt-2 flex items-center justify-between rounded-xl bg-surface-raised px-3 py-3">
         <span className="text-sm text-white/60">{t("language")}</span>
         <LanguageSwitcher compact />

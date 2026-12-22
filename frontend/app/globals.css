@@ -708,3 +708,17 @@ html[data-rail="collapsed"] .rail-foot {
   0% { transform: perspective(60px) rotateY(0); }
   100% { transform: perspective(60px) rotateY(360deg); }
 }
+
+/* The tour guide (components/tour). */
+@keyframes guide-enter {
+  from { transform: translateX(130%); }
+  to { transform: translateX(0); }
+}
+@keyframes guide-hop {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+@keyframes guide-breathe {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -2px; }
+}

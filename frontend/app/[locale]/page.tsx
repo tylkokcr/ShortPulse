@@ -42,6 +42,7 @@ import { TrendsPanel } from "@/components/trends/TrendsPanel";
 import { SettingsDrawer } from "@/components/editor/SettingsDrawer";
 import { FieldDisclosure } from "@/components/editor/FieldDisclosure";
 import { RequireAuth } from "@/components/auth/RequireAuth";
+import { Tour } from "@/components/tour/Tour";
 import { priceKey } from "@/lib/pricing";
 import { useArtStyleText } from "@/lib/artStyleText";
 
@@ -382,7 +383,7 @@ function CreateVideo() {
                   }
                 />
               ) : (
-                <div className="animate-fade-up" style={{ animationDelay: "60ms" }}>
+                <div className="animate-fade-up" data-tour="composer" style={{ animationDelay: "60ms" }}>
                   <Composer
                     planned={planned}
                     busy={planning || submitting}
@@ -438,6 +439,7 @@ function CreateVideo() {
           </div>
         )}
 
+      <Tour />
     </AppShell>
   );
 }
@@ -470,6 +472,7 @@ function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void 
         <button
           key={tab.id}
           type="button"
+          data-tour={`tab-${tab.id}`}
           onClick={() => onChange(tab.id)}
           aria-pressed={mode === tab.id}
           className={clsx(

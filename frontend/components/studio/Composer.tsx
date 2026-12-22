@@ -71,12 +71,14 @@ export function Composer({
           className="block w-full resize-none bg-transparent px-2 pt-1 text-base leading-relaxed text-white outline-none placeholder:text-white/30 sm:text-[17px]"
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <IdeaButton
-            format="free"
-            language={draft.language}
-            onIdea={(topic) => setDraft({ topic })}
-            className="rounded-full bg-white/[0.05]"
-          />
+          <span data-tour="idea" className="inline-flex">
+            <IdeaButton
+              format="free"
+              language={draft.language}
+              onIdea={(topic) => setDraft({ topic })}
+              className="rounded-full bg-white/[0.05]"
+            />
+          </span>
           {/* Length as three pills rather than a panel: it is the one
               setting that changes the plan itself. */}
           <div className="flex rounded-full bg-white/[0.05] p-1">

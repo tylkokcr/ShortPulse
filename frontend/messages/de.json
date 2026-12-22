@@ -25,7 +25,8 @@
     "videos": "Meine Videos",
     "account": "Konto",
     "creditsCount": "{count} Credits",
-    "planner": "Planer"
+    "planner": "Planer",
+    "tour": "Rundgang"
   },
   "howItWorks": {
     "eyebrow": "So funktioniert's",
@@ -1707,6 +1708,28 @@
     "marker": {
       "name": "Marker",
       "description": "Filzstift-Handschrift. Kein Türkisch — ohne ğ, ş und ı."
+    }
+  },
+  "guide": {
+    "label": "Rundgang",
+    "name": "Lumi",
+    "skip": "Überspringen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "finish": "Tschüss!",
+    "themeLabel": "Farbe",
+    "steps": {
+      "hello": "Hallo! Ich bin Lumi 👋 Ich zeige dir ShortPulse in ein paar Schritten. Zuerst: In welcher Sprache soll ich sprechen?",
+      "theme": "Super! Jetzt such dir eine Farbe aus, die Seite trägt sie dann. Du kannst sie jederzeit im Kontomenü ändern.",
+      "write": "Hier fängt alles an: Beschreib dein Video in einem Satz. ShortPulse plant Story, Figuren, Stimmen und Preis. Der Plan ist kostenlos, und nichts entsteht, bevor du ihn bestätigst.",
+      "idea": "Keine Idee? Drück diesen ✨-Knopf und ich schreibe dir eine.",
+      "upload": "Du hast ein eigenes Video? Füge hier Untertitel hinzu oder vertone es in einer anderen Sprache.",
+      "beat": "Lade deine Clips hoch und wir schneiden sie im Takt eines Songs deiner Wahl.",
+      "formats": "Unter Formate findest du fertige Rezepte, zum Beispiel Story-Serien. Such dir eins aus und leg los.",
+      "videos": "Hier landet jedes Video, das du machst. Lade es herunter, poste es auf YouTube und TikTok oder plane es für später.",
+      "credits": "Und das sind deine Credits: {count} warten auf deinem Konto. Videos verbrauchen sie; aufladen kannst du hier.",
+      "invite": "Ein kleines Geheimnis: Lade Freunde ein! Du bekommst {reward} Credits, sobald ein Freund sein erstes Video macht, für bis zu {cap} Freunde. Deinen Einladungslink findest du auf der Credits-Seite.",
+      "bye": "Oh! Jemand hat gerade angefangen, mein Video zu machen, ich muss los! Ich bin gespannt auf deinen ersten Satz. Tschüss!"
     }
   }
 }

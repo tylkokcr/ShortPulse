@@ -25,7 +25,8 @@
     "videos": "Videolarım",
     "account": "Hesap",
     "creditsCount": "{count} kredi",
-    "planner": "Planlanan"
+    "planner": "Planlanan",
+    "tour": "Tanıtım turu"
   },
   "howItWorks": {
     "eyebrow": "Nasıl çalışır",
@@ -1707,6 +1708,28 @@
     "marker": {
       "name": "Keçeli kalem",
       "description": "Keçeli kalem el yazısı. Türkçe yok — ğ, ş ve ı harfleri yok."
+    }
+  },
+  "guide": {
+    "label": "Tanıtım turu",
+    "name": "Lumi",
+    "skip": "Turu geç",
+    "back": "Geri",
+    "next": "İleri",
+    "finish": "Görüşürüz!",
+    "themeLabel": "Renk",
+    "steps": {
+      "hello": "Merhaba! Ben Lumi 👋 Sana ShortPulse'ı birkaç adımda gezdireceğim. Önce şunu söyle: hangi dilde konuşalım?",
+      "theme": "Harika! Şimdi bir renk seç, site bu renge bürünsün. İstediğin zaman hesap menüsünden değiştirebilirsin.",
+      "write": "Her şey burada başlıyor: istediğin videoyu tek cümleyle yaz. ShortPulse hikâyeyi, karakterleri, sesleri ve fiyatı planlar. Plan ücretsiz; sen onaylamadan hiçbir şey üretilmez.",
+      "idea": "Ne yazacağını bilmiyor musun? Bu ✨ düğmeye bas, sana bir fikir yazayım.",
+      "upload": "Kendi videon mu var? Buradan altyazı ekle ya da başka bir dilde seslendir.",
+      "beat": "Kliplerini yükle, seçtiğin şarkının ritmine göre kesip bir edit çıkaralım.",
+      "formats": "Formatlar'da hazır kalıplar var: hikâye serileri gibi. Seçip hemen başlayabilirsin.",
+      "videos": "Yaptığın her video burada. Oradan indirebilir, YouTube ve TikTok'ta paylaşabilir ya da ileri bir saate planlayabilirsin.",
+      "credits": "Bunlar da kredilerin: hesabında {count} kredi hazır. Video yaptıkça buradan düşer, bitince buradan yükleyebilirsin.",
+      "invite": "Küçük bir sır: arkadaşlarını davet et! Her arkadaşın ilk videosunu yaptığında sana {reward} kredi, {cap} arkadaşa kadar. Davet linkin Krediler sayfasında.",
+      "bye": "Aa! Biri benim videomu yapmaya başladı bile, hemen gitmem lazım! İlk cümleni bekliyorum, görüşürüz!"
     }
   }
 }

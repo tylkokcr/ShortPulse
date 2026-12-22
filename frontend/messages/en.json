@@ -25,7 +25,8 @@
     "videos": "My videos",
     "account": "Account",
     "creditsCount": "{count} credits",
-    "planner": "Planner"
+    "planner": "Planner",
+    "tour": "Take the tour"
   },
   "howItWorks": {
     "eyebrow": "How it works",
@@ -1707,6 +1708,28 @@
     "marker": {
       "name": "Marker",
       "description": "Felt-tip handwriting. No Turkish — it has no ğ, ş or ı."
+    }
+  },
+  "guide": {
+    "label": "Tour",
+    "name": "Lumi",
+    "skip": "Skip tour",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Bye!",
+    "themeLabel": "Colour",
+    "steps": {
+      "hello": "Hi! I'm Lumi 👋 I'll show you around ShortPulse in a few steps. First things first: which language should I speak?",
+      "theme": "Great! Now pick a colour and the site will wear it. You can change it any time from the account menu.",
+      "write": "Everything starts here: describe the video you want in one sentence. ShortPulse plans the story, characters, voices and price. The plan is free, and nothing is made until you approve it.",
+      "idea": "Not sure what to write? Press this ✨ button and I'll write you an idea.",
+      "upload": "Got a video of your own? Add captions here, or dub it into another language.",
+      "beat": "Upload your clips and we'll cut them to the beat of a song you pick.",
+      "formats": "Formats has ready-made recipes, like story series. Pick one and start right away.",
+      "videos": "Every video you make lives here. Download it, post it to YouTube and TikTok, or schedule it for later.",
+      "credits": "And these are your credits: {count} are ready in your account. Videos use them up; top up here when they run out.",
+      "invite": "A little secret: invite your friends! You get {reward} credits when each friend makes their first video, for up to {cap} friends. Your invite link is on the Credits page.",
+      "bye": "Oh! Someone just started making my video, I have to run! I can't wait to see your first sentence. Bye!"
     }
   }
 }
