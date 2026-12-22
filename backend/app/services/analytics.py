@@ -109,6 +109,16 @@ async def record_event(
     return True
 
 
+def mask_email(email: str | None) -> str:
+    """Enough to tell two accounts apart and see the provider, no more:
+    ab•••@gmail.com. The page is for one admin, but nothing on it needs
+    the whole address."""
+    if not email or "@" not in email:
+        return "?"
+    local, domain = email.split("@", 1)
+    return f"{local[:2]}•••@{domain}"
+
+
 async def summary(conn: asyncpg.Connection | asyncpg.Pool, days: int, admins: list[str]) -> dict[str, Any]:
     """The site's numbers over the last `days`: visits by day, where they
     came from, what they looked at, the steps towards a purchase, and what
@@ -194,6 +204,47 @@ async def summary(conn: asyncpg.Connection | asyncpg.Pool, days: int, admins: li
             )
             or {}
         ),
+        # One row per new account: what they got to and where it stopped.
+        # The question this answers is "the funnel says 6 signed up and 1
+        # made a project — what happened to the other 5".
+        "people": [
+            {
+                **dict(r),
+                "email": mask_email(r["email"]),
+                "created_at": r["created_at"].isoformat(),
+                "last_at": r["last_at"].isoformat() if r["last_at"] else None,
+            }
+            for r in await conn.fetch(
+                f"""with u as (
+                      select id, email, created_at from app_users
+                      where created_at > {interval} and coalesce(email, '') <> all($2::text[])
+                    )
+                    select u.email, u.created_at,
+                      (select count(*) from projects p where p.user_id = u.id) as projects,
+                      (select count(*) from projects p where p.user_id = u.id
+                         and p.status = 'complete') as videos,
+                      (select count(*) from projects p where p.user_id = u.id
+                         and p.status = 'failed') as failed,
+                      last.topic, last.status as last_status, last.error as last_error,
+                      last.created_at as last_at,
+                      (select coalesce(sum(delta), 0) from credit_entries c
+                         where c.user_id = u.id) as credits,
+                      (select coalesce(-sum(delta), 0) from credit_entries c
+                         where c.user_id = u.id and c.delta < 0) as spent,
+                      exists(select 1 from free_previews f where f.user_id = u.id) as preview,
+                      exists(select 1 from credit_entries c where c.user_id = u.id
+                         and c.reason = 'purchase') as bought
+                    from u
+                    left join lateral (
+                      select coalesce(p.config->>'topic', '') as topic, p.status,
+                             left(p.error, 200) as error, p.created_at
+                      from projects p where p.user_id = u.id
+                      order by p.created_at desc limit 1
+                    ) last on true
+                    order by u.created_at desc limit 50""",
+                since, admins,
+            )
+        ],
         "comments": [
             {**dict(r), "created_at": r["created_at"].isoformat()}
             for r in await conn.fetch(

@@ -80,3 +80,11 @@ def test_stars_are_for_the_whole_video_and_something_must_be_said(body):
 
     request = FeedbackRequest(**body)
     assert request.rating is None
+
+
+def test_an_email_is_shown_only_as_much_as_tells_accounts_apart():
+    from app.services.analytics import mask_email
+
+    assert mask_email("emirhan@gmail.com") == "em•••@gmail.com"
+    assert mask_email(None) == "?"
+    assert mask_email("not-an-email") == "?"

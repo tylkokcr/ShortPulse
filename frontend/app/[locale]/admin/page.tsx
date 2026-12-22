@@ -150,6 +150,49 @@ function Body({ s }: { s: AdminStats }) {
       </div>
 
       <Card className="p-5">
+        <h2 className="text-sm font-semibold">Yeni hesaplar</h2>
+        <p className="mt-1 text-xs text-white/40">
+          Bu dönemde kaydolan herkes: ne yaptı, nerede kaldı.
+        </p>
+        {(s.people ?? []).length === 0 ? (
+          <p className="mt-3 text-xs text-white/40">Bu dönemde yeni hesap yok.</p>
+        ) : (
+          <ul className="mt-3 flex flex-col divide-y divide-border">
+            {(s.people ?? []).map((p, i) => (
+              <li key={i} className="flex flex-col gap-1 py-3 text-sm">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="font-medium text-white/85">{p.email}</span>
+                  <span className="text-xs text-white/40">
+                    {new Date(p.created_at).toLocaleDateString("tr-TR")} kayıt
+                  </span>
+                  <span className="ml-auto flex flex-wrap gap-1.5 text-[11px]">
+                    <Pill on={p.projects > 0}>{p.projects} proje</Pill>
+                    <Pill on={p.videos > 0}>{p.videos} video</Pill>
+                    {p.failed > 0 && <Pill bad>{p.failed} hata</Pill>}
+                    {p.preview && <Pill on>önizleme</Pill>}
+                    {p.bought && <Pill on>satın aldı</Pill>}
+                    <Pill>{p.credits} kredi · {p.spent} harcadı</Pill>
+                  </span>
+                </div>
+                {p.last_at ? (
+                  <p className="text-xs text-white/50">
+                    Son: “{p.topic || "konusuz"}” —{" "}
+                    <span className={p.last_status === "failed" ? "text-red-400" : "text-white/70"}>
+                      {p.last_status}
+                    </span>{" "}
+                    ({new Date(p.last_at).toLocaleString("tr-TR")})
+                    {p.last_error && <span className="block text-red-400/80">{p.last_error}</span>}
+                  </p>
+                ) : (
+                  <p className="text-xs text-white/35">Hiç proje açmadı.</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card className="p-5">
         <h2 className="text-sm font-semibold">Video yorumları</h2>
         {s.comments.length === 0 ? (
           <p className="mt-3 text-xs text-white/40">Henüz yorum yok.</p>
@@ -175,6 +218,19 @@ function Body({ s }: { s: AdminStats }) {
         )}
       </Card>
     </div>
+  );
+}
+
+function Pill({ children, on, bad }: { children: React.ReactNode; on?: boolean; bad?: boolean }) {
+  return (
+    <span
+      className={clsx(
+        "rounded-full px-2 py-0.5",
+        bad ? "bg-red-500/15 text-red-300" : on ? "bg-accent/15 text-accent" : "bg-white/[0.06] text-white/50"
+      )}
+    >
+      {children}
+    </span>
   );
 }
 

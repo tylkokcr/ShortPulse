@@ -842,4 +842,20 @@ export interface AdminStats {
   funnel: { signups: number; made_a_project: number; got_a_video: number; bought: number };
   ratings: { count: number; average: string | null };
   comments: { stars: number | null; note: string | null; visual_mode: string | null; format: string | null; created_at: string }[];
+  /** New accounts in the period: what each got to, and where it stopped. */
+  people: {
+    email: string;
+    created_at: string;
+    projects: number;
+    videos: number;
+    failed: number;
+    topic: string | null;
+    last_status: string | null;
+    last_error: string | null;
+    last_at: string | null;
+    credits: number;
+    spent: number;
+    preview: boolean;
+    bought: boolean;
+  }[];
 }
