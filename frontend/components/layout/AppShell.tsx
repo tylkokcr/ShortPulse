@@ -60,7 +60,7 @@ export function AppShell({
   void section;
   return (
     <div className="min-h-dvh pb-20 lg:pb-0">
-      <TopBar wide={wide} />
+      <TopBar />
       <div
         className={clsx(
           "aside:transition-[margin] aside:duration-300",
@@ -70,16 +70,17 @@ export function AppShell({
         )}
       >
         {actions && (
-          <div className={clsx("mx-auto flex w-full justify-end px-5 pt-2 lg:px-8", wide ? "max-w-6xl" : "max-w-5xl")}>{actions}</div>
+          <div className="mx-auto flex w-full max-w-6xl justify-end px-5 pt-2 lg:px-8">
+            <div className={clsx("flex w-full justify-end", !wide && "max-w-5xl")}>{actions}</div>
+          </div>
         )}
         <main>
-          <div
-            className={clsx(
-              "mx-auto w-full px-5 pb-28 pt-6 lg:px-8 lg:pt-10",
-              wide ? "max-w-6xl" : "max-w-5xl"
-            )}
-          >
-            {children}
+          {/* One outer width for every page, so the logo and the page's left
+              edge stay put when moving between tabs; they jumped by 64px
+              between the narrow and the wide pages. A narrow page keeps
+              its narrower column, aligned to the same left edge. */}
+          <div className="mx-auto w-full max-w-6xl px-5 pb-28 pt-6 lg:px-8 lg:pt-10">
+            <div className={clsx(!wide && "max-w-5xl")}>{children}</div>
           </div>
         </main>
 
