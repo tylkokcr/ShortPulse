@@ -1,33 +1,11 @@
 "use client";
 
-import {
-  FileText,
-  Mic,
-  Captions,
-  Image as ImageIcon,
-  Film,
-  Music,
-  Globe,
-  Lock,
-  Check,
-  X,
-  Github,
-  Sparkles,
-  Scissors,
-  Languages,
-  Send,
-  Clapperboard,
-  TrendingUp,
-  Link2,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowRight, Github } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { LogoMark } from "@/components/ui/Logo";
 import { useSignupCredits } from "@/lib/signupCredits";
 import { LANGUAGE_OPTIONS } from "@/lib/types";
-import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { WaveFloor } from "./WaveFloor";
@@ -36,16 +14,12 @@ import { WordReveal } from "@/components/ui/WordReveal";
 import { CountUp } from "@/components/ui/CountUp";
 import { PhoneFrame } from "./PhoneFrame";
 import { NewShowcase } from "@/components/marketing/NewShowcase";
-import { Examples } from "./Examples";
 import { Pricing } from "./Pricing";
-import { BuiltOn } from "./BuiltOn";
 import { ArtStyles } from "./ArtStyles";
 import { HowItWorks } from "./HowItWorks";
 import { ClipShowcase } from "@/components/marketing/ClipShowcase";
 import { FeatureTour } from "./FeatureTour";
-import { EditorShowcase } from "./EditorShowcase";
 import { Faq } from "./Faq";
-import { ProductDemo } from "./ProductDemo";
 import { WhatIfShowcase } from "./WhatIfShowcase";
 
 const REPO_URL = "https://github.com/tylkokcr/ShortPulse";
@@ -54,7 +28,8 @@ const REPO_URL = "https://github.com/tylkokcr/ShortPulse";
 // language so a link shared from the Turkish page still opens the
 // right section of the German one.
 const ANCHORS = {
-  examples: "#examples",
+  // The real videos at the top of the page.
+  examples: "#reel",
   howItWorks: "#how-it-works",
   pricing: "#pricing",
   faq: "#faq",
@@ -70,31 +45,14 @@ const ANCHORS = {
 // be able to change it, which is exactly what putting it in a catalogue
 // would allow.
 const STAT_VALUES = (signupCredits: number) => [
-  String(LANGUAGE_OPTIONS.length), "7", String(signupCredits), "MIT",
+  String(LANGUAGE_OPTIONS.length), "7", String(signupCredits), "3",
 ];
 // The studio's four languages each have their own story and What if?
 // sample; anyone else is shown the English ones.
 const SAMPLE_LOCALES = new Set(["tr", "en", "pl", "de"]);
 
-const STAT_KEYS = ["languages", "artStyles", "freeCredits", "licensed"] as const;
-
-const PIPELINE_ICONS = [FileText, Mic, Captions, ImageIcon, Film];
-const PIPELINE_KEYS = ["script", "voiceover", "captions", "visuals", "assemble"] as const;
-
-// The three newest first: a visitor skimming this grid should learn that
-// it cuts clips, dubs and posts before learning that the music ducks.
-const FEATURE_ICONS = [
-  Clapperboard, Scissors, Languages, Send, TrendingUp, Link2,
-  Lock, Captions, Globe, Music, ImageIcon, Sparkles,
-];
-const FEATURE_KEYS = [
-  "beat", "clips", "dub", "autopost", "trends", "links",
-  "local", "captions", "languages", "music", "stills", "outro",
-] as const;
-
-const COMPARISON_KEYS = [
-  "price", "idle", "source", "where", "custom", "credits",
-] as const;
+// The three steps of "How it works": write, approve, share.
+const STAT_KEYS = ["languages", "artStyles", "freeCredits", "steps"] as const;
 
 export function Landing() {
   const signupCredits = useSignupCredits();
@@ -230,20 +188,10 @@ export function Landing() {
         <WhatIfShowcase />
       </Reveal>
 
-      {/* The whole flow, playing — before anything else is claimed. */}
-      <Reveal>
-        <ProductDemo />
-      </Reveal>
-
       {/* What is new, playing — the first thing below the fold, because it
           is what someone who has seen tools like this has not seen yet. */}
       <Reveal className="scroll-mt-20" id="new">
         <NewShowcase />
-      </Reveal>
-
-      {/* Examples — real renders, placed before any further claims */}
-      <Reveal id="examples" className="scroll-mt-20">
-        <Examples />
       </Reveal>
 
       {/* Everything it does, before any one part of it in detail. */}
@@ -255,130 +203,12 @@ export function Landing() {
         <ClipShowcase />
       </Reveal>
 
-      <BuiltOn />
-
       <Reveal>
         <HowItWorks />
       </Reveal>
 
       <Reveal>
         <ArtStyles />
-      </Reveal>
-
-      <Reveal>
-        <EditorShowcase />
-      </Reveal>
-
-      {/* Pipeline */}
-      <Reveal>
-        <section className="mx-auto max-w-6xl px-6 py-16">
-          <SectionHeading eyebrow={t("pipeline.eyebrow")} title={t("pipeline.title")} />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {PIPELINE_KEYS.map((key, i) => {
-              const Icon = PIPELINE_ICONS[i];
-              return (
-              <Reveal key={key} delay={i * 70} className="h-full">
-                <Card className="flex h-full flex-col gap-3 rounded-3xl">
-                  <div className="flex items-center justify-between">
-                    <Icon size={20} className="text-accent" />
-                    <span className="text-xs tabular-nums text-white/30">0{i + 1}</span>
-                  </div>
-                  <h3 className="text-sm font-semibold">{t(`pipeline.${key}.title`)}</h3>
-                  <p className="text-xs leading-relaxed text-white/50">{t(`pipeline.${key}.detail`)}</p>
-                </Card>
-              </Reveal>
-              );
-            })}
-          </div>
-        </section>
-      </Reveal>
-
-      {/* Features */}
-      <Reveal>
-        <section className="mx-auto max-w-6xl px-6 py-16">
-          <SectionHeading eyebrow={t("features.eyebrow")} title={t("features.title")} />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURE_KEYS.map((key, i) => {
-              const Icon = FEATURE_ICONS[i];
-              return (
-              <Reveal key={key} delay={(i % 3) * 70} className="h-full">
-                <Card className="flex h-full flex-col gap-3 rounded-3xl">
-                  <Icon size={20} className="text-accent" />
-                  <h3 className="text-sm font-semibold">{t(`features.${key}.title`)}</h3>
-                  <p className="text-xs leading-relaxed text-white/50">{t(`features.${key}.detail`)}</p>
-                </Card>
-              </Reveal>
-              );
-            })}
-          </div>
-        </section>
-      </Reveal>
-
-      {/* Comparison */}
-      <Reveal>
-        <section className="mx-auto max-w-6xl px-6 py-16">
-          <SectionHeading eyebrow={t("comparison.eyebrow")} title={t("comparison.title")} />
-          {/* On a phone the table's third column fell off the screen with
-              nothing to say it was there; each row is a small card instead,
-              ShortPulse above the typical tool. */}
-          <Card className="flex flex-col rounded-3xl p-0 sm:hidden">
-            {COMPARISON_KEYS.map((key) => (
-              <div key={key} className="flex flex-col gap-1.5 border-b border-white/[0.05] px-4 py-3.5 last:border-0">
-                <span className="text-xs font-medium text-white/40">
-                  {t(`comparison.${key}.label`)}
-                </span>
-                <span className="flex items-start gap-1.5 text-sm font-medium text-white">
-                  <Check size={14} className="mt-0.5 shrink-0 text-accent" />
-                  <span>
-                    <span className="sr-only">ShortPulse: </span>
-                    {t(`comparison.${key}.us`)}
-                  </span>
-                </span>
-                <span className="flex items-start gap-1.5 text-xs text-white/40">
-                  <X size={13} className="mt-0.5 shrink-0 text-white/25" />
-                  <span>
-                    <span className="sr-only">{t("comparison.them")}: </span>
-                    {t(`comparison.${key}.them`)}
-                  </span>
-                </span>
-              </div>
-            ))}
-          </Card>
-          <Card className="hidden overflow-x-auto rounded-3xl p-0 sm:block">
-            <table className="w-full min-w-[560px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-white/[0.06] text-left text-xs text-white/40">
-                  <th className="px-5 py-3 font-medium"></th>
-                  <th className="px-5 py-3 font-medium text-white/70">
-                    <span className="inline-flex items-center gap-1.5" translate="no">
-                      <LogoMark className="h-4 w-4" /> ShortPulse
-                    </span>
-                  </th>
-                  <th className="px-5 py-3 font-medium">{t("comparison.them")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARISON_KEYS.map((key) => (
-                  <tr key={key} className="border-b border-white/[0.05] last:border-0">
-                    <td className="px-5 py-3.5 text-white/50">{t(`comparison.${key}.label`)}</td>
-                    <td className="px-5 py-3.5 font-medium text-white">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Check size={14} className="text-accent" />
-                        {t(`comparison.${key}.us`)}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 text-white/40">
-                      <span className="inline-flex items-center gap-1.5">
-                        <X size={14} className="text-white/25" />
-                        {t(`comparison.${key}.them`)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-        </section>
       </Reveal>
 
       {/* Pricing */}
@@ -468,13 +298,3 @@ export function Landing() {
     </div>
   );
 }
-
-function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
-  return (
-    <div className="mb-8 flex flex-col gap-2">
-      <span className="text-sm font-medium text-accent">{eyebrow}</span>
-      <h2 className="font-display text-3xl font-bold tracking-[-0.02em] sm:text-4xl">{title}</h2>
-    </div>
-  );
-}
-

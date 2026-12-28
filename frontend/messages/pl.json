@@ -44,23 +44,6 @@
       "detail": "1080×1920 z wtopionymi napisami i wyrównanym dźwiękiem. Bez znaku wodnego; pobierz albo wyślij prosto na YouTube."
     }
   },
-  "builtOn": {
-    "title": "Zbudowane na otwartym kodzie, który możesz sprawdzić",
-    "roles": {
-      "ollama": "lokalne środowisko LLM",
-      "llama3": "scenariusze scen",
-      "piper": "lektor neuronowy",
-      "whisper": "synchronizacja co do słowa",
-      "sdxl": "generowanie obrazów",
-      "realvis": "fotorealistyczne kadry",
-      "ltx": "tekst na wideo",
-      "ffmpeg": "montaż i kodowanie",
-      "libass": "wypalone napisy",
-      "pexels": "materiały stockowe",
-      "fastapi": "API renderowania",
-      "next": "ten interfejs"
-    }
-  },
   "landing": {
     "nav": {
       "examples": "Przykłady",
@@ -78,118 +61,7 @@
       "languages": "języków",
       "artStyles": "stylów graficznych",
       "freeCredits": "darmowych kredytów",
-      "licensed": "licencja"
-    },
-    "pipeline": {
-      "eyebrow": "Potok",
-      "title": "Pięć lokalnych etapów, jeden gotowy plik .mp4",
-      "script": {
-        "title": "Scenariusz",
-        "detail": "Ollama (lokalnie) lub OpenAI dzieli twój temat na sceny"
-      },
-      "voiceover": {
-        "title": "Lektor",
-        "detail": "Głosy Piper, w pełni lokalnie, 10 języków"
-      },
-      "captions": {
-        "title": "Napisy",
-        "detail": "faster-whisper mierzy czas każdego słowa do wypalenia w stylu karaoke"
-      },
-      "visuals": {
-        "title": "Obrazy",
-        "detail": "Kadry z AI albo darmowe materiały stockowe; lokalne tekst-na-wideo przy własnym hostingu"
-      },
-      "assemble": {
-        "title": "Montaż",
-        "detail": "FFmpeg miksuje przyciszoną muzykę i renderuje finalny plik .mp4"
-      }
-    },
-    "features": {
-      "eyebrow": "Co jest w środku",
-      "title": "Wszystko, czego potrzebuje krótki film, i nic za zamkniętymi drzwiami",
-      "local": {
-        "title": "Działa na twoim komputerze",
-        "detail": "Przy własnym hostingu scenariusz, lektor, transkrypcja, obrazy i renderowanie działają w całości lokalnie — do sieci wychodzą wyłącznie materiały stockowe. Usługa hostowana świadomie z tego rezygnuje: nie ma GPU, więc scenariusz i kadry z AI pochodzą z płatnych API."
-      },
-      "captions": {
-        "title": "Napisy zsynchronizowane co do słowa",
-        "detail": "faster-whisper podaje czas z dokładnością do słowa, więc napisy podświetlają pojedyncze słowa zamiast wyrzucać całą linię."
-      },
-      "languages": {
-        "title": "10 języków",
-        "detail": "Scenariusz, lektor i napisy powstają natywnie po angielsku, turecku, hiszpańsku, niemiecku, arabsku i w kolejnych językach."
-      },
-      "music": {
-        "title": "Automatycznie przyciszana muzyka",
-        "detail": "Muzyka w tle jest automatycznie przyciszana pod głosem lektora — bez ręcznego miksowania."
-      },
-      "stills": {
-        "title": "Fotorealistyczne kadry albo prawdziwe ujęcia",
-        "detail": "Kadr RealVisXL na scenę z ruchem Kena Burnsa albo pasujący klip z Pexels. Własny hosting z GPU dodaje lokalne tekst-na-wideo, którego ta usługa nie uruchamia."
-      },
-      "outro": {
-        "title": "Własna plansza końcowa",
-        "detail": "Opcjonalna plansza końcowa renderowana lokalnie przez Pillow — ostatni kadr to twoje wezwanie do działania, a nie zgadywanka modelu dyfuzyjnego."
-      },
-      "clips": {
-        "title": "Długie wideo na wejściu, klipy na wyjściu",
-        "detail": "Wchodzi podcast, wykład albo skrót meczu; momenty warte publikacji wracają jako klipy — wybrane z tego, co powiedziano, a gdy mowy jest mało, z obrazu. Płacisz za odczytane minuty plus za każdy klip."
-      },
-      "dub": {
-        "title": "Dubbing na inny język",
-        "detail": "Twoje własne wideo nagrane od nowa w dowolnym z dziesięciu języków na oryginalnym obrazie — z pasującymi napisami."
-      },
-      "autopost": {
-        "title": "Publikuje na YouTube za ciebie",
-        "detail": "Połącz kanał raz, a każdy gotowy render może wychodzić automatycznie. Instagram i Facebook już wkrótce."
-      },
-      "beat": {
-        "title": "Z klipów montaż do muzyki",
-        "detail": "Wrzuć klipy i piosenkę; tnie je w rytm w jednym z trzech stylów, pokazuje każdy ruch w całości, wjeżdża w drop i może zacząć się twoim tytułem."
-      },
-      "trends": {
-        "title": "Co rośnie — jako pomysły",
-        "detail": "Wybierz region i zobacz, co w tym tygodniu rośnie na YouTube i na listach — zamienione w tematy i montaże, które to studio naprawdę zrobi."
-      },
-      "links": {
-        "title": "Dodaj z linku",
-        "detail": "Zamiast wgrywać, wklej link do udostępnienia z Google Drive, Dropbox, OneDrive lub Box — plik trafia do Moich plików, gotowy do napisów, cięcia lub montażu."
-      }
-    },
-    "comparison": {
-      "eyebrow": "Dlaczego nie abonament",
-      "title": "Co się zmienia, gdy jest lokalnie i otwarcie",
-      "them": "Typowe narzędzie abonamentowe",
-      "price": {
-        "label": "Ile płacisz",
-        "us": "Za film, a przy własnym hostingu nic",
-        "them": "20–50 $/mies., publikujesz czy nie"
-      },
-      "idle": {
-        "label": "Miesiące bez użycia",
-        "us": "Nic nie kosztują",
-        "them": "I tak naliczone"
-      },
-      "source": {
-        "label": "Kod źródłowy",
-        "us": "MIT, w pełni czytelny",
-        "them": "Zamknięty"
-      },
-      "where": {
-        "label": "Gdzie działa",
-        "us": "Na twoim komputerze albo na naszym",
-        "them": "Tylko na ich serwerach"
-      },
-      "custom": {
-        "label": "Możliwość zmian",
-        "us": "Edytuj prompty, swobodnie wymieniaj modele",
-        "them": "Zamknięte w ich potoku"
-      },
-      "credits": {
-        "label": "Niewykorzystane kredyty",
-        "us": "Nigdy nie wygasają",
-        "them": "Zerowane co miesiąc"
-      }
+      "steps": "kroki do filmu"
     },
     "limits": {
       "title": "Zbudowane tak, by wytrzymać sprawdzenie",
@@ -208,11 +80,6 @@
       "tagline": "Licencja MIT · Bez śledzenia, bez ciemnych wzorców.",
       "terms": "Regulamin",
       "privacy": "Prywatność"
-    },
-    "demo": {
-      "eyebrow": "Studio w akcji",
-      "title": "Cztery drogi, każda od początku do końca",
-      "sub": "Wygeneruj shorta z popularnego tematu, dodaj napisy i dubbing do filmu, który już masz, potnij własne klipy do utworu albo zamień jedno zdanie w historię, w której postacie mówią własnymi głosami. Jeden się kończy, wjeżdża następny — albo wybierz powyżej."
     },
     "whatIf": {
       "badge": "Nowy format · Co by było, gdyby?",
@@ -249,11 +116,6 @@
       "ctaTitle": "Twój pierwszy film jest <mark>jedno zdanie</mark> stąd."
     },
     "backToTop": "Na górę"
-  },
-  "examples": {
-    "eyebrow": "Prawdziwe efekty",
-    "title": "Dziewiętnaście filmów, które ten pipeline naprawdę zrobił",
-    "intro": "Materiał bez montażu — scenariusz napisany przez AI, lektor Piper, napisy zsynchronizowane co do słowa, w dziesięciu różnych językach. Osiemnaście korzysta z prawdziwych materiałów stockowych; ten oznaczony AI stills narysował tryb płatny. Najedź na dowolny, żeby go odtworzyć."
   },
   "clips": {
     "eyebrow": "Nowość",
@@ -404,19 +266,6 @@
     "title": "Część, która naprawdę utrzymuje uwagę",
     "sub": "Napisy są mierzone co do słowa przez faster-whisper, więc aktywne słowo podświetla się dokładnie na wymawianej sylabie. Wybierz, jak to wygląda — rozmiar, kolor, położenie i ile słów widać naraz.",
     "sample": "twoje słowa trafiają w rytm"
-  },
-  "editor": {
-    "eyebrow": "Edytor",
-    "title": "Każda scena, ustawiona obok filmu",
-    "sub": "Gdy render się kończy, obok odtwarzacza dostajesz cały podział — co mówi lektor, ile trwa każda scena i gdzie leży na osi czasu.",
-    "breakdown": "Podział na sceny",
-    "scene": "Scena {n}",
-    "capabilities": {
-      "jump": "Kliknij dowolną scenę, by przeskoczyć do niej w filmie",
-      "highlight": "Odtwarzana scena sama się podświetla",
-      "timing": "Czas każdej sceny prosto z transkrypcji co do słowa",
-      "credits": "Zebrane dla ciebie napisy końcowe do materiałów, z przyciskiem kopiowania"
-    }
   },
   "login": {
     "pageTitle": "Zaloguj się do <accent>ShortPulse</accent>",

@@ -44,23 +44,6 @@
       "detail": "1080×1920 with burned-in captions and balanced sound. No watermark; download it or send it straight to YouTube."
     }
   },
-  "builtOn": {
-    "title": "Built on open source you can audit",
-    "roles": {
-      "ollama": "local LLM runtime",
-      "llama3": "scene scripting",
-      "piper": "neural voiceover",
-      "whisper": "word-level timing",
-      "sdxl": "image generation",
-      "realvis": "photoreal stills",
-      "ltx": "text-to-video",
-      "ffmpeg": "assembly & encoding",
-      "libass": "burned-in captions",
-      "pexels": "stock footage",
-      "fastapi": "render API",
-      "next": "this interface"
-    }
-  },
   "landing": {
     "nav": {
       "examples": "Examples",
@@ -78,118 +61,7 @@
       "languages": "languages",
       "artStyles": "art styles",
       "freeCredits": "free credits",
-      "licensed": "licensed"
-    },
-    "pipeline": {
-      "eyebrow": "Pipeline",
-      "title": "Five local stages, one finished .mp4",
-      "script": {
-        "title": "Script",
-        "detail": "Ollama (local) or OpenAI breaks your topic into scenes"
-      },
-      "voiceover": {
-        "title": "Voiceover",
-        "detail": "Piper voices, fully local, 10 languages"
-      },
-      "captions": {
-        "title": "Captions",
-        "detail": "faster-whisper times every word for karaoke-style burn-in"
-      },
-      "visuals": {
-        "title": "Visuals",
-        "detail": "AI stills or free stock footage; local text-to-video when you self-host"
-      },
-      "assemble": {
-        "title": "Assemble",
-        "detail": "FFmpeg mixes ducked music and renders the final .mp4"
-      }
-    },
-    "features": {
-      "eyebrow": "What's built in",
-      "title": "Everything short-form video needs, none of it gated",
-      "local": {
-        "title": "Runs on your machine",
-        "detail": "Self-host it and scripting, voiceover, transcription, visuals and rendering all execute locally — only stock footage touches the network. The hosted service trades that away deliberately: it has no GPU, so the script and the AI stills come from paid APIs."
-      },
-      "captions": {
-        "title": "Word-synced captions",
-        "detail": "faster-whisper gives word-level timing, so captions highlight one word at a time instead of dumping a full line."
-      },
-      "languages": {
-        "title": "10 languages",
-        "detail": "Script, voiceover and subtitles generate natively in English, Turkish, Spanish, German, Arabic and more."
-      },
-      "music": {
-        "title": "Auto-ducked music",
-        "detail": "Background music sidechain-ducks under the voiceover automatically — no manual mixing."
-      },
-      "stills": {
-        "title": "Photoreal stills or real footage",
-        "detail": "A RealVisXL still per scene with a Ken Burns move over it, or a matching Pexels clip. Self-hosting with a GPU adds local text-to-video, which this service doesn't run."
-      },
-      "outro": {
-        "title": "Branded outro card",
-        "detail": "An optional closing card rendered locally with Pillow, so the last frame is your call-to-action, not a diffusion guess."
-      },
-      "clips": {
-        "title": "Long video in, clips out",
-        "detail": "A podcast, a talk or a match reel goes in; the moments worth posting come back as clips — chosen from what is said, or from the picture when little is. Priced by the minutes read plus each clip."
-      },
-      "dub": {
-        "title": "Dub into another language",
-        "detail": "Your own video, spoken again in any of the ten languages over the original picture — with captions to match."
-      },
-      "autopost": {
-        "title": "Posts to YouTube for you",
-        "detail": "Connect a channel once and every finished render can go out automatically. Instagram and Facebook are coming."
-      },
-      "beat": {
-        "title": "Clips in, an edit out",
-        "detail": "Drop in your clips and a song; it cuts them on the beat in one of three styles, keeps every move whole, zooms into the drop and can open on a title of yours."
-      },
-      "trends": {
-        "title": "What's rising, as ideas",
-        "detail": "Pick a region and see what is climbing on YouTube and in the charts this week, turned into topics and edits this studio can actually make."
-      },
-      "links": {
-        "title": "Bring it in from a link",
-        "detail": "Paste a Google Drive, Dropbox, OneDrive or Box share link instead of uploading — the file lands in My files, ready to caption, split or edit."
-      }
-    },
-    "comparison": {
-      "eyebrow": "Why not just subscribe",
-      "title": "What changes when it's local and open",
-      "them": "Typical subscription tool",
-      "price": {
-        "label": "What you pay",
-        "us": "Per video, or nothing self-hosted",
-        "them": "$20–50/mo, posted or not"
-      },
-      "idle": {
-        "label": "Idle months",
-        "us": "Cost nothing",
-        "them": "Billed anyway"
-      },
-      "source": {
-        "label": "Source code",
-        "us": "MIT, fully readable",
-        "them": "Closed"
-      },
-      "where": {
-        "label": "Where it runs",
-        "us": "Your machine, or ours",
-        "them": "Their servers only"
-      },
-      "custom": {
-        "label": "Customization",
-        "us": "Edit prompts, swap models freely",
-        "them": "Locked to their pipeline"
-      },
-      "credits": {
-        "label": "Unused credits",
-        "us": "Never expire",
-        "them": "Reset every month"
-      }
+      "steps": "steps to a video"
     },
     "limits": {
       "title": "Built to survive scrutiny",
@@ -208,11 +80,6 @@
       "tagline": "MIT licensed · No tracking, no dark patterns.",
       "terms": "Terms",
       "privacy": "Privacy"
-    },
-    "demo": {
-      "eyebrow": "The studio, playing",
-      "title": "Four ways in, each one start to finish",
-      "sub": "Generate a short from a trending topic, caption and dub a video you already have, cut your own clips to a song, or turn one sentence into a story whose characters speak in their own voices. Each plays through, then the next slides in — or pick one above."
     },
     "whatIf": {
       "badge": "New format · What if?",
@@ -249,11 +116,6 @@
       "ctaTitle": "Your first video is <mark>one sentence</mark> away."
     },
     "backToTop": "Back to top"
-  },
-  "examples": {
-    "eyebrow": "Real output",
-    "title": "Nineteen videos this pipeline actually made",
-    "intro": "Unedited output — AI-written script, Piper voiceover, word-synced captions, in ten different languages. Eighteen use real stock footage; the one marked AI stills was drawn by the paid mode. Hover any one to play it."
   },
   "clips": {
     "eyebrow": "New",
@@ -404,19 +266,6 @@
     "title": "The part that actually holds attention",
     "sub": "Captions are timed per word by faster-whisper, so the active word highlights on the syllable it's spoken. Pick how that looks — size, colour, placement and how many words sit on screen at once.",
     "sample": "your words land on the beat"
-  },
-  "editor": {
-    "eyebrow": "The editor",
-    "title": "Every scene, lined up against the video",
-    "sub": "When a render finishes you get the whole breakdown next to the player — what the voice says, how long each scene runs, and where it sits in the timeline.",
-    "breakdown": "Scene breakdown",
-    "scene": "Scene {n}",
-    "capabilities": {
-      "jump": "Click any scene to jump the video to it",
-      "highlight": "The playing scene highlights itself as it goes",
-      "timing": "Per-scene timing, straight from the word-level transcript",
-      "credits": "Footage credits collected for you, with a copy button"
-    }
   },
   "login": {
     "pageTitle": "Sign in to <accent>ShortPulse</accent>",

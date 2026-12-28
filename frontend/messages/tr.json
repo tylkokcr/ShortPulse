@@ -44,23 +44,6 @@
       "detail": "Altyazısı gömülü, sesi dengelenmiş 1080×1920 video. Filigran yok; indir ya da doğrudan YouTube'a gönder."
     }
   },
-  "builtOn": {
-    "title": "Denetleyebileceğin açık kaynak üzerine kurulu",
-    "roles": {
-      "ollama": "yerel dil modeli çalıştırıcısı",
-      "llama3": "sahne senaryosu",
-      "piper": "sinirsel seslendirme",
-      "whisper": "kelime düzeyinde zamanlama",
-      "sdxl": "görsel üretimi",
-      "realvis": "foto-gerçekçi kareler",
-      "ltx": "metinden videoya",
-      "ffmpeg": "birleştirme ve kodlama",
-      "libass": "gömülü altyazı",
-      "pexels": "stok görüntü",
-      "fastapi": "render API'si",
-      "next": "bu arayüz"
-    }
-  },
   "landing": {
     "nav": {
       "examples": "Örnekler",
@@ -78,118 +61,7 @@
       "languages": "dil",
       "artStyles": "çizim stili",
       "freeCredits": "ücretsiz kredi",
-      "licensed": "lisans"
-    },
-    "pipeline": {
-      "eyebrow": "İşlem hattı",
-      "title": "Beş yerel aşama, tek bitmiş .mp4",
-      "script": {
-        "title": "Senaryo",
-        "detail": "Ollama (yerel) ya da OpenAI konuyu sahnelere böler"
-      },
-      "voiceover": {
-        "title": "Seslendirme",
-        "detail": "Piper sesleri, tamamen yerel, 10 dil"
-      },
-      "captions": {
-        "title": "Altyazı",
-        "detail": "faster-whisper her kelimeyi zamanlar, karaoke gibi gömülür"
-      },
-      "visuals": {
-        "title": "Görseller",
-        "detail": "Yapay zekâ kareleri ya da ücretsiz stok görüntü; kendin barındırırsan yerel metinden videoya"
-      },
-      "assemble": {
-        "title": "Birleştirme",
-        "detail": "FFmpeg müziği kısıp son .mp4'ü üretir"
-      }
-    },
-    "features": {
-      "eyebrow": "İçinde ne var",
-      "title": "Kısa videonun ihtiyacı olan her şey, hiçbiri kilitli değil",
-      "local": {
-        "title": "Kendi makinende çalışır",
-        "detail": "Kendin barındırdığında senaryo, seslendirme, deşifre, görseller ve render tamamen yerelde çalışır — ağa çıkan tek şey stok görüntü. Barındırılan servis bunu bilerek takas eder: GPU'su yok, bu yüzden senaryo ve yapay zekâ kareleri ücretli API'lerden gelir."
-      },
-      "captions": {
-        "title": "Kelimesi kelimesine altyazı",
-        "detail": "faster-whisper kelime düzeyinde zamanlama verir, böylece altyazı tüm satırı basmak yerine tek tek kelimeleri vurgular."
-      },
-      "languages": {
-        "title": "10 dil",
-        "detail": "Senaryo, seslendirme ve altyazı İngilizce, Türkçe, İspanyolca, Almanca, Arapça ve daha fazlasında doğrudan üretilir."
-      },
-      "music": {
-        "title": "Otomatik kısılan müzik",
-        "detail": "Arka plan müziği seslendirmenin altında otomatik olarak kısılır — elle mixleme yok."
-      },
-      "stills": {
-        "title": "Foto-gerçekçi kareler ya da gerçek görüntü",
-        "detail": "Sahne başına üzerinde Ken Burns hareketi olan bir RealVisXL karesi ya da eşleşen bir Pexels klibi. GPU'yla kendin barındırırsan yerel metinden videoya da eklenir; bu serviste çalışmaz."
-      },
-      "outro": {
-        "title": "Markalı kapanış kartı",
-        "detail": "Pillow ile yerelde üretilen isteğe bağlı kapanış kartı — son kare senin çağrın olur, difüzyonun tahmini değil."
-      },
-      "clips": {
-        "title": "Uzun video girer, klipler çıkar",
-        "detail": "Bir podcast, konuşma ya da maç derlemesi girer; paylaşmaya değer anlar klip olarak çıkar — söylenenden, konuşma azsa görüntüden seçilir. Okunan dakika artı kesit başına ücretlendirilir."
-      },
-      "dub": {
-        "title": "Başka bir dilde seslendir",
-        "detail": "Kendi videon, on dilden herhangi birinde orijinal görüntünün üzerinden yeniden seslendirilir — uyumlu altyazısıyla."
-      },
-      "autopost": {
-        "title": "YouTube'a senin yerine paylaşır",
-        "detail": "Kanalını bir kez bağla, biten her render otomatik yayınlanabilsin. Instagram ve Facebook geliyor."
-      },
-      "beat": {
-        "title": "Kliplerinden müzikli edit",
-        "detail": "Kliplerini ve bir şarkı at; üç stilden biriyle vuruşa göre keser, her hareketi bütün gösterir, drop'a zoom yapar ve istersen senin başlığınla açılır."
-      },
-      "trends": {
-        "title": "Yükselen trendler, fikir olarak",
-        "detail": "Bir bölge seç; o hafta YouTube'da ve listelerde yükselenleri, bu stüdyonun gerçekten yapabileceği konu ve edit fikirlerine çevrilmiş halde gör."
-      },
-      "links": {
-        "title": "Linkten getir",
-        "detail": "Yüklemek yerine Google Drive, Dropbox, OneDrive ya da Box paylaşım linkini yapıştır; dosya Dosyalarım'a düşer, altyazıya, bölmeye ya da edite hazır."
-      }
-    },
-    "comparison": {
-      "eyebrow": "Neden abonelik değil",
-      "title": "Yerel ve açık olunca ne değişir",
-      "them": "Tipik abonelik aracı",
-      "price": {
-        "label": "Ne ödersin",
-        "us": "Video başına, kendin barındırırsan hiç",
-        "them": "Aylık 20–50 $, paylaşsan da paylaşmasan da"
-      },
-      "idle": {
-        "label": "Kullanmadığın aylar",
-        "us": "Hiçbir şey",
-        "them": "Yine faturalanır"
-      },
-      "source": {
-        "label": "Kaynak kod",
-        "us": "MIT, baştan sona okunabilir",
-        "them": "Kapalı"
-      },
-      "where": {
-        "label": "Nerede çalışır",
-        "us": "Senin makinende ya da bizde",
-        "them": "Sadece kendi sunucularında"
-      },
-      "custom": {
-        "label": "Özelleştirme",
-        "us": "Promptları düzenle, modelleri serbestçe değiştir",
-        "them": "Kendi hatlarına kilitli"
-      },
-      "credits": {
-        "label": "Kullanılmayan kredi",
-        "us": "Hiç sona ermez",
-        "them": "Her ay sıfırlanır"
-      }
+      "steps": "adımda video"
     },
     "limits": {
       "title": "İncelemeye dayanacak şekilde",
@@ -208,11 +80,6 @@
       "tagline": "MIT lisanslı · Takip yok, karanlık desen yok.",
       "terms": "Şartlar",
       "privacy": "Gizlilik"
-    },
-    "demo": {
-      "eyebrow": "Stüdyo, iş başında",
-      "title": "Dört yol, her biri baştan sona",
-      "sub": "Trend bir konudan short üret, elindeki videoyu altyazıla ve seslendir, kendi kliplerini bir şarkıya göre kes ya da tek cümleden karakterleri kendi sesiyle konuşan bir hikâye çıkar. Biri bitince sıradaki gelir — istersen üstten seç."
     },
     "whatIf": {
       "badge": "Yeni format · Ne olurdu?",
@@ -249,11 +116,6 @@
       "ctaTitle": "İlk videon <mark>bir cümle</mark> uzağında."
     },
     "backToTop": "En üste çık"
-  },
-  "examples": {
-    "eyebrow": "Gerçek çıktı",
-    "title": "Bu hattın gerçekten ürettiği on dokuz video",
-    "intro": "Düzenlenmemiş çıktı — yapay zekânın yazdığı metin, Piper seslendirme, kelimeye kilitli altyazılar; on farklı dilde. On sekizi gerçek stok görüntü kullanıyor; AI stills işaretli olan ücretli modda çizildi. Oynatmak için üzerine gel."
   },
   "clips": {
     "eyebrow": "Yeni",
@@ -404,19 +266,6 @@
     "title": "Dikkati asıl tutan kısım",
     "sub": "Altyazılar faster-whisper ile kelime kelime zamanlanır, böylece aktif kelime söylendiği hecede vurgulanır. Bunun nasıl görüneceğini sen seç — boyut, renk, konum ve aynı anda ekranda kaç kelime duracağı.",
     "sample": "sözlerin ritme tam oturur"
-  },
-  "editor": {
-    "eyebrow": "Editör",
-    "title": "Her sahne, videonun karşısında sıralı",
-    "sub": "Render bittiğinde oynatıcının yanında tüm dökümü alırsın — ses ne diyor, her sahne ne kadar sürüyor ve zaman çizelgesinde nerede duruyor.",
-    "breakdown": "Sahne dökümü",
-    "scene": "Sahne {n}",
-    "capabilities": {
-      "jump": "Videoyu o sahneye atlatmak için herhangi bir sahneye tıkla",
-      "highlight": "Oynayan sahne ilerledikçe kendini vurgular",
-      "timing": "Sahne başına süre, doğrudan kelime düzeyindeki deşifreden",
-      "credits": "Görüntü künyeleri senin için toplanır, kopyalama düğmesiyle"
-    }
   },
   "login": {
     "pageTitle": "<accent>ShortPulse</accent>'a giriş yap",

@@ -44,23 +44,6 @@
       "detail": "1080×1920 mit eingebrannten Untertiteln und ausgeglichenem Ton. Kein Wasserzeichen; herunterladen oder direkt zu YouTube senden."
     }
   },
-  "builtOn": {
-    "title": "Gebaut auf quelloffener Software, die du prüfen kannst",
-    "roles": {
-      "ollama": "lokale LLM-Laufzeit",
-      "llama3": "Szenenskript",
-      "piper": "neuronales Voiceover",
-      "whisper": "Timing auf Wortebene",
-      "sdxl": "Bildgenerierung",
-      "realvis": "fotorealistische Stills",
-      "ltx": "Text-zu-Video",
-      "ffmpeg": "Zusammenbau & Encoding",
-      "libass": "eingebrannte Untertitel",
-      "pexels": "Stockmaterial",
-      "fastapi": "Render-API",
-      "next": "diese Oberfläche"
-    }
-  },
   "landing": {
     "nav": {
       "examples": "Beispiele",
@@ -78,118 +61,7 @@
       "languages": "Sprachen",
       "artStyles": "Bildstile",
       "freeCredits": "Gratis-Credits",
-      "licensed": "lizenziert"
-    },
-    "pipeline": {
-      "eyebrow": "Pipeline",
-      "title": "Fünf lokale Stufen, ein fertiges .mp4",
-      "script": {
-        "title": "Skript",
-        "detail": "Ollama (lokal) oder OpenAI zerlegt dein Thema in Szenen"
-      },
-      "voiceover": {
-        "title": "Voiceover",
-        "detail": "Piper-Stimmen, vollständig lokal, 10 Sprachen"
-      },
-      "captions": {
-        "title": "Untertitel",
-        "detail": "faster-whisper timt jedes Wort für das Einbrennen im Karaoke-Stil"
-      },
-      "visuals": {
-        "title": "Bilder",
-        "detail": "KI-Stills oder kostenloses Stockmaterial; lokales Text-zu-Video, wenn du selbst hostest"
-      },
-      "assemble": {
-        "title": "Zusammenbau",
-        "detail": "FFmpeg mischt die abgesenkte Musik und rendert das finale .mp4"
-      }
-    },
-    "features": {
-      "eyebrow": "Was eingebaut ist",
-      "title": "Alles, was Kurzvideo braucht, und nichts davon hinter einer Schranke",
-      "local": {
-        "title": "Läuft auf deinem Rechner",
-        "detail": "Selbst gehostet laufen Skript, Voiceover, Transkription, Bilder und Rendering vollständig lokal — nur das Stockmaterial geht ins Netz. Der gehostete Dienst gibt das bewusst auf: Er hat keine GPU, deshalb kommen Skript und KI-Stills von kostenpflichtigen APIs."
-      },
-      "captions": {
-        "title": "Wortgenaue Untertitel",
-        "detail": "faster-whisper liefert Timing auf Wortebene, sodass Untertitel ein Wort nach dem anderen hervorheben statt eine ganze Zeile hinzuwerfen."
-      },
-      "languages": {
-        "title": "10 Sprachen",
-        "detail": "Skript, Voiceover und Untertitel entstehen direkt auf Englisch, Türkisch, Spanisch, Deutsch, Arabisch und mehr."
-      },
-      "music": {
-        "title": "Automatisch abgesenkte Musik",
-        "detail": "Die Hintergrundmusik wird per Sidechain automatisch unter dem Voiceover abgesenkt — kein manuelles Mischen."
-      },
-      "stills": {
-        "title": "Fotorealistische Stills oder echtes Material",
-        "detail": "Pro Szene ein RealVisXL-Still mit Ken-Burns-Fahrt darüber, oder ein passender Pexels-Clip. Selbst gehostet mit GPU kommt lokales Text-zu-Video dazu, das dieser Dienst nicht anbietet."
-      },
-      "outro": {
-        "title": "Abschlusskarte im eigenen Look",
-        "detail": "Eine optionale Abschlusskarte, lokal mit Pillow gerendert — das letzte Bild ist dein Call-to-Action, keine Vermutung eines Diffusionsmodells."
-      },
-      "clips": {
-        "title": "Langes Video rein, Clips raus",
-        "detail": "Ein Podcast, ein Vortrag oder ein Spielzusammenschnitt geht rein; die Momente, die sich lohnen, kommen als Clips zurück — gewählt nach dem Gesagten oder, wenn wenig gesprochen wird, nach dem Bild. Abgerechnet nach gelesenen Minuten plus pro Clip."
-      },
-      "dub": {
-        "title": "In eine andere Sprache vertonen",
-        "detail": "Dein eigenes Video, neu gesprochen in einer der zehn Sprachen über dem Originalbild — mit passenden Untertiteln."
-      },
-      "autopost": {
-        "title": "Postet für dich auf YouTube",
-        "detail": "Verbinde einmal einen Kanal, und jedes fertige Rendering kann automatisch rausgehen. Instagram und Facebook kommen."
-      },
-      "beat": {
-        "title": "Aus Clips ein Edit",
-        "detail": "Wirf Clips und einen Song hinein; es schneidet sie im Takt in einem von drei Stilen, zeigt jede Bewegung ganz, zoomt in den Drop und kann mit deinem Titel beginnen."
-      },
-      "trends": {
-        "title": "Was steigt — als Ideen",
-        "detail": "Wähle eine Region und sieh, was diese Woche auf YouTube und in den Charts steigt — übersetzt in Themen und Edits, die dieses Studio wirklich machen kann."
-      },
-      "links": {
-        "title": "Per Link holen",
-        "detail": "Statt hochzuladen, füge einen Freigabelink von Google Drive, Dropbox, OneDrive oder Box ein — die Datei landet in Meinen Dateien, bereit zum Untertiteln, Schneiden oder Editieren."
-      }
-    },
-    "comparison": {
-      "eyebrow": "Warum kein Abo",
-      "title": "Was sich ändert, wenn es lokal und offen ist",
-      "them": "Typisches Abo-Tool",
-      "price": {
-        "label": "Was du zahlst",
-        "us": "Pro Video, selbst gehostet gar nichts",
-        "them": "20–50 $/Monat, ob gepostet oder nicht"
-      },
-      "idle": {
-        "label": "Monate ohne Nutzung",
-        "us": "Kosten nichts",
-        "them": "Werden trotzdem berechnet"
-      },
-      "source": {
-        "label": "Quellcode",
-        "us": "MIT, vollständig lesbar",
-        "them": "Geschlossen"
-      },
-      "where": {
-        "label": "Wo es läuft",
-        "us": "Auf deinem Rechner oder unserem",
-        "them": "Nur auf deren Servern"
-      },
-      "custom": {
-        "label": "Anpassbarkeit",
-        "us": "Prompts bearbeiten, Modelle frei tauschen",
-        "them": "An deren Pipeline gebunden"
-      },
-      "credits": {
-        "label": "Ungenutzte Credits",
-        "us": "Verfallen nie",
-        "them": "Werden monatlich zurückgesetzt"
-      }
+      "steps": "Schritte zum Video"
     },
     "limits": {
       "title": "Gebaut, um einer Prüfung standzuhalten",
@@ -208,11 +80,6 @@
       "tagline": "MIT-lizenziert · Kein Tracking, keine Dark Patterns.",
       "terms": "AGB",
       "privacy": "Datenschutz"
-    },
-    "demo": {
-      "eyebrow": "Das Studio in Aktion",
-      "title": "Vier Wege, jeder von Anfang bis Ende",
-      "sub": "Erzeuge einen Short aus einem Trendthema, untertitle und synchronisiere ein Video, das du schon hast, schneide deine Clips im Takt eines Songs oder mach aus einem Satz eine Geschichte, deren Figuren mit eigener Stimme sprechen. Einer läuft durch, dann gleitet der nächste herein — oder wähle oben."
     },
     "whatIf": {
       "badge": "Neues Format · Was wäre, wenn?",
@@ -249,11 +116,6 @@
       "ctaTitle": "Dein erstes Video ist <mark>einen Satz</mark> entfernt."
     },
     "backToTop": "Nach oben"
-  },
-  "examples": {
-    "eyebrow": "Echte Ergebnisse",
-    "title": "Neunzehn Videos, die diese Pipeline tatsächlich gemacht hat",
-    "intro": "Ungeschnittenes Ergebnis — KI-geschriebenes Skript, Piper-Sprecher, wortgenaue Untertitel, in zehn verschiedenen Sprachen. Achtzehn nutzen echtes Stockmaterial; das mit AI stills markierte hat der kostenpflichtige Modus gezeichnet. Zum Abspielen mit der Maus darüberfahren."
   },
   "clips": {
     "eyebrow": "Neu",
@@ -404,19 +266,6 @@
     "title": "Der Teil, der die Aufmerksamkeit wirklich hält",
     "sub": "Untertitel werden von faster-whisper pro Wort getimt, sodass das aktive Wort genau auf der gesprochenen Silbe hervorgehoben wird. Wähle, wie das aussieht — Größe, Farbe, Position und wie viele Wörter gleichzeitig zu sehen sind.",
     "sample": "deine Worte treffen den Beat"
-  },
-  "editor": {
-    "eyebrow": "Der Editor",
-    "title": "Jede Szene, aufgereiht neben dem Video",
-    "sub": "Wenn ein Render fertig ist, bekommst du die gesamte Aufteilung neben dem Player — was die Stimme sagt, wie lang jede Szene läuft und wo sie in der Zeitleiste sitzt.",
-    "breakdown": "Szenenaufteilung",
-    "scene": "Szene {n}",
-    "capabilities": {
-      "jump": "Auf eine Szene klicken, um das Video dorthin zu springen",
-      "highlight": "Die laufende Szene hebt sich selbst hervor",
-      "timing": "Timing pro Szene, direkt aus dem Transkript auf Wortebene",
-      "credits": "Material-Credits für dich gesammelt, mit Kopierknopf"
-    }
   },
   "login": {
     "pageTitle": "Bei <accent>ShortPulse</accent> anmelden",
