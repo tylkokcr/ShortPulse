@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Folder, HelpCircle, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Tour } from "@/components/tour/Tour";
 import { Link } from "@/i18n/navigation";
 import { listProjects } from "@/lib/api";
 import { groupFolders, groupSeries, hasVideo, type FormatChoice, type Series } from "@/lib/series";
@@ -69,7 +70,7 @@ function SeriesHub() {
       {/* A phone: each format a row — the sample as a small vertical
           video beside its name, line and button — so both fit on the
           first screen. */}
-      <div className="mt-6 flex flex-col gap-3 md:hidden">
+      <div className="mt-6 flex flex-col gap-3 md:hidden" data-tour="formats">
         {FORMATS.map((format, i) => (
           <Reveal key={format.id} delay={i * 80}>
             <Link
@@ -104,7 +105,7 @@ function SeriesHub() {
         ))}
       </div>
 
-      <div className="mt-8 hidden grid-cols-2 gap-5 md:grid">
+      <div className="mt-8 hidden grid-cols-2 gap-5 md:grid" data-tour="formats">
         {FORMATS.map((format, i) => (
           <Reveal key={format.id} delay={i * 80}>
             <Link
@@ -140,7 +141,9 @@ function SeriesHub() {
         ))}
       </div>
 
-      <h2 className="mt-14 font-display text-2xl font-bold tracking-[-0.02em]">{t("mine")}</h2>
+      <h2 className="mt-14 font-display text-2xl font-bold tracking-[-0.02em]" data-tour="my-series">
+        {t("mine")}
+      </h2>
       {series === null ? (
         <p className="mt-4 text-sm text-white/40">{t("loading")}</p>
       ) : series.length === 0 ? (
@@ -156,6 +159,7 @@ function SeriesHub() {
       ) : (
         <MySeries series={series} />
       )}
+      <Tour tour="series" />
     </AppShell>
   );
 }

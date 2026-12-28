@@ -18,6 +18,7 @@ import { TranscriptPanel } from "@/components/render/TranscriptPanel";
 import { StockCredits } from "@/components/render/StockCredits";
 import { EditPanel } from "@/components/render/EditPanel";
 import { PublishPanel } from "@/components/render/PublishPanel";
+import { Tour } from "@/components/tour/Tour";
 import { BeatEditDetails } from "@/components/render/BeatEditDetails";
 import {
   getCredits,
@@ -213,6 +214,7 @@ function Project({ id }: { id: string }) {
                 <button
                   key={entry.id}
                   type="button"
+                  data-tour={`tab-${entry.id}`}
                   onClick={() => setTab(entry.id)}
                   aria-pressed={tab === entry.id}
                   className={clsx(
@@ -315,6 +317,17 @@ function Project({ id }: { id: string }) {
         </div>
         )}
       </div>
+      {/* Once the video is there: what can be done with it. Not on an
+          extraction's page, which has clips instead of a video. */}
+      {project?.status === "complete" && !project.clip_project_ids?.length && (
+        <Tour
+          tour="project"
+          omit={[
+            // Redrawing a scene needs scenes that were drawn.
+            ...(project.can_regenerate ? [] : ["scenes"]),
+          ]}
+        />
+      )}
     </AppShell>
   );
 }

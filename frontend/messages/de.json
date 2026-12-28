@@ -1730,6 +1730,31 @@
       "credits": "Und das sind deine Credits: {count} warten auf deinem Konto. Videos verbrauchen sie; aufladen kannst du hier.",
       "invite": "Ein kleines Geheimnis: Lade Freunde ein! Du bekommst {reward} Credits, sobald ein Freund sein erstes Video macht, für bis zu {cap} Freunde. Deinen Einladungslink findest du auf der Credits-Seite.",
       "bye": "Oh! Jemand hat gerade angefangen, mein Video zu machen, ich muss los! Ich bin gespannt auf deinen ersten Satz. Tschüss!"
+    },
+    "gotIt": "Alles klar",
+    "tours": {
+      "project": {
+        "ready": "Dein Video ist fertig! 🎉 Hier kannst du es ansehen. Gefällt es dir? Sag es mir mit den Sternen darunter, dann wird das nächste noch besser.",
+        "download": "Tippe auf Herunterladen und es landet auf deinem Gerät. Kein Wasserzeichen, es gehört ganz dir.",
+        "edit": "Willst du etwas ändern? Im Tab Bearbeiten änderst du Untertitel, Texte und Musik.",
+        "scenes": "Unter Szenen ist jeder Teil des Videos. Gefällt dir eine nicht? Lass sie dort neu zeichnen.",
+        "publish": "Mein Lieblingsteil: Verbinde YouTube oder TikTok, poste das Video sofort oder plane es für später. Zur geplanten Zeit postet ShortPulse es selbst.",
+        "bye": "Ich bin weg! Bis zum nächsten Video."
+      },
+      "series": {
+        "formats": "Hier findest du fertige Formate. Such dir eins aus, den Rest plant ShortPulse. In einer Story-Serie geht es mit denselben Figuren Folge für Folge weiter.",
+        "mine": "Hier sammeln sich deine Serien. Eine neue Folge macht mit denselben Figuren dort weiter, wo die letzte aufgehört hat."
+      },
+      "connections": {
+        "connect": "Verbinde deine Konten hier einmal. Danach geht jedes Video mit einem Tipp raus.",
+        "planner": "Im Planer siehst du die Beiträge, die du für später geplant hast. Du kannst sie verschieben oder absagen."
+      },
+      "planner": {
+        "hello": "Deine geplanten Beiträge, nach Tagen sortiert. Zur geplanten Zeit postet ShortPulse sie selbst; verschieben oder absagen geht jederzeit."
+      },
+      "library": {
+        "hello": "Hier ist jedes Video, das du gemacht hast. Tippe eins an, um es anzusehen, herunterzuladen, zu bearbeiten oder zu teilen."
+      }
     }
   }
 }

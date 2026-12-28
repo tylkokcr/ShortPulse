@@ -1,5 +1,6 @@
 "use client";
 
+import { Tour } from "@/components/tour/Tour";
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
@@ -141,6 +142,7 @@ function Planner() {
           )}
         </div>
       )}
+      <Tour tour="planner" />
     </AppShell>
   );
 }

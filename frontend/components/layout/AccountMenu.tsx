@@ -104,8 +104,9 @@ export function AccountMenuBody({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         href="/"
         className={row}
-        onClick={() => {
-          restartTour();
+        onClick={(e) => {
+          // This page's own tour, when it has one; the studio's otherwise.
+          if (restartTour()) e.preventDefault();
           onNavigate?.();
         }}
       >

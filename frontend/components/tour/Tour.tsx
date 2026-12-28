@@ -21,12 +21,20 @@ import { PixelGuide, type GuidePose } from "./PixelGuide";
  *
  * The credits are the ones every account already gets at signup. The tour
  * shows them; it does not add any, so nobody who skipped it is short.
+ *
+ * The other pages have short tours of their own (`tour` prop), shown the
+ * first time each is opened: a finished video's page, Formats, the
+ * connections, the planner, the library. Skipping any tour, the studio's
+ * included, turns all of the page tours off; the account menu's "show the
+ * tour" brings back the one for the page it is opened on.
  */
 
 const DONE_KEY = "sp-tour";
 /** Dispatched on window to start the tour over. */
 export const TOUR_EVENT = "sp-tour:start";
 const STEP_KEY = "sp-tour-step";
+/** Set by Skip: no more page tours in this browser. */
+const OFF_KEY = "sp-tour-off";
 
 // From backend services/referrals.py: credits per friend whose first video
 // finishes, and how many friends pay.
@@ -38,9 +46,14 @@ type Step = {
   /** `data-tour` of what to highlight; the first one that is on screen. */
   target?: string;
   pose: GuidePose;
+  /** Left out when its target is not on the page (a panel that only some
+   *  videos have). */
+  optional?: boolean;
 };
 
-const STEPS: Step[] = [
+export type TourId = "studio" | "project" | "series" | "connections" | "planner" | "library";
+
+const STUDIO: Step[] = [
   { id: "hello", pose: "wave" },
   { id: "theme", pose: "talk" },
   { id: "write", target: "composer", pose: "point" },
@@ -53,6 +66,34 @@ const STEPS: Step[] = [
   { id: "invite", target: "account", pose: "talk" },
   { id: "bye", pose: "wave" },
 ];
+
+const TOURS: Record<TourId, Step[]> = {
+  studio: STUDIO,
+  // Shown when a video finishes: everything that can be done with it.
+  project: [
+    { id: "ready", target: "video", pose: "wave" },
+    { id: "download", target: "download", pose: "point" },
+    { id: "edit", target: "tab-edit", pose: "point" },
+    { id: "scenes", target: "tab-scenes", pose: "point", optional: true },
+    { id: "publish", target: "publish", pose: "point", optional: true },
+    { id: "bye", pose: "wave" },
+  ],
+  series: [
+    { id: "formats", target: "formats", pose: "point" },
+    { id: "mine", target: "my-series", pose: "point" },
+  ],
+  connections: [
+    { id: "connect", target: "accounts", pose: "point" },
+    { id: "planner", target: "planner-link", pose: "point" },
+  ],
+  planner: [{ id: "hello", pose: "talk" }],
+  library: [{ id: "hello", pose: "talk" }],
+};
+
+const doneKey = (tour: TourId) => (tour === "studio" ? DONE_KEY : `${DONE_KEY}:${tour}`);
+
+/** The tour on screen now, so the account menu restarts that one. */
+let mountedTour: TourId | null = null;
 
 function remember(key: string, value: string | null) {
   try {
@@ -71,11 +112,16 @@ function recall(key: string): string | null {
   }
 }
 
-/** Forget that the tour was seen and start it (used by the account menu). */
-export function restartTour() {
-  remember(DONE_KEY, null);
+/** Forget that the tour was seen and start it (used by the account menu).
+ *  True when this page has a tour and it started; false means there is
+ *  none here, and the studio's will play when the studio opens. */
+export function restartTour(): boolean {
+  remember(OFF_KEY, null);
   remember(STEP_KEY, null);
+  remember(doneKey(mountedTour ?? "studio"), null);
+  if (!mountedTour) return false;
   window.dispatchEvent(new Event(TOUR_EVENT));
+  return true;
 }
 
 /** The first element with this `data-tour` that is actually on screen. */
@@ -114,7 +160,7 @@ function useIsPhone() {
 
 type Phase = "off" | "enter" | "steady" | "leave";
 
-export function Tour() {
+export function Tour({ tour = "studio", omit = [] }: { tour?: TourId; omit?: string[] }) {
   const t = useTranslations("guide");
   const locale = useLocale() as Locale;
   const pathname = usePathname();
@@ -131,9 +177,14 @@ export function Tour() {
   // The pointer is resting on "Skip": she sits down and tears up, and
   // gets back up when it moves away.
   const [sad, setSad] = useState(false);
+  // The steps this page can show: fixed for the studio; for a page tour,
+  // decided when it starts, by what is on the page then.
+  const [steps, setSteps] = useState<Step[]>(TOURS[tour]);
+  const omitted = omit.join(",");
 
-  const step = STEPS[index];
-  const text = t(`steps.${step.id}`, {
+  const STEPS = steps;
+  const step = STEPS[Math.min(index, STEPS.length - 1)];
+  const text = t(tour === "studio" ? `steps.${step.id}` : `tours.${tour}.${step.id}`, {
     count: credits?.balance ?? 50,
     reward: INVITE_REWARD,
     cap: INVITE_CAP,
@@ -142,40 +193,62 @@ export function Tour() {
 
   // Start: on a first visit, after a language change mid-tour, or when the
   // account menu asked for it again.
+  const choose = useCallback(() => {
+    const skip = new Set(omitted ? omitted.split(",") : []);
+    const chosen = TOURS[tour].filter(
+      (s) => !skip.has(s.id) && (!s.optional || findTarget(s.target) !== null)
+    );
+    if (chosen.length > 0) setSteps(chosen);
+    return chosen;
+  }, [tour, omitted]);
+
+  useEffect(() => {
+    mountedTour = tour;
+    return () => {
+      if (mountedTour === tour) mountedTour = null;
+    };
+  }, [tour]);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const asked = params.get("tour") === "1";
+    const asked = tour === "studio" && params.get("tour") === "1";
     if (asked) {
       params.delete("tour");
       const query = params.toString();
       window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
       remember(DONE_KEY, null);
       remember(STEP_KEY, null);
+      remember(OFF_KEY, null);
     }
-    if (recall(DONE_KEY) === "done") return;
-    const saved = Number(recall(STEP_KEY) ?? "0");
-    const start = Number.isInteger(saved) && saved > 0 && saved < STEPS.length ? saved : 0;
-    // Let the studio settle first, so the first highlight lands on
+    if (recall(doneKey(tour)) === "done") return;
+    // Skipped somewhere: the page tours stay away. The studio's own tour
+    // was marked done by the same skip, so it does not come back either.
+    if (tour !== "studio" && recall(OFF_KEY) === "1") return;
+    const saved = tour === "studio" ? Number(recall(STEP_KEY) ?? "0") : 0;
+    const start = Number.isInteger(saved) && saved > 0 && saved < STUDIO.length ? saved : 0;
+    // Let the page settle first, so the first highlight lands on
     // something that has finished moving.
     const timer = setTimeout(() => {
+      if (choose().length === 0) return;
       setIndex(start);
       setPhase(start > 0 ? "steady" : "enter");
     }, 900);
     return () => clearTimeout(timer);
-  }, []);
+  }, [tour, choose]);
 
   // The account menu's "show the tour again", when the studio is already
   // on screen and this component will not mount afresh.
   useEffect(() => {
     const start = () => {
-      remember(DONE_KEY, null);
+      remember(doneKey(tour), null);
       remember(STEP_KEY, null);
+      if (choose().length === 0) return;
       setIndex(0);
       setPhase("enter");
     };
     window.addEventListener(TOUR_EVENT, start);
     return () => window.removeEventListener(TOUR_EVENT, start);
-  }, []);
+  }, [tour, choose]);
 
   // Walking in from the right, then the first line.
   useEffect(() => {
@@ -229,12 +302,16 @@ export function Tour() {
     };
   }, [phase, step.target, reduced, phone]);
 
-  const finish = useCallback(() => {
-    remember(DONE_KEY, "done");
-    remember(STEP_KEY, null);
-    setPhase("leave");
-    setTimeout(() => setPhase("off"), reduced ? 0 : 1300);
-  }, [reduced]);
+  const finish = useCallback(
+    (skipped = false) => {
+      remember(doneKey(tour), "done");
+      remember(STEP_KEY, null);
+      if (skipped) remember(OFF_KEY, "1");
+      setPhase("leave");
+      setTimeout(() => setPhase("off"), reduced ? 0 : 1300);
+    },
+    [reduced, tour]
+  );
 
   const next = useCallback(() => {
     if (typing) {
@@ -245,15 +322,15 @@ export function Tour() {
       finish();
       return;
     }
-    remember(STEP_KEY, String(index + 1));
+    if (tour === "studio") remember(STEP_KEY, String(index + 1));
     setIndex(index + 1);
-  }, [typing, text.length, index, finish]);
+  }, [typing, text.length, index, finish, tour, STEPS.length]);
 
   const back = useCallback(() => {
     if (index === 0) return;
-    remember(STEP_KEY, String(index - 1));
+    if (tour === "studio") remember(STEP_KEY, String(index - 1));
     setIndex(index - 1);
-  }, [index]);
+  }, [index, tour]);
 
   // Keyboard: → / Enter for next, ← for back, Esc to skip.
   useEffect(() => {
@@ -262,7 +339,7 @@ export function Tour() {
       const typingInField =
         e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
       if (typingInField) return;
-      if (e.key === "Escape") finish();
+      if (e.key === "Escape") finish(true);
       else if (e.key === "ArrowRight" || e.key === "Enter") next();
       else if (e.key === "ArrowLeft") back();
     };
@@ -297,13 +374,15 @@ export function Tour() {
       {phase === "steady" &&
         (rect ? (
           <div
-            className="absolute rounded-2xl ring-2 ring-accent transition-all duration-300 ease-out"
+            className="absolute rounded-2xl transition-all duration-300 ease-out"
             style={{
               left: rect.left - pad,
               top: rect.top - pad,
               width: rect.width + pad * 2,
               height: rect.height + pad * 2,
-              boxShadow: "0 0 0 9999px rgb(0 0 0 / 0.55)",
+              // The accent ring and the dimmed page in one shadow: a
+              // Tailwind ring is a box-shadow too, and this one replaced it.
+              boxShadow: "0 0 0 2px rgb(var(--accent)), 0 0 0 9999px rgb(0 0 0 / 0.55)",
             }}
           />
         ) : (
@@ -348,7 +427,7 @@ export function Tour() {
             {typing && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-white/60 align-middle" />}
           </p>
 
-          {step.id === "hello" && !typing && (
+          {tour === "studio" && step.id === "hello" && !typing && (
             <div className="mt-3 grid grid-cols-2 gap-2">
               {routing.locales.map((option) => (
                 <button
@@ -368,7 +447,7 @@ export function Tour() {
             </div>
           )}
 
-          {step.id === "theme" && !typing && (
+          {tour === "studio" && step.id === "theme" && !typing && (
             <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white/[0.04] px-3 py-2.5">
               <span className="text-xs text-white/50">{t("themeLabel")}</span>
               <AccentSwitcher className="gap-2" />
@@ -381,7 +460,7 @@ export function Tour() {
                 type="button"
                 onClick={() => {
                   setSad(false);
-                  finish();
+                  finish(true);
                 }}
                 onMouseEnter={() => setSad(true)}
                 onMouseLeave={() => setSad(false)}
@@ -393,7 +472,7 @@ export function Tour() {
               </button>
             )}
             <span className="ml-auto text-[11px] tabular-nums text-white/30">
-              {index + 1}/{STEPS.length}
+              {STEPS.length > 1 && `${index + 1}/${STEPS.length}`}
             </span>
             {index > 0 && index < STEPS.length - 1 && (
               <button
@@ -406,10 +485,10 @@ export function Tour() {
             )}
             <button
               type="button"
-              onClick={next}
+              onClick={() => next()}
               className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-black transition-colors hover:bg-accent-hover"
             >
-              {index === STEPS.length - 1 ? t("finish") : t("next")}
+              {index < STEPS.length - 1 ? t("next") : step.id === "bye" ? t("finish") : t("gotIt")}
             </button>
           </div>
         </div>

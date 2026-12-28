@@ -229,7 +229,7 @@ export function RenderPreview({
       {/* Squared off and edge to edge: the video is the product, so it gets
           the full width of the panel rather than sitting inset in a
           rounded well like a thumbnail. */}
-      <div className="relative flex aspect-[9/16] w-full items-center justify-center overflow-hidden border border-border bg-black">
+      <div data-tour="video" className="relative flex aspect-[9/16] w-full items-center justify-center overflow-hidden border border-border bg-black">
         {isDone && videoUrl ? (
           <video
             ref={resolvedVideoRef}
@@ -299,7 +299,7 @@ export function RenderPreview({
           <div id={RATING_ID} className="scroll-mt-24">
             {rating}
           </div>
-          <Button variant="secondary" onClick={download}>
+          <Button variant="secondary" onClick={download} data-tour="download">
             <Download size={16} />
             {t("download")}
           </Button>

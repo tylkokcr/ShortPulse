@@ -1730,6 +1730,31 @@
       "credits": "A to twoje kredyty: {count} czeka na koncie. Filmy je zużywają; gdy się skończą, doładujesz je tutaj.",
       "invite": "Mały sekret: zaproś znajomych! Dostaniesz {reward} kredytów, gdy każdy z nich zrobi swój pierwszy film, maksymalnie za {cap} osób. Link z zaproszeniem jest na stronie Kredyty.",
       "bye": "Och! Ktoś właśnie zaczął robić mój film, muszę lecieć! Czekam na twoje pierwsze zdanie. Pa!"
+    },
+    "gotIt": "Jasne",
+    "tours": {
+      "project": {
+        "ready": "Twój film jest gotowy! 🎉 Obejrzyj go tutaj. Podoba ci się? Powiedz mi gwiazdkami poniżej, a następny wyjdzie jeszcze lepiej.",
+        "download": "Kliknij Pobierz, a film trafi na twoje urządzenie. Bez znaku wodnego, jest cały twój.",
+        "edit": "Chcesz coś zmienić? W zakładce Edycja zmienisz napisy, teksty i muzykę.",
+        "scenes": "W Scenach jest każda część filmu. Nie podoba ci się któraś? Możesz ją tam narysować od nowa.",
+        "publish": "Moja ulubiona część: połącz YouTube albo TikTok, opublikuj film od razu albo zaplanuj go na później. O wybranej godzinie ShortPulse opublikuje go sam.",
+        "bye": "Uciekam! Do zobaczenia przy następnym filmie."
+      },
+      "series": {
+        "formats": "Tu są gotowe formaty. Wybierz jeden, a resztę zaplanuje ShortPulse. W serialu fabularnym te same postacie wracają odcinek po odcinku.",
+        "mine": "Tu zbierają się seriale, które zaczniesz. Nowy odcinek kontynuuje historię z tymi samymi postaciami."
+      },
+      "connections": {
+        "connect": "Połącz tu swoje konta raz. Potem każdy film wyślesz jednym kliknięciem.",
+        "planner": "W planerze widzisz posty zaplanowane na później. Możesz zmienić ich godzinę albo je anulować."
+      },
+      "planner": {
+        "hello": "Twoje zaplanowane posty, ułożone według dni. O wybranej godzinie ShortPulse opublikuje je sam; możesz je przesunąć albo anulować."
+      },
+      "library": {
+        "hello": "Tu jest każdy twój film. Kliknij jeden, żeby go obejrzeć, pobrać, edytować albo udostępnić."
+      }
     }
   }
 }

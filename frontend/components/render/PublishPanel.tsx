@@ -210,7 +210,7 @@ export function PublishPanel({ project }: { project: Project }) {
   }
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Card className="flex flex-col gap-4" data-tour="publish">
       <h3 className="text-sm font-semibold">{t("title")}</h3>
 
       <div className="flex flex-col gap-2">

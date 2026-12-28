@@ -1,5 +1,6 @@
 "use client";
 
+import { Tour } from "@/components/tour/Tour";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarClock, Hammer, Loader2, Plus, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -130,6 +131,7 @@ function Connections() {
         </p>
         <Link
           href="/planner"
+          data-tour="planner-link"
           className="mt-4 inline-flex items-center gap-1.5 text-sm text-white/60 underline-offset-2 hover:text-white hover:underline"
         >
           <CalendarClock size={15} className="text-accent" />
@@ -152,7 +154,7 @@ function Connections() {
             {t("notConfigured")}
           </Card>
         ) : (
-          <div className="mt-8 flex flex-col gap-3">
+          <div className="mt-8 flex flex-col gap-3" data-tour="accounts">
             {(connections ?? []).map((connection) => (
               <ConnectionRow
                 key={connection.id}
@@ -209,6 +211,8 @@ function Connections() {
             })}
           </div>
         )}
+        {/* Once the list is there, so the highlight has something to land on. */}
+        {platforms !== null && platforms.length > 0 && <Tour tour="connections" />}
     </AppShell>
   );
 }

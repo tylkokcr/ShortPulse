@@ -1730,6 +1730,31 @@
       "credits": "Bunlar da kredilerin: hesabında {count} kredi hazır. Video yaptıkça buradan düşer, bitince buradan yükleyebilirsin.",
       "invite": "Küçük bir sır: arkadaşlarını davet et! Her arkadaşın ilk videosunu yaptığında sana {reward} kredi, {cap} arkadaşa kadar. Davet linkin Krediler sayfasında.",
       "bye": "Aa! Biri benim videomu yapmaya başladı bile, hemen gitmem lazım! İlk cümleni bekliyorum, görüşürüz!"
+    },
+    "gotIt": "Tamam",
+    "tours": {
+      "project": {
+        "ready": "Videon hazır! 🎉 Buradan izleyebilirsin. Beğendin mi? Altındaki yıldızlarla bana söyle, ona göre daha iyisini yapalım.",
+        "download": "İndir'e bas, video cihazına insin. Filigran yok, tamamen senin.",
+        "edit": "Bir şeyi değiştirmek mi istiyorsun? Düzenle sekmesinde altyazıları, yazıları ve müziği değiştirebilirsin.",
+        "scenes": "Sahneler'de videonun her parçası var. Beğenmediğin bir sahneyi oradan yeniden çizdirebilirsin.",
+        "publish": "En sevdiğim kısım: YouTube ya da TikTok hesabını bağla, videoyu hemen paylaş ya da ileri bir saate planla. O saat gelince ShortPulse kendisi gönderir.",
+        "bye": "Ben kaçıyorum! Bir sonraki videonda görüşürüz."
+      },
+      "series": {
+        "formats": "Burada hazır formatlar var. Birini seç, gerisini ShortPulse planlasın. Hikâye dizisinde aynı karakterler bölüm bölüm devam eder.",
+        "mine": "Başladığın diziler burada birikir. Yeni bölüm, aynı karakterlerle kaldığı yerden devam eder."
+      },
+      "connections": {
+        "connect": "Hesaplarını burada bir kere bağla. Sonra her videoyu tek tuşla gönderebilirsin.",
+        "planner": "Planlayıcı'da ileri bir saate koyduğun gönderileri görürsün. Saatini değiştirebilir ya da iptal edebilirsin."
+      },
+      "planner": {
+        "hello": "Planladığın gönderiler burada, güne göre sıralı. Saati gelince ShortPulse kendisi gönderir; istersen saatini değiştir ya da iptal et."
+      },
+      "library": {
+        "hello": "Yaptığın her video burada. Birine tıkla: izle, indir, düzenle ya da paylaş."
+      }
     }
   }
 }

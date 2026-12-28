@@ -1730,6 +1730,31 @@
       "credits": "And these are your credits: {count} are ready in your account. Videos use them up; top up here when they run out.",
       "invite": "A little secret: invite your friends! You get {reward} credits when each friend makes their first video, for up to {cap} friends. Your invite link is on the Credits page.",
       "bye": "Oh! Someone just started making my video, I have to run! I can't wait to see your first sentence. Bye!"
+    },
+    "gotIt": "Got it",
+    "tours": {
+      "project": {
+        "ready": "Your video is ready! 🎉 Watch it here. Did you like it? Tell me with the stars underneath, so the next one comes out better.",
+        "download": "Press Download and it's on your device. No watermark, it's all yours.",
+        "edit": "Want to change something? The Edit tab lets you change the subtitles, the text and the music.",
+        "scenes": "Scenes has every part of the video. Don't like one? Have it redrawn from there.",
+        "publish": "My favourite part: connect your YouTube or TikTok, post the video now or plan it for later. When the time comes, ShortPulse posts it for you.",
+        "bye": "I'm off! See you at your next video."
+      },
+      "series": {
+        "formats": "Ready-made formats live here. Pick one and ShortPulse plans the rest. In a story series the same characters carry on episode after episode.",
+        "mine": "The series you start collect here. A new episode picks up where the last one ended, with the same characters."
+      },
+      "connections": {
+        "connect": "Connect your accounts here once. After that every video goes out with one tap.",
+        "planner": "The planner shows the posts you set for later. You can move them or cancel them."
+      },
+      "planner": {
+        "hello": "Your planned posts, sorted by day. When the time comes ShortPulse posts them itself; move or cancel one whenever you like."
+      },
+      "library": {
+        "hello": "Every video you've made is here. Tap one to watch, download, edit or share it."
+      }
     }
   }
 }

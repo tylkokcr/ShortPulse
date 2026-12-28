@@ -1,5 +1,6 @@
 "use client";
 
+import { Tour } from "@/components/tour/Tour";
 import { useCallback, useEffect, useState } from "react";
 import clsx from "clsx";
 import { FolderOpen, Plus } from "lucide-react";
@@ -215,6 +216,8 @@ function Library() {
             ))}
           </div>
         )}
+      {/* Not on an empty library, where "every video is here" points at nothing. */}
+      {projects && projects.length > 0 && <Tour tour="library" />}
     </AppShell>
   );
 }
