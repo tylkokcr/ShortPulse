@@ -1753,8 +1753,28 @@
         "hello": "Your planned posts, sorted by day. When the time comes ShortPulse posts them itself; move or cancel one whenever you like."
       },
       "library": {
-        "hello": "Every video you've made is here. Tap one to watch, download, edit or share it."
+        "hello": "Every video you've made is here. Tap one to watch, download, edit or share it. When there are lots, make folders, give them a colour and file your videos in them."
       }
     }
+  },
+  "folders": {
+    "all": "All videos",
+    "new": "New folder",
+    "edit": "Edit folder",
+    "namePlaceholder": "Folder name",
+    "color": "Colour",
+    "create": "Create",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete folder",
+    "confirmDelete": "Yes, delete",
+    "deleteHint": "The videos in it are not deleted; they go back to All.",
+    "failed": "That didn't work, could you try again?",
+    "moveTo": "Move to folder",
+    "noneYet": "No folders yet. Make one with “New folder” above.",
+    "takeOut": "Take out of folder",
+    "empty": "This folder is empty. Drag a video here, or move one with the folder icon on its card.",
+    "emptySeries": "No series in this folder. Move one here with the folder icon on its card.",
+    "allSeries": "All series"
   }
 }

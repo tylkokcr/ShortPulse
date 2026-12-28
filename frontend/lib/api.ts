@@ -276,6 +276,32 @@ export function getProject(projectId: string): Promise<Project> {
   return request<Project>(`/projects/${projectId}`);
 }
 
+/** A folder the user files videos under (backend routes/folders). */
+export interface Folder {
+  id: string;
+  name: string;
+  color: string;
+  count: number;
+}
+
+export const listFolders = () => request<Folder[]>("/folders");
+
+export const createFolder = (name: string, color: string) =>
+  request<Folder>("/folders", { method: "POST", body: JSON.stringify({ name, color }) });
+
+export const updateFolder = (id: string, patch: { name?: string; color?: string }) =>
+  request<Folder>(`/folders/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
+
+export const deleteFolder = (id: string) =>
+  request<void>(`/folders/${id}`, { method: "DELETE" });
+
+/** Into a folder, or out of any with `null`. */
+export const moveToFolder = (projectIds: string[], folderId: string | null) =>
+  request<{ moved: number }>("/folders/move", {
+    method: "POST",
+    body: JSON.stringify({ project_ids: projectIds, folder_id: folderId }),
+  });
+
 export function listProjects(): Promise<Project[]> {
   return request<Project[]>("/projects");
 }

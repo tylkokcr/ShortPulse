@@ -1,5 +1,8 @@
 "use client";
 
+import type { Folder as UserFolder } from "@/lib/api";
+import { DRAG_TYPE } from "@/lib/folders";
+import { MoveToFolder } from "@/components/folders/MoveToFolder";
 import { useEffect, useState } from "react";
 import { BookOpen, Biohazard, Folder, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -44,13 +47,41 @@ function Poster({ series, className = "" }: { series: Series; className?: string
 
 /** One series on the hub: its latest episode's poster, its name, how many
  *  episodes, and whether one is still being made. */
-export function SeriesCard({ series }: { series: Series }) {
+export function SeriesCard({
+  series,
+  folders,
+  onMove,
+}: {
+  series: Series;
+  /** The account's folders: a series is filed whole, every episode. */
+  folders?: UserFolder[];
+  onMove?: (ids: string[], folderId: string | null) => void;
+}) {
   const t = useTranslations("app.series");
+  const ids = series.episodes.map((e) => e.config.id);
+  const filedIn = series.episodes.find((e) => e.folder_id)?.folder_id ?? null;
   const last = series.episodes.at(-1) ?? series.episodes[0];
   const working = last.status === "rendering" || last.status === "draft";
   const Icon = series.format === "story" ? BookOpen : Biohazard;
 
   return (
+    <div
+      className="relative"
+      draggable={Boolean(onMove)}
+      onDragStart={(e) => {
+        e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(ids));
+        e.dataTransfer.effectAllowed = "move";
+      }}
+    >
+    {folders && onMove && (
+      <MoveToFolder
+        folders={folders}
+        current={filedIn}
+        onMove={(folderId) => onMove(ids, folderId)}
+        className="absolute right-1 top-1 z-10 rounded-lg bg-black/55 backdrop-blur"
+        down
+      />
+    )}
     <Link href={`/series/${series.id}`} className="group flex flex-col gap-2">
       <div className="relative aspect-[9/16]">
         <Poster series={series} className="h-full transition-opacity group-hover:opacity-90" />
@@ -69,6 +100,7 @@ export function SeriesCard({ series }: { series: Series }) {
         <span className="line-clamp-2 text-xs font-medium leading-snug">{seriesTitle(series)}</span>
       </div>
     </Link>
+    </div>
   );
 }
 

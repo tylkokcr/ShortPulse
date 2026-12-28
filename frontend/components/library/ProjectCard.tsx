@@ -1,5 +1,8 @@
 "use client";
 
+import type { Folder } from "@/lib/api";
+import { DRAG_TYPE } from "@/lib/folders";
+import { MoveToFolder } from "@/components/folders/MoveToFolder";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Play, Scissors, Trash2, TriangleAlert, Upload } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -21,9 +24,14 @@ import { Badge } from "@/components/ui/Badge";
 export function ProjectCard({
   project,
   onDelete,
+  folders,
+  onMove,
 }: {
   project: Project;
   onDelete: (id: string) => void;
+  /** The account's folders, for the card's folder button and dragging. */
+  folders?: Folder[];
+  onMove?: (folderId: string | null) => void;
 }) {
   const t = useTranslations("app.library");
   const tb = useTranslations("studio.beat");
@@ -99,6 +107,12 @@ export function ProjectCard({
   return (
     <div
       className="group relative flex flex-col gap-2.5"
+      // Dragged onto a folder in the bar above, on a desktop.
+      draggable={Boolean(onMove)}
+      onDragStart={(e) => {
+        e.dataTransfer.setData(DRAG_TYPE, JSON.stringify([id]));
+        e.dataTransfer.effectAllowed = "move";
+      }}
       onPointerEnter={startPreview}
       onPointerLeave={stopPreview}
     >
@@ -221,6 +235,14 @@ export function ProjectCard({
           </p>
         </div>
 
+        {folders && onMove && (
+          <MoveToFolder
+            folders={folders}
+            current={project.folder_id}
+            onMove={onMove}
+            className="-mr-2 shrink-0"
+          />
+        )}
         <button
           type="button"
           onClick={() => (confirming ? onDelete(id) : setConfirming(true))}

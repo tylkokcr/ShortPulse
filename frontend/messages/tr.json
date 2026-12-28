@@ -1753,8 +1753,28 @@
         "hello": "Planladığın gönderiler burada, güne göre sıralı. Saati gelince ShortPulse kendisi gönderir; istersen saatini değiştir ya da iptal et."
       },
       "library": {
-        "hello": "Yaptığın her video burada. Birine tıkla: izle, indir, düzenle ya da paylaş."
+        "hello": "Yaptığın her video burada. Birine tıkla: izle, indir, düzenle ya da paylaş. Çoğalınca klasör açıp renk verebilir, videoları içine taşıyabilirsin."
       }
     }
+  },
+  "folders": {
+    "all": "Tüm videolar",
+    "new": "Yeni klasör",
+    "edit": "Klasörü düzenle",
+    "namePlaceholder": "Klasör adı",
+    "color": "Renk",
+    "create": "Oluştur",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "delete": "Klasörü sil",
+    "confirmDelete": "Evet, sil",
+    "deleteHint": "İçindeki videolar silinmez, Tümü'ne geri döner.",
+    "failed": "Olmadı, bir daha dener misin?",
+    "moveTo": "Klasöre taşı",
+    "noneYet": "Henüz klasörün yok. Üstteki “Yeni klasör” ile aç.",
+    "takeOut": "Klasörden çıkar",
+    "empty": "Bu klasör boş. Bir videoyu buraya sürükle ya da kartındaki klasör simgesine basıp taşı.",
+    "emptySeries": "Bu klasörde dizi yok. Bir diziyi kartındaki klasör simgesiyle buraya taşıyabilirsin.",
+    "allSeries": "Tüm diziler"
   }
 }

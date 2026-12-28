@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Folder, HelpCircle, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Tour } from "@/components/tour/Tour";
+import { FolderBar } from "@/components/folders/FolderBar";
+import { useFolders } from "@/lib/folders";
+import type { Folder as UserFolder } from "@/lib/api";
 import { Link } from "@/i18n/navigation";
 import { listProjects } from "@/lib/api";
 import { groupFolders, groupSeries, hasVideo, type FormatChoice, type Series } from "@/lib/series";
@@ -42,6 +45,7 @@ const SAMPLE_LOCALES = new Set(["tr", "en", "pl", "de"]);
 
 function SeriesHub() {
   const t = useTranslations("app.series");
+  const tf = useTranslations("folders");
   const locale = useLocale();
   const lang = SAMPLE_LOCALES.has(locale) ? locale : "en";
   const sample = (id: FormatChoice) =>
@@ -53,6 +57,22 @@ function SeriesHub() {
       .then((projects) => setSeries(groupSeries(projects)))
       .catch(() => setSeries([]));
   }, []);
+
+  // The same folders as the library: filing a series files every episode.
+  const onMoved = useCallback((ids: string[], folderId: string | null) => {
+    setSeries(
+      (all) =>
+        all?.map((s) => ({
+          ...s,
+          episodes: s.episodes.map((e) => (ids.includes(e.config.id) ? { ...e, folder_id: folderId } : e)),
+        })) ?? null
+    );
+  }, []);
+  const { folders, create, update, remove, move } = useFolders(onMoved);
+  const [folder, setFolder] = useState<string | null>(null);
+  const inFolder = folders?.some((f) => f.id === folder) ? folder : null;
+  const filed = series?.filter((s) => !inFolder || s.episodes.some((e) => e.folder_id === inFolder)) ?? null;
+  const filing = folders ? { folders, onMove: (ids: string[], id: string | null) => void move(ids, id) } : undefined;
 
   return (
     <AppShell section="series" wide>
@@ -157,7 +177,26 @@ function SeriesHub() {
           </Link>
         </div>
       ) : (
-        <MySeries series={series} />
+        <>
+          {folders && (
+            <FolderBar
+              folders={folders}
+              selected={inFolder}
+              onSelect={setFolder}
+              onCreate={create}
+              onUpdate={update}
+              onDelete={remove}
+              onDrop={(ids, id) => void move(ids, id)}
+              allLabel={tf("allSeries")}
+              countOf={(f) => series.filter((s) => s.episodes.some((e) => e.folder_id === f.id)).length}
+            />
+          )}
+          {filed && filed.length === 0 ? (
+            <p className="mt-8 max-w-sm text-sm text-white/40">{tf("emptySeries")}</p>
+          ) : (
+            <MySeries series={filed ?? []} filing={filing} />
+          )}
+        </>
       )}
       <Tour tour="series" />
     </AppShell>
@@ -171,7 +210,9 @@ const GRID = "mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-
  * ones that never got a finished episode (failed, abandoned) folded away
  * at the bottom — still there, just not between the ones that worked.
  */
-function MySeries({ series }: { series: Series[] }) {
+type Filing = { folders: UserFolder[]; onMove: (ids: string[], folderId: string | null) => void };
+
+function MySeries({ series, filing }: { series: Series[]; filing?: Filing }) {
   const t = useTranslations("app.series");
   const [open, setOpen] = useState<string | null>(null);
   const made = series.filter(hasVideo);
@@ -197,7 +238,7 @@ function MySeries({ series }: { series: Series[] }) {
         <div className={GRID}>
           {folder.series.map((s, i) => (
             <Reveal key={s.id} delay={(i % 5) * 55}>
-              <SeriesCard series={s} />
+              <SeriesCard series={s} {...filing} />
             </Reveal>
           ))}
         </div>
@@ -214,7 +255,7 @@ function MySeries({ series }: { series: Series[] }) {
               {f.series.length > 1 ? (
                 <FolderCard folder={f} onOpen={() => setOpen(f.key)} />
               ) : (
-                <SeriesCard series={f.series[0]} />
+                <SeriesCard series={f.series[0]} {...filing} />
               )}
             </Reveal>
           ))}
@@ -228,7 +269,7 @@ function MySeries({ series }: { series: Series[] }) {
           </summary>
           <div className={GRID}>
             {unfinished.map((s) => (
-              <SeriesCard key={s.id} series={s} />
+              <SeriesCard key={s.id} series={s} {...filing} />
             ))}
           </div>
         </details>

@@ -14,6 +14,8 @@ import { RequireAuth } from "@/components/auth/RequireAuth";
 import { ProjectCard } from "@/components/library/ProjectCard";
 import { ProjectCardSkeleton } from "@/components/library/ProjectCardSkeleton";
 import { Reveal } from "@/components/ui/Reveal";
+import { FolderBar } from "@/components/folders/FolderBar";
+import { useFolders } from "@/lib/folders";
 
 /**
  * Everything the signed-in user has made.
@@ -65,6 +67,7 @@ const GRID = "mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg
 
 function Library() {
   const t = useTranslations("app.library");
+  const tf = useTranslations("folders");
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Kept in the address so a shelf survives going into a video and back,
@@ -81,12 +84,33 @@ function Library() {
     else url.searchParams.set("kind", next);
     window.history.replaceState(null, "", url);
   }
-  const shown = projects?.filter((p) => kind === "all" || kindOf(p) === kind) ?? null;
+  // The open folder, in the address like the shelf. null is every video.
+  const [folder, setFolder] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("folder")
+  );
+  function openFolder(next: string | null) {
+    setFolder(next);
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set("folder", next);
+    else url.searchParams.delete("folder");
+    window.history.replaceState(null, "", url);
+  }
+  const onMoved = useCallback((ids: string[], folderId: string | null) => {
+    setProjects(
+      (current) =>
+        current?.map((p) => (ids.includes(p.config.id) ? { ...p, folder_id: folderId } : p)) ?? null
+    );
+  }, []);
+  const { folders, create, update, remove, move } = useFolders(onMoved);
+  // A folder from an old link that is gone: show everything.
+  const inFolder = folders && folder && folders.some((f) => f.id === folder) ? folder : null;
+  const filed = projects?.filter((p) => !inFolder || p.folder_id === inFolder) ?? null;
+  const shown = filed?.filter((p) => kind === "all" || kindOf(p) === kind) ?? null;
   const counts: Record<Kind, number> = {
-    all: projects?.length ?? 0,
-    ai: projects?.filter((p) => kindOf(p) === "ai").length ?? 0,
-    uploads: projects?.filter((p) => kindOf(p) === "uploads").length ?? 0,
-    edits: projects?.filter((p) => kindOf(p) === "edits").length ?? 0,
+    all: filed?.length ?? 0,
+    ai: filed?.filter((p) => kindOf(p) === "ai").length ?? 0,
+    uploads: filed?.filter((p) => kindOf(p) === "uploads").length ?? 0,
+    edits: filed?.filter((p) => kindOf(p) === "edits").length ?? 0,
   };
 
   useEffect(() => {
@@ -134,6 +158,18 @@ function Library() {
             clips) and edits cut from their clips. One grid of all of
             them read as a pile. A shelf with nothing on it still shows,
             at zero, so the three are always the same three. */}
+        {projects && projects.length > 0 && folders && (
+          <FolderBar
+            folders={folders}
+            selected={inFolder}
+            onSelect={openFolder}
+            onCreate={create}
+            onUpdate={update}
+            onDelete={remove}
+            onDrop={(ids, folderId) => void move(ids, folderId)}
+          />
+        )}
+
         {projects && projects.length > 0 && (
           <div
             role="tablist"
@@ -200,7 +236,9 @@ function Library() {
         )}
 
         {shown && projects && projects.length > 0 && shown.length === 0 && (
-          <p className="mt-12 text-center text-sm text-white/40">{t(`shelfEmpty.${kind}`)}</p>
+          <p className="mx-auto mt-12 max-w-sm text-center text-sm text-white/40">
+            {inFolder && filed?.length === 0 ? tf("empty") : t(`shelfEmpty.${kind}`)}
+          </p>
         )}
 
         {shown && shown.length > 0 && (
@@ -211,7 +249,12 @@ function Library() {
               // one waiting four seconds. The row resets the delay, so
               // each row deals itself out as it scrolls into view.
               <Reveal key={project.config.id} delay={(i % 5) * 55}>
-                <ProjectCard project={project} onDelete={handleDelete} />
+                <ProjectCard
+                  project={project}
+                  onDelete={handleDelete}
+                  folders={folders ?? undefined}
+                  onMove={(folderId) => void move([project.config.id], folderId)}
+                />
               </Reveal>
             ))}
           </div>

@@ -1753,8 +1753,28 @@
         "hello": "Twoje zaplanowane posty, ułożone według dni. O wybranej godzinie ShortPulse opublikuje je sam; możesz je przesunąć albo anulować."
       },
       "library": {
-        "hello": "Tu jest każdy twój film. Kliknij jeden, żeby go obejrzeć, pobrać, edytować albo udostępnić."
+        "hello": "Tu jest każdy twój film. Kliknij jeden, żeby go obejrzeć, pobrać, edytować albo udostępnić. Gdy będzie ich dużo, utwórz foldery, nadaj im kolory i poukładaj w nich filmy."
       }
     }
+  },
+  "folders": {
+    "all": "Wszystkie filmy",
+    "new": "Nowy folder",
+    "edit": "Edytuj folder",
+    "namePlaceholder": "Nazwa folderu",
+    "color": "Kolor",
+    "create": "Utwórz",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "delete": "Usuń folder",
+    "confirmDelete": "Tak, usuń",
+    "deleteHint": "Filmy w nim nie zostaną usunięte, wrócą do Wszystkich.",
+    "failed": "Nie udało się, spróbujesz jeszcze raz?",
+    "moveTo": "Przenieś do folderu",
+    "noneYet": "Nie masz jeszcze folderów. Utwórz jeden przyciskiem „Nowy folder” powyżej.",
+    "takeOut": "Wyjmij z folderu",
+    "empty": "Ten folder jest pusty. Przeciągnij tu film albo przenieś go ikoną folderu na karcie.",
+    "emptySeries": "W tym folderze nie ma seriali. Przenieś tu serial ikoną folderu na jego karcie.",
+    "allSeries": "Wszystkie seriale"
   }
 }

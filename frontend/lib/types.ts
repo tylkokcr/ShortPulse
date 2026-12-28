@@ -395,6 +395,8 @@ export interface Project {
    *  or an extraction — and on every project made before the column
    *  existed. */
   duration_s?: number | null;
+  /** The user's folder for it (lib/folders), if they filed it. */
+  folder_id?: string | null;
 }
 
 /**

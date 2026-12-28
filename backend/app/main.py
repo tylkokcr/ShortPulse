@@ -18,6 +18,7 @@ from app.api.routes import (
     art_styles,
     beat_edits,
     credits,
+    folders,
     ideas,
     media,
     music,
@@ -169,6 +170,7 @@ app.include_router(ideas.router)
 app.include_router(plans.router)
 app.include_router(social.router)
 app.include_router(analytics.router)
+app.include_router(folders.router)
 
 
 @app.get("/api/health")

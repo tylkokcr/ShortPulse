@@ -852,6 +852,8 @@ class Project(BaseModel):
     # None for anything with no video of its own: a project that has not
     # finished, one that failed, and an extraction, which holds clips.
     duration_s: float | None = None
+    # The user's folder for it (services/folders), if they filed it.
+    folder_id: str | None = None
     # Whether one of this project's scenes could be re-drawn, and the
     # sentence to show when it can't.
     #
