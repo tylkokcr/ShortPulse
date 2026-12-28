@@ -62,9 +62,9 @@ def _admins() -> list[str]:
     return [e.strip().lower() for e in get_settings().admin_emails.split(",") if e.strip()]
 
 
-@router.get("/admin/stats")
-async def stats(request: Request, days: int = 14, user_id: str = Depends(require_user_id)) -> dict:
-    """The numbers, for the emails in ADMIN_EMAILS only."""
+async def _require_admin(request: Request, user_id: str):
+    """The pool, for an account in ADMIN_EMAILS; 404 for anyone else, so the
+    admin routes look like they do not exist."""
     pool = db_pool(request)
     admins = _admins()
     if pool is None or not admins:
@@ -72,4 +72,35 @@ async def stats(request: Request, days: int = 14, user_id: str = Depends(require
     email = await pool.fetchval("select lower(email) from app_users where id = $1", user_id)
     if email not in admins:
         raise HTTPException(status_code=404, detail="Not found")
-    return await analytics.summary(pool, days, admins)
+    return pool
+
+
+@router.get("/admin/stats")
+async def stats(request: Request, days: int = 14, user_id: str = Depends(require_user_id)) -> dict:
+    """The numbers, for the emails in ADMIN_EMAILS only."""
+    pool = await _require_admin(request, user_id)
+    return await analytics.summary(pool, days, _admins())
+
+
+class AdminMedia(BaseModel):
+    url: str
+    poster_url: str
+
+
+@router.get("/admin/projects/{project_id}/media", response_model=AdminMedia)
+async def admin_media(
+    project_id: str, request: Request, user_id: str = Depends(require_user_id)
+) -> AdminMedia:
+    """A short-lived link to any finished video, for the admin page's
+    "watch" button. The operator looks; nothing is copied or shared."""
+    pool = await _require_admin(request, user_id)
+    done = await pool.fetchval(
+        "select output_path is not null from projects where id::text = $1", project_id
+    )
+    if not done:
+        raise HTTPException(status_code=404, detail="No finished video")
+    token, _ = request.app.state.media_signer.sign(project_id)
+    return AdminMedia(
+        url=f"/api/projects/{project_id}/download?token={token}",
+        poster_url=f"/api/projects/{project_id}/poster?token={token}",
+    )

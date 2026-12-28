@@ -88,3 +88,32 @@ def test_an_email_is_shown_only_as_much_as_tells_accounts_apart():
     assert mask_email("emirhan@gmail.com") == "em•••@gmail.com"
     assert mask_email(None) == "?"
     assert mask_email("not-an-email") == "?"
+
+
+async def test_only_an_admin_gets_a_link_to_someone_elses_video(monkeypatch):
+    """The watch button on the admin page mints a link to any user's video,
+    so for anyone not in ADMIN_EMAILS the route must not exist."""
+    from types import SimpleNamespace
+
+    from fastapi import HTTPException
+
+    from app.api.routes import analytics as route
+
+    class Pool:
+        async def fetchval(self, sql, *args):
+            if "from app_users" in sql:
+                return "someone@else.test"
+            return True
+
+    monkeypatch.setattr(route, "db_pool", lambda request: Pool())
+    monkeypatch.setattr(route, "_admins", lambda: ["boss@test.local"])
+    signer = SimpleNamespace(sign=lambda pid: ("tok", 0))
+    request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(media_signer=signer)))
+
+    with pytest.raises(HTTPException) as exc:
+        await route.admin_media("p1", request, user_id="u1")
+    assert exc.value.status_code == 404
+
+    monkeypatch.setattr(route, "_admins", lambda: ["someone@else.test"])
+    media = await route.admin_media("p1", request, user_id="u1")
+    assert media.url == "/api/projects/p1/download?token=tok"

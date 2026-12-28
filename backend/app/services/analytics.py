@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -213,6 +214,7 @@ async def summary(conn: asyncpg.Connection | asyncpg.Pool, days: int, admins: li
                 "email": mask_email(r["email"]),
                 "created_at": r["created_at"].isoformat(),
                 "last_at": r["last_at"].isoformat() if r["last_at"] else None,
+                "recent": json.loads(r["recent"]) if isinstance(r["recent"], str) else r["recent"],
             }
             for r in await conn.fetch(
                 f"""with u as (
@@ -233,7 +235,12 @@ async def summary(conn: asyncpg.Connection | asyncpg.Pool, days: int, admins: li
                          where c.user_id = u.id and c.delta < 0) as spent,
                       exists(select 1 from free_previews f where f.user_id = u.id) as preview,
                       exists(select 1 from credit_entries c where c.user_id = u.id
-                         and c.reason = 'purchase') as bought
+                         and c.reason = 'purchase') as bought,
+                      (select coalesce(json_agg(x order by x.created_at desc), '[]'::json) from (
+                         select p.id::text as id, coalesce(p.config->>'topic', '') as topic,
+                                p.status, p.created_at
+                         from projects p where p.user_id = u.id
+                         order by p.created_at desc limit 5) x) as recent
                     from u
                     left join lateral (
                       select coalesce(p.config->>'topic', '') as topic, p.status,

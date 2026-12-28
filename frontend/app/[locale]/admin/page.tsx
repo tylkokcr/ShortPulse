@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Star } from "lucide-react";
+import { Play, Star, X } from "lucide-react";
 import clsx from "clsx";
 import { AppShell } from "@/components/layout/AppShell";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { Card } from "@/components/ui/Card";
-import { getAdminStats, type AdminStats } from "@/lib/api";
+import { getAdminMedia, getAdminStats, type AdminStats } from "@/lib/api";
 import { excludeThisBrowser } from "@/lib/analytics";
 
 /**
@@ -91,8 +91,10 @@ function Body({ s }: { s: AdminStats }) {
     ["Satın alan", s.funnel.bought],
   ];
   const top = Math.max(1, ...s.daily.map((d) => d.visitors));
+  const [watching, setWatching] = useState<{ id: string; topic: string } | null>(null);
   return (
     <div className="mt-6 flex flex-col gap-5">
+      {watching && <Watch project={watching} onClose={() => setWatching(null)} />}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Tile label="Ziyaretçi" value={s.visitors} />
         <Tile label="Sayfa görüntüleme" value={s.views} />
@@ -186,6 +188,30 @@ function Body({ s }: { s: AdminStats }) {
                 ) : (
                   <p className="text-xs text-white/35">Hiç proje açmadı.</p>
                 )}
+                {(p.recent ?? []).length > 0 && (
+                  <ul className="mt-1 flex flex-col gap-1">
+                    {(p.recent ?? []).map((r) => (
+                      <li key={r.id} className="flex items-center gap-2 text-xs">
+                        <span className="min-w-0 flex-1 truncate text-white/60">
+                          {r.topic || "konusuz"}
+                        </span>
+                        <span className={r.status === "failed" ? "text-red-400" : "text-white/35"}>
+                          {r.status}
+                        </span>
+                        {r.status === "complete" && (
+                          <button
+                            type="button"
+                            onClick={() => setWatching({ id: r.id, topic: r.topic })}
+                            className="flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-white/75 hover:bg-white/[0.12] hover:text-white"
+                          >
+                            <Play size={11} />
+                            İzle
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
@@ -231,6 +257,61 @@ function Pill({ children, on, bad }: { children: React.ReactNode; on?: boolean; 
     >
       {children}
     </span>
+  );
+}
+
+/** One user's finished video, in a window over the page. */
+function Watch({ project, onClose }: { project: { id: string; topic: string }; onClose: () => void }) {
+  const [media, setMedia] = useState<{ url: string; poster_url: string } | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    getAdminMedia(project.id)
+      .then((m) => live && setMedia(m))
+      .catch(() => live && setFailed(true));
+    const close = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", close);
+    return () => {
+      live = false;
+      document.removeEventListener("keydown", close);
+    };
+  }, [project.id, onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={project.topic || "Video"}
+    >
+      <div
+        className="flex max-h-full w-full max-w-sm flex-col gap-3 rounded-3xl bg-surface p-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start gap-3">
+          <p className="line-clamp-2 flex-1 text-sm text-white/80">{project.topic || "konusuz"}</p>
+          <button type="button" onClick={onClose} aria-label="Kapat" className="text-white/50 hover:text-white">
+            <X size={18} />
+          </button>
+        </div>
+        {failed ? (
+          <p className="py-10 text-center text-sm text-white/50">Video açılamadı.</p>
+        ) : !media ? (
+          <p className="py-10 text-center text-sm text-white/40">Yükleniyor…</p>
+        ) : (
+          <video
+            src={media.url}
+            poster={media.poster_url}
+            controls
+            autoPlay
+            playsInline
+            className="max-h-[75vh] w-full rounded-2xl bg-black"
+          />
+        )}
+      </div>
+    </div>
   );
 }
 

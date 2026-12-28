@@ -857,5 +857,11 @@ export interface AdminStats {
     spent: number;
     preview: boolean;
     bought: boolean;
+    /** Their last few projects, newest first. */
+    recent?: { id: string; topic: string; status: string; created_at: string }[];
   }[];
 }
+
+/** A short-lived link to any finished video, for the admin page only. */
+export const getAdminMedia = (projectId: string) =>
+  request<{ url: string; poster_url: string }>(`/admin/projects/${projectId}/media`);
