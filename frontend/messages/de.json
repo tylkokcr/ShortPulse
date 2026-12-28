@@ -115,7 +115,12 @@
       "extrasTitle": "Außerdem kann es",
       "ctaTitle": "Dein erstes Video ist <mark>einen Satz</mark> entfernt."
     },
-    "backToTop": "Nach oben"
+    "backToTop": "Nach oben",
+    "demo": {
+      "eyebrow": "Das Studio in Aktion",
+      "title": "Vier Wege, jeder von Anfang bis Ende",
+      "sub": "Erzeuge einen Short aus einem Trendthema, untertitle und synchronisiere ein Video, das du schon hast, schneide deine Clips im Takt eines Songs oder mach aus einem Satz eine Geschichte, deren Figuren mit eigener Stimme sprechen. Einer läuft durch, dann gleitet der nächste herein — oder wähle oben."
+    }
   },
   "clips": {
     "eyebrow": "Neu",

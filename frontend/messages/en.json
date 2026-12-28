@@ -115,7 +115,12 @@
       "extrasTitle": "It also does",
       "ctaTitle": "Your first video is <mark>one sentence</mark> away."
     },
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "demo": {
+      "eyebrow": "The studio, playing",
+      "title": "Four ways in, each one start to finish",
+      "sub": "Generate a short from a trending topic, caption and dub a video you already have, cut your own clips to a song, or turn one sentence into a story whose characters speak in their own voices. Each plays through, then the next slides in — or pick one above."
+    }
   },
   "clips": {
     "eyebrow": "New",

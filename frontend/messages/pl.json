@@ -115,7 +115,12 @@
       "extrasTitle": "Potrafi też",
       "ctaTitle": "Twój pierwszy film jest <mark>jedno zdanie</mark> stąd."
     },
-    "backToTop": "Na górę"
+    "backToTop": "Na górę",
+    "demo": {
+      "eyebrow": "Studio w akcji",
+      "title": "Cztery drogi, każda od początku do końca",
+      "sub": "Wygeneruj shorta z popularnego tematu, dodaj napisy i dubbing do filmu, który już masz, potnij własne klipy do utworu albo zamień jedno zdanie w historię, w której postacie mówią własnymi głosami. Jeden się kończy, wjeżdża następny — albo wybierz powyżej."
+    }
   },
   "clips": {
     "eyebrow": "Nowość",

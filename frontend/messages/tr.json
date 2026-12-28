@@ -115,7 +115,12 @@
       "extrasTitle": "Bunlar da var",
       "ctaTitle": "İlk videon <mark>bir cümle</mark> uzağında."
     },
-    "backToTop": "En üste çık"
+    "backToTop": "En üste çık",
+    "demo": {
+      "eyebrow": "Stüdyo, iş başında",
+      "title": "Dört yol, her biri baştan sona",
+      "sub": "Trend bir konudan short üret, elindeki videoyu altyazıla ve seslendir, kendi kliplerini bir şarkıya göre kes ya da tek cümleden karakterleri kendi sesiyle konuşan bir hikâye çıkar. Biri bitince sıradaki gelir — istersen üstten seç."
+    }
   },
   "clips": {
     "eyebrow": "Yeni",

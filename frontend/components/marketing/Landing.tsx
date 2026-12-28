@@ -21,6 +21,7 @@ import { ClipShowcase } from "@/components/marketing/ClipShowcase";
 import { FeatureTour } from "./FeatureTour";
 import { Faq } from "./Faq";
 import { WhatIfShowcase } from "./WhatIfShowcase";
+import { ProductDemo } from "./ProductDemo";
 
 const REPO_URL = "https://github.com/tylkokcr/ShortPulse";
 
@@ -186,6 +187,11 @@ export function Landing() {
       {/* The newest format, playing, straight under the hero. */}
       <Reveal>
         <WhatIfShowcase />
+      </Reveal>
+
+      {/* The whole flow, playing — before anything else is claimed. */}
+      <Reveal>
+        <ProductDemo />
       </Reveal>
 
       {/* What is new, playing — the first thing below the fold, because it
