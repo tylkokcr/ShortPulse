@@ -284,7 +284,15 @@ when arriving somewhere, close on reactions and objects that matter.
 — who does what with what, their expression, what the camera sees. Not the \
 topic, the event. Refer to people only as "the woman", "the man", "the \
 girl", "the boy" — never by name, never their looks (those are added \
-from the plan). No text, signs or captions in the picture.
+from the plan). No text, signs or captions in the picture. \
+It must be drawable as ONE still frame: a single pose, not two things \
+happening at once ("while", "as") and not something that almost happens \
+("nearly spills", "about to fall") — a picture model merges those into \
+nonsense (coffee poured into a folder). Say where each person physically \
+is: "standing on the floor at the end of the boardroom table", never "at \
+the head of the table" alone, which gets drawn as standing on it. Hands \
+use objects the ordinary way: a cup is held or drunk from, papers are held \
+or read.
 - state_change: in English, what is different from now on (the glass is \
 broken, it is night, the door is open), or null.
 - overlay_label: a short on-screen label in {language}, upper case, ONLY \
@@ -420,6 +428,16 @@ def compose_visual_prompt(
         parts.append("only these two people in the picture")
     elif len(people) == 1:
         parts.append("nobody else in the picture")
+    if people:
+        # A user flagged a man standing on the boardroom table and coffee
+        # poured into a folder (2026-12-30): the model takes "at the head
+        # of the table" literally and merges two actions. Said every time,
+        # because the action is written by a model too.
+        parts.append(
+            "physically correct: people stand or sit on the floor or on chairs, "
+            "never on tables or desks; bodies face forward naturally; drinks stay "
+            "in cups; every object is used the ordinary way"
+        )
     if place is not None:
         parts.append(f"setting: {place.look}")
     if state:

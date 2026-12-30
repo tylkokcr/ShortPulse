@@ -145,7 +145,15 @@ naming what should be on screen — the subject and its setting, nothing \
 else. No lighting, camera, mood or style words, no articles, no full \
 sentences. It is used to search a stock footage library, so it must \
 describe a thing that can be filmed (e.g. "honey jar wooden table", \
-"volcano eruption night")."""
+"volcano eruption night").
+- Every clip comes from a different stranger's footage, so a story's main \
+person can never look the same twice: in one user's video "David" was a \
+woman, then an old man, then a young man. When the story follows a \
+person, never search for that person's face or body ("man shocked", \
+"woman crying"). Show what they see and touch instead: their phone screen, \
+hands, a door, an empty hallway, the place, a silhouette from behind \
+("phone glowing dark bedroom", "hand opening old letter", "empty street \
+night"). Faces only for crowds or people the story never returns to."""
 
 SYSTEM_PROMPT_TEMPLATE = """\
 You are a viral short-form video scriptwriter for TikTok, YouTube Shorts and \

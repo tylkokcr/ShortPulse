@@ -541,7 +541,7 @@
     "visual": {
       "fast_hybrid": "AI stills + Ken Burns pan/zoom. Recommended — fast on modest hardware.",
       "ai_video": "Every scene animated: the AI still is brought to life by a video model. The liveliest result; takes a few minutes.",
-      "stock_media": "Free Pexels/Pixabay footage. Zero GPU required.",
+      "stock_media": "Real stock footage, the cheapest mode. Every scene comes from different footage, so the same person never appears twice; for a story with characters, pick AI frames.",
       "aiWarning": "AI Video downloads a large model (tens of GB) the first time you use it on a machine — this can take hours on a slow connection, and generation itself is slow without a real GPU. It's a one-time download; later renders won't repeat it.",
       "aiAck": "I understand this may take a long time on first use",
       "unavailable": "Not available here"

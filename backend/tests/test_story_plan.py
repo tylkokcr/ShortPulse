@@ -140,6 +140,14 @@ def test_compose_has_no_people_words_without_people():
     assert prompt == "Close-up shot: a cracked teacup on a windowsill. setting: a narrow kitchen."
 
 
+def test_people_in_a_picture_are_kept_off_the_furniture():
+    """A user's 3-star video had a man standing on the boardroom table and
+    coffee poured into a folder. Every picture with people says the rule."""
+    prompt = story_plan.to_script("x", PLAN, _beats(10), VideoLength.SHORT, "free").scenes[0].visual.prompt
+    assert "never on tables or desks" in prompt and "drinks stay in cups" in prompt
+    assert "one still frame" in story_plan.BEATS_SYSTEM.lower()
+
+
 async def test_a_structured_free_topic_is_planned_and_narrated(monkeypatch):
     calls = []
 

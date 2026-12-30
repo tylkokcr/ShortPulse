@@ -541,7 +541,7 @@
     "visual": {
       "fast_hybrid": "Yapay zekâ kareleri + Ken Burns kaydırma/yakınlaştırma. Önerilen — mütevazı donanımda hızlı.",
       "ai_video": "Her sahne hareketli: AI karesi bir video modeliyle canlandırılır. En canlı sonuç; birkaç dakika sürer.",
-      "stock_media": "Ücretsiz Pexels/Pixabay görüntüleri. GPU gerekmez.",
+      "stock_media": "Gerçek çekim hazır görüntüler, en ucuz mod. Her sahne başka bir çekimden gelir, aynı kişi iki kez görünmez; karakterli hikâyeler için yapay zekâ karelerini seç.",
       "aiWarning": "AI Video, bir makinede ilk kullanımda büyük bir model indirir (onlarca GB) — yavaş bağlantıda saatler sürebilir ve gerçek bir GPU olmadan üretimin kendisi de yavaştır. İndirme tek seferliktir; sonraki renderlar tekrarlamaz.",
       "aiAck": "İlk kullanımda uzun sürebileceğini anlıyorum",
       "unavailable": "Burada kullanılamıyor"

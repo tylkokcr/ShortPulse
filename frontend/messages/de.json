@@ -541,7 +541,7 @@
     "visual": {
       "fast_hybrid": "KI-Standbilder + Ken-Burns-Schwenk/Zoom. Empfohlen — schnell auf bescheidener Hardware.",
       "ai_video": "Jede Szene bewegt: Das KI-Standbild wird von einem Videomodell belebt. Das lebendigste Ergebnis; dauert ein paar Minuten.",
-      "stock_media": "Kostenloses Pexels-/Pixabay-Material. Keine GPU nötig.",
+      "stock_media": "Echtes Stockmaterial, der günstigste Modus. Jede Szene stammt aus anderem Material, dieselbe Person taucht nie zweimal auf; für eine Geschichte mit Figuren wähle KI-Bilder.",
       "aiWarning": "AI Video lädt beim ersten Einsatz auf einem Rechner ein großes Modell herunter (zig GB) — bei langsamer Verbindung kann das Stunden dauern, und ohne echte GPU ist auch die Generierung langsam. Der Download fällt nur einmal an; spätere Renders wiederholen ihn nicht.",
       "aiAck": "Mir ist klar, dass das beim ersten Mal lange dauern kann",
       "unavailable": "Hier nicht verfügbar"

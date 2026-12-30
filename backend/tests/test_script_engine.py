@@ -152,3 +152,11 @@ def test_a_script_within_the_count_is_untouched():
 
     parsed = {"hook": "h", "scenes": [_scene() for _ in range(5)]}
     assert len(_to_script_output("t", parsed, VideoLength.SHORT).scenes) == 5
+
+
+def test_stock_searches_never_chase_the_main_characters_face():
+    """Stock clips are strangers: a story's David came back as four people."""
+    from app.engines import script_engine
+
+    rule = script_engine.VISUAL_PROMPT_RULE_STOCK
+    assert "never search for that person's face" in rule
