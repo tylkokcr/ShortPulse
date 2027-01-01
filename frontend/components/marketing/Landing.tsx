@@ -22,6 +22,7 @@ import { FeatureTour } from "./FeatureTour";
 import { Faq } from "./Faq";
 import { WhatIfShowcase } from "./WhatIfShowcase";
 import { ProductDemo } from "./ProductDemo";
+import { GUIDES } from "@/lib/guides";
 
 const REPO_URL = "https://github.com/tylkokcr/ShortPulse";
 
@@ -288,6 +289,16 @@ export function Landing() {
             </a>
           </div>
         </div>
+
+        {/* The search guides, in English, linked from every language so a
+            crawler that reads the landing finds them. */}
+        <nav aria-label="Guides" className="mx-auto mt-6 flex max-w-6xl flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-white/35">
+          {GUIDES.map((g) => (
+            <Link key={g.slug} href={`/${g.slug}`} locale="en" className="transition-colors hover:text-white/70">
+              {g.title.split(" — ")[0]}
+            </Link>
+          ))}
+        </nav>
 
         {/* The name, set large enough to be the page's last image, and
             fading into the ground at its foot so it reads as the floor of

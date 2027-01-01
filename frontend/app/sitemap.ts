@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/siteUrl";
+import { GUIDES } from "@/lib/guides";
 
 /**
  * The pages a stranger can read, in every language they exist in.
@@ -28,6 +29,8 @@ const TRANSLATED = [
 ];
 
 const ENGLISH_ONLY = [
+  // The search guides (lib/guides.ts): written in English for search.
+  ...GUIDES.map((g) => ({ path: `/${g.slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
   { path: "/privacy", changeFrequency: "yearly" as const, priority: 0.3 },
   { path: "/terms", changeFrequency: "yearly" as const, priority: 0.3 },
 ];
